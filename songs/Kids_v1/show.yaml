@@ -36,6 +36,7 @@ sections:
     why: "Warmweißer Blinder auf den Band-Einsatz (halbe Stärke, 1 Beat), danach schnelle bunte Einzelblitze (wie bisher)."
 
   "verse 1":
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_TOXIC
     # Zurück: songgen.py Kids_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -45,6 +46,7 @@ sections:
     why: "Psychedelische Farbwolken in Grün/Gelb (Matrix Plasma, Gitarre/Bass Verlauf um den Korpus, Lampen Verlauf nach oben), leichtes Anschwellen im Beat; alle 2 Takte rücken die Farben ein Stück weiter um den Farbkreis."
 
   "verse 1b":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progRandomLines(${dur}, ${next}, ${beat}, true)"
     tail:
       beats: 4
@@ -83,6 +85,7 @@ sections:
     why: "Weich eingeblendet: die Geräte füllen sich in Grün/Gelb, die Farben wandern alle 2 Takte zur Gegenfarbe Lila und zurück. Auf der letzten Viertel (Takt 60,75) ein Blinder, der einen Takt lang in verse 2b ausklingt."
 
   "verse 2b":
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_COLORS_WAVE
     scheme: SCHEME_TOXIC
     soft: 60
@@ -108,6 +111,7 @@ sections:
     why: "Schnelle bunte Einzelblitze (wie bisher); am Ende drei kurze Blinder auf drei Vierteln (Takt 84,5 / 84,75, der dritte auf die 1 vom SOLO)."
 
   "SOLO":
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_DNA
     scheme: SCHEME_NEON
     blinder: {bar: 85, len: 0.8, attack: 0.2, hold: 0.2, amount: 100}

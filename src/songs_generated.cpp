@@ -3344,10 +3344,12 @@ void gen_Kids() {
 	case 5:	// verse 1  8 T  15000ms  @0:36.797  -- Psychedelische Farbwolken in Grün/Gelb (Matrix Plasma, Gitarre/Bass Verlauf um den Korpus, Lampen Verlauf nach oben), leichtes Anschwellen im Beat; alle 2 Takte rücken die Farben ein Stück weiter um den Farbkreis.
 		setColorScheme(SCHEME_TOXIC);
 		setColorFade(FADE_RAINBOW, 3750);
+		fxTransition(TRANS_CURTAIN, 1875);
 		scene(SCENE_VERSE_PLASMA, 15000, 6, 128);
 		break;
 
 	case 6:	// verse 1b  8 T  13125ms  @0:51.797  -- Zufällige bunte Linien, pro Beat neue (wie bisher); im letzten Takt lädt sich alles in den Chorus-Farben auf, Explosion genau auf chorus 1.
+		fxTransition(TRANS_BLINDS, 938);
 		progRandomLines(13125, 7, 469, true);
 		break;
 
@@ -3386,6 +3388,7 @@ void gen_Kids() {
 
 	case 11:	// verse 2b  8 T  13125ms  @1:51.797  -- Farbwelle im Beat über die Bühne in Grün und Gelb, weich überblendet; im letzten Takt Aufladen in den Chorus-Farben, Explosion auf chorus 2.
 		setColorScheme(SCHEME_TOXIC);
+		fxTransition(TRANS_CLOCK, 1875);
 		fxSoft(60);
 		fxBlinder(0, 1992, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderShape(117, 0);
@@ -3422,6 +3425,7 @@ void gen_Kids() {
 
 	case 15:	// SOLO  8 T  15000ms  @2:36.797  -- Schwebend zum Synth-Teil: eine DNA-Helix dreht sich auf der Matrix, die Bühnenhälften pulsieren abwechselnd in den Strangfarben. Auf der 1 der dritte kurze Blinder aus chorus 2b.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_PUSH, 938);
 		fxBlinder(0, 375, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderShape(94, 94);
 		scene(SCENE_DNA, 15000, 16, 128);
