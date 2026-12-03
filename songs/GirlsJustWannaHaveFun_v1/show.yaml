@@ -19,6 +19,7 @@ sections:
     why: "krachiger Einstieg der vollen Band aus der Stille (energy 4): Blitze laufen pro Beat von den Drums nach außen, Neonfarben setzen das Erkennungsbild des Songs"
 
   verse 1:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_BLUE
     fade: {to: complement, per: 8}
@@ -30,6 +31,7 @@ sections:
     why: "das Riff vom Intro kehrt zurück (energy 4, brightness 0.95) - erkennbar gleich gestaltet"
 
   verse 2:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_ROYAL, fade: {to: triad, per: 8}
     # Zurück: songgen.py GirlsJustWannaHaveFun_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -57,11 +59,13 @@ sections:
     why: "Chorus, energy 5: volle Energie im Beat in den Neonfarben des Riffs"
 
   synth solo:
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_PINGPONG
     scheme: SCHEME_RANDOM
     why: "'farbig und abwechslungsreich', energy 4: pro Beat springt das Licht auf ein anderes Gerät, freie Zufallsfarben - der bunteste Part des Songs"
 
   verse 3:
+    transition: {type: checker, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_VERSE_WAVES
     scene: SCENE_VERSE_WAVES
     scheme: SCHEME_ROYAL

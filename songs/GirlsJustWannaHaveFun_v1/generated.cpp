@@ -3,7 +3,7 @@
 //@function gen_GirlsJustWannaHaveFun
 //@name Girls just wanna have fun
 //@struktur_sha 06eb890211fefddb9e6340911ddf697b64fabc6ce48806b031f4293fe9da17d1
-//@show_sha 05dccebd92866787fff90038bf1c661a8e2b93bd0ae391449eb0e70618061895
+//@show_sha 333f5ad5a3a7a5f0f8ddb91b42d7d3388c1a16108ccefaffc359507c024b1f08
 //@part GEN_GIRLSJUSTWANNAHAVEFUN_PAUSE 0
 //@part GEN_GIRLSJUSTWANNAHAVEFUN_INTRO 3
 //@part GEN_GIRLSJUSTWANNAHAVEFUN_VERSE_1 4
@@ -67,6 +67,7 @@ void gen_GirlsJustWannaHaveFun() {
 	case 4:	// verse 1  9 T  17143ms  @0:20.238  -- energy 1, Abwechslung in den Strophen (18.10.2026): Sternenhimmel - auf jedem Beat leuchten ein paar Sterne auf und verglimmen, startet in Blau (größter Kontrast zum bunten Intro) und wandert alle 2 Takte über Violett und Rot zur Gegenfarbe Orange und zurück
 		setColorScheme(SCHEME_BLUE);
 		setColorFade(FADE_COMPLEMENT, 3810);
+		fxTransition(TRANS_CURTAIN, 1905);
 		scene(SCENE_VERSE_STARS, 17143, 5, 126);
 		break;
 
@@ -78,6 +79,7 @@ void gen_GirlsJustWannaHaveFun() {
 	case 6:	// verse 2  9 T  17143ms  @0:45.000  -- energy 2: fließende Farbwolken in 80er-Pink/Cyan/Violett (Matrix Plasma, Gitarre/Bass Verlauf um den Korpus, Lampen Verlauf nach oben), leichtes Anschwellen im Beat; alle 2 Takte wandern die Farben nach Orange/Gelb (Sunset, wie der folgende Build-up) und zurück
 		setColorScheme(SCHEME_NEON);
 		setColorFade(SCHEME_SUNSET, 3810);
+		fxTransition(TRANS_PUSH, 952);
 		scene(SCENE_VERSE_PLASMA, 17143, 7, 126);
 		break;
 
@@ -103,12 +105,14 @@ void gen_GirlsJustWannaHaveFun() {
 
 	case 11:	// synth solo  8 T  15238ms  @1:26.905  -- 'farbig und abwechslungsreich', energy 4: pro Beat springt das Licht auf ein anderes Gerät, freie Zufallsfarben - der bunteste Part des Songs
 		setColorScheme(SCHEME_RANDOM);
+		fxTransition(TRANS_BLINDS, 952);
 		scene(SCENE_PINGPONG, 15238, 12, 126);
 		break;
 
 	case 12:	// verse 3  9 T  17143ms  @1:42.143  -- energy 2, Ruhepol nach dem bunten Solo, anders als Verse 2: auf der Matrix wächst auf jedem Beat ein neuer Kreis aus einem zufälligen Punkt, eine Lichtebene fährt je Takt über Gitarre und Bass, Lichtschuss in den Lampen; die Farben wandern alle 2 Takte ein Drittel um den Farbkreis und zurück
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(FADE_TRIAD, 3810);
+		fxTransition(TRANS_CHECKER, 952);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progCircles(17143, 13, 476);
 #else
