@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Studio Analyse</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c23; --panel2:#1d242d; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#4ea1ff; --accent2:#7ee787; --warn:#ffb86b;
+    --danger:#ff7b72; --border:#2a323c; --code:#0b0e12; --codeink:#cfe3ff;
+    --okbg:#14211a; --warnbg:#241d12; --badbg:#2a1616; --hdr1:#10261d; --hdr2:#11202e;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#f6f8fa; --panel:#ffffff; --panel2:#eef2f6; --ink:#1b2128;
+      --muted:#59636e; --accent:#0b62c4; --accent2:#1a7f37; --warn:#9a5b00;
+      --danger:#c62828; --border:#d4dae1; --code:#eef2f6; --codeink:#0b3d7a;
+      --okbg:#e8f5ec; --warnbg:#fff4e0; --badbg:#fdeaea; --hdr1:#e3f2ea; --hdr2:#e4eef8;
+    }
+  }
+  :root[data-theme="light"]{
+      --bg:#f6f8fa; --panel:#ffffff; --panel2:#eef2f6; --ink:#1b2128;
+      --muted:#59636e; --accent:#0b62c4; --accent2:#1a7f37; --warn:#9a5b00;
+      --danger:#c62828; --border:#d4dae1; --code:#eef2f6; --codeink:#0b3d7a;
+      --okbg:#e8f5ec; --warnbg:#fff4e0; --badbg:#fdeaea; --hdr1:#e3f2ea; --hdr2:#e4eef8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);padding:0 0 80px}
+  header{background:linear-gradient(135deg,var(--hdr1),var(--hdr2) 55%,var(--bg));border-bottom:1px solid var(--border);padding:34px 0 28px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+  h1{font-size:30px;margin:0 0 6px}
+  h2{font-size:23px;margin:48px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border);color:var(--accent);scroll-margin-top:16px}
+  h3{font-size:18px;margin:28px 0 6px;color:var(--accent2);scroll-margin-top:16px}
+  .sub{color:var(--muted);margin:0}
+  p{margin:10px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  a{color:var(--accent)}
+  code{background:var(--code);border:1px solid var(--border);border-radius:4px;padding:1px 6px;
+    font-family:Consolas,"SF Mono",Menlo,monospace;font-size:13.5px;color:var(--codeink);overflow-wrap:anywhere}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow:auto;
+    font-family:Consolas,"SF Mono",Menlo,monospace;font-size:13px;line-height:1.5}
+  pre code{background:none;border:none;padding:0}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .note{border-left:4px solid var(--accent);background:var(--panel2);padding:12px 16px;border-radius:6px;margin:14px 0}
+  .warn{border-left:4px solid var(--warn);background:var(--warnbg);padding:12px 16px;border-radius:6px;margin:14px 0}
+  .ok{border-left:4px solid var(--accent2);background:var(--okbg);padding:12px 16px;border-radius:6px;margin:14px 0}
+  .bad{border-left:4px solid var(--danger);background:var(--badbg);padding:12px 16px;border-radius:6px;margin:14px 0}
+  .tablewrap{overflow-x:auto;margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--accent)}
+  .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;margin:18px 0 0;padding:14px 18px;
+    background:var(--panel);border:1px solid var(--border);border-radius:10px}
+  .toc a{text-decoration:none}
+  .pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .g{background:#1f6f3a;color:#fff} .y{background:#9a6a00;color:#fff} .r{background:#9b2c2c;color:#fff} .b{background:#2b5d9b;color:#fff}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .card h3{margin-top:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+  .meta span{font-size:13px;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+  .demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0}
+  .demo figure{margin:0;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px}
+  .demo canvas{width:100%;height:auto;display:block;background:#000;border-radius:4px;image-rendering:pixelated}
+  .demo figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .demo figcaption b{color:var(--ink)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  button,select{font:inherit;font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
+  svg text{font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .diagram{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;margin:14px 0;overflow-x:auto}
+  .diagram svg{min-width:640px;width:100%;height:auto}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  footer{color:var(--muted);font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Design Studio for FastLED – was können wir davon brauchen?</h1>
+    <p class="sub">Analyse des Projekts <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED">stevenmunn312-tech/Design-Studio-for-FastLED</a>
+      (Release v1.0.4 vom 28.11.2026, aktuell v1.0.5) im Vergleich mit unserer LED-Show · Stand 03.12.2026</p>
+    <nav class="toc">
+      <a href="#fazit">1. Kurzfazit</a>
+      <a href="#projekt">2. Was das Projekt ist</a>
+      <a href="#vergleich">3. Architekturvergleich</a>
+      <a href="#nicht">4. Was nicht passt</a>
+      <a href="#bausteine">5. Nutzbare Bausteine (A–H)</a>
+      <a href="#demo">5A. Live-Demo: Übergänge</a>
+      <a href="#reihenfolge">6. Empfohlene Reihenfolge</a>
+      <a href="#quellen">7. Quellen</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===================================================================== -->
+<h2 id="fazit">1. Kurzfazit</h2>
+<p>Design Studio ist ein großes, gut dokumentiertes <b>Node-Editor-Programm im Browser</b>: Man verkabelt Muster,
+Paletten, Signale und Effekte, sieht das Ergebnis sofort in einer Vorschau und lässt daraus einen kompletten
+FastLED-Sketch erzeugen. Das ist ein anderes Ziel als unseres. Wir haben keinen einzelnen Sketch, sondern
+<b>eine Show auf fünf Geräten</b>, taktgenau über MIDI und Funk synchron, mit Songs aus Excel-Tabelle und
+<code>show.yaml</code>. Die App als Ganzes zu übernehmen oder unseren Workflow darauf umzubauen, lohnt sich deshalb nicht.</p>
+<p>Einzelne Teile lohnen sich aber, vor allem drei: der <b>Übergangs-Katalog</b> (21 Stile als reine Pixel-Formeln,
+dazu klare Regeln, damit Vorschau und Gerät gleich aussehen), eine Reihe <b>neuer Effekt-Algorithmen</b> unter MIT-Lizenz
+(Truchet-Kacheln, Symmetrie-Gruppen, Frame-Warp, Reaction-Diffusion …) und die <b>Effekt-Galerie mit
+Live-Vorschaubildern</b>, die wir mit unserer Simulator-DLL sogar besser bauen können als das Original.
+Bei der Vorschau sind wir schon weiter als das Studio: Unser Simulator rechnet mit dem <b>echten Firmware-Code</b>,
+das Studio muss jeden Effekt zweimal schreiben (TypeScript für die Vorschau, C++ fürs Gerät) und gleicht die
+Unterschiede per Tests ab.</p>
+
+<div class="tablewrap"><table>
+<tr><th>Baustein</th><th>Urteil</th><th>Nutzen</th><th>Aufwand</th></tr>
+<tr><td><a href="#a">A</a> Übergangs-Katalog + Parität-Regeln</td><td><span class="pill g">übernehmen</span></td><td>hoch</td><td>mittel</td></tr>
+<tr><td><a href="#d">D</a> Neue Effekt-Algorithmen (Mathe portieren)</td><td><span class="pill g">übernehmen</span></td><td>hoch</td><td>je Effekt klein–mittel</td></tr>
+<tr><td><a href="#c">C</a> Effekt-Galerie / Live-Vorschaubilder / Clip-Export</td><td><span class="pill g">Idee übernehmen</span></td><td>hoch</td><td>mittel</td></tr>
+<tr><td><a href="#f">F</a> Prozess: Abgleich-Tests, Muster-Dokumente</td><td><span class="pill g">übernehmen</span></td><td>mittel</td><td>klein</td></tr>
+<tr><td><a href="#b">B</a> Show-Lanes-Editor</td><td><span class="pill y">nur Einzelheiten</span></td><td>mittel</td><td>klein</td></tr>
+<tr><td><a href="#e">E</a> Rampen-Regel (<code>rampMs</code>)</td><td><span class="pill y">optional</span></td><td>mittel</td><td>klein</td></tr>
+<tr><td><a href="#g">G</a> Studio als Skizzenblock für Prototypen</td><td><span class="pill y">optional</span></td><td>mittel</td><td>klein (Handarbeit beim Portieren)</td></tr>
+<tr><td><a href="#h">H</a> Live-Stream, Wiring Test, Hardware-Werkbank, Pattern Insights</td><td><span class="pill r">nicht nötig</span></td><td>gering</td><td>–</td></tr>
+<tr><td>Ganze App / Codegenerator als Ersatz für songgen</td><td><span class="pill r">nein</span></td><td>–</td><td>sehr hoch</td></tr>
+</table></div>
+
+<!-- ===================================================================== -->
+<h2 id="projekt">2. Was das Projekt ist</h2>
+<div class="two">
+<div class="panel">
+<h3 style="margin-top:0">Fakten</h3>
+<ul>
+  <li><b>Ziel:</b> „Build LED worlds visually. Ship them as real FastLED firmware.“ Node-Editor für Strips, Matrizen,
+      Ringe, Panels, mit Vorschau, Code-Export und USB-Upload.</li>
+  <li><b>Umfang:</b> 237 Module (Nodes), ca. 3 850 Dateien, 100 mitgelieferte Audio-Muster, 21 Übergänge.</li>
+  <li><b>Alter/Reife:</b> erste Releases Juli 2026, v1.0.4 am 28.11.2026 die erste stabile Version, v1.0.5 am 30.11.
+      Sehr hohes Tempo, offensichtlich stark mit KI-Agenten gebaut (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, Codex-Branches).
+      16 GitHub-Sterne, praktisch ein Ein-Personen-Projekt.</li>
+  <li><b>Hardware-Validierung:</b> nur wenige Kombinationen echt getestet (vor allem ESP32-S3 + 16×16-Matrix);
+      alles andere ist ausdrücklich „experimental“.</li>
+</ul>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Technik</h3>
+<ul>
+  <li><b>Oberfläche:</b> TypeScript, React 19, React Flow (Node-Graph), Zustand (Zustand + Undo über zundo), Vite, PWA;
+      unter Windows in einem WebView2-Fenster.</li>
+  <li><b>Helfer:</b> Python/FastAPI auf localhost für Kompilieren (<code>fbuild</code>/<code>arduino-cli</code>), Upload,
+      serielle Konsole, Live-Stream (Adalight), Art-Net/sACN.</li>
+  <li><b>FastLED:</b> 3.10.x (wir: 3.5.0 fest, weil 3.9+ auf dem S3 bei uns nicht baut).</li>
+  <li><b>Lizenz:</b> Kern MIT. <b>Achtung:</b> der AnimARTrix-Teil (<code>src/animartrix/</code>) steht unter
+      CC-BY-NC-SA 4.0 = nicht-kommerziell. Bezahlte Gigs wären damit mindestens fraglich – diesen Teil nicht übernehmen.</li>
+</ul>
+</div>
+</div>
+
+<h3>Die drei Arbeitswege im Studio</h3>
+<div class="tablewrap"><table>
+<tr><th>Weg</th><th>Kette</th><th>Entspricht bei uns</th></tr>
+<tr><td>Ein Muster bauen</td><td><code>Pattern → Effekte → LED Output</code></td><td>ein Effekt in <code>FXprograms</code> / <code>fxMatrix…</code></td></tr>
+<tr><td>Generative Show</td><td><code>Pattern Library → Collection → Music Player</code> (Zufall, gewichtet, Energie-Tags calm/lively/peak, Übergangs-Pool, Beat-Trigger)</td><td>nichts Vergleichbares – unsere Shows sind fest komponiert (bewusst)</td></tr>
+<tr><td>Musik-synchrone SD-Show</td><td><code>Music Library → Performance Generator → SD Card</code>: MP3 analysieren, Zeitleiste erzeugen, in „Lanes“ nachbearbeiten</td><td>Excel-Tabelle + <code>show.yaml</code> → <code>songgen.py</code>; Ablauf-Tab in showview (aber: wir haben die Audio-Analyse am 06.10.2026 bewusst abgeschafft)</td></tr>
+</table></div>
+
+<!-- ===================================================================== -->
+<h2 id="vergleich">3. Architekturvergleich</h2>
+<div class="diagram">
+<svg viewBox="0 0 1000 380" role="img" aria-label="Vergleich der beiden Pipelines">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+  </defs>
+  <text x="10" y="24" font-size="16" font-weight="700" fill="var(--accent)">Design Studio</text>
+  <g font-size="13" fill="var(--ink)">
+    <rect x="10" y="40" width="160" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="90" y="64" text-anchor="middle">Node-Graph</text><text x="90" y="82" text-anchor="middle" fill="var(--muted)">(React Flow)</text>
+    <rect x="240" y="10" width="220" height="56" rx="8" fill="var(--panel2)" stroke="var(--accent)"/>
+    <text x="350" y="34" text-anchor="middle">TS-Evaluator (Vorschau)</text><text x="350" y="52" text-anchor="middle" fill="var(--muted)">eigene Implementierung je Node</text>
+    <rect x="240" y="76" width="220" height="56" rx="8" fill="var(--panel2)" stroke="var(--warn)"/>
+    <text x="350" y="100" text-anchor="middle">C++-Generator</text><text x="350" y="118" text-anchor="middle" fill="var(--muted)">zweite Implementierung je Node</text>
+    <rect x="530" y="10" width="180" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="620" y="42" text-anchor="middle">Browser-Vorschau</text>
+    <rect x="530" y="76" width="180" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="620" y="100" text-anchor="middle">.ino-Sketch</text><text x="620" y="118" text-anchor="middle" fill="var(--muted)">→ fbuild → 1 Board</text>
+    <text x="760" y="64" fill="var(--warn)">Parität per Tests + JS-Shims</text>
+    <text x="760" y="82" fill="var(--warn)">(sin8, beatsin8 … nachgebaut)</text>
+  </g>
+  <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M170,60 L238,40"/><path d="M170,76 L238,104"/><path d="M460,38 L528,38"/><path d="M460,104 L528,104"/>
+  </g>
+  <line x1="10" y1="170" x2="990" y2="170" stroke="var(--border)" stroke-dasharray="4 4"/>
+  <text x="10" y="202" font-size="16" font-weight="700" fill="var(--accent2)">Unsere Show</text>
+  <g font-size="13" fill="var(--ink)">
+    <rect x="10" y="216" width="160" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="90" y="240" text-anchor="middle">struktur.xlsx</text><text x="90" y="258" text-anchor="middle" fill="var(--muted)">+ show.yaml</text>
+    <rect x="240" y="216" width="160" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="320" y="240" text-anchor="middle">songgen.py</text><text x="320" y="258" text-anchor="middle" fill="var(--muted)">→ generated.cpp</text>
+    <rect x="470" y="216" width="200" height="56" rx="8" fill="var(--panel2)" stroke="var(--accent2)"/>
+    <text x="570" y="240" text-anchor="middle">EIN C++-Code</text><text x="570" y="258" text-anchor="middle" fill="var(--muted)">showEngine + fx… + songs</text>
+    <rect x="740" y="190" width="240" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="860" y="214" text-anchor="middle">Firmware × 5 Geräte</text><text x="860" y="232" text-anchor="middle" fill="var(--muted)">MIDI + ESP-NOW-Sync, OTA</text>
+    <rect x="740" y="260" width="240" height="56" rx="8" fill="var(--panel2)" stroke="var(--border)"/>
+    <text x="860" y="284" text-anchor="middle">Simulator-DLLs (-DSIMULATOR)</text><text x="860" y="302" text-anchor="middle" fill="var(--muted)">→ showview „Bühne“</text>
+    <text x="470" y="320" fill="var(--accent2)">Parität ab Werk: Vorschau = derselbe Code</text>
+    <text x="470" y="338" fill="var(--accent2)">(echte FastLED-3.5-Mathematik, Frame-Timing modelliert)</text>
+  </g>
+  <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M170,244 L238,244"/><path d="M400,244 L468,244"/><path d="M670,236 L738,220"/><path d="M670,252 L738,286"/>
+  </g>
+</svg>
+</div>
+
+<div class="tablewrap"><table>
+<tr><th>Thema</th><th>Design Studio</th><th>Unser Projekt</th><th>Folgerung</th></tr>
+<tr><td>Erstellen</td><td>Nodes verkabeln, Regler drehen</td><td>Szenen/Keys in <code>show.yaml</code>, Claude gestaltet nach Tabelle</td><td>Unser Weg ist textbasiert und KI-freundlich; ein Node-Editor bringt hier wenig.</td></tr>
+<tr><td>Vorschau</td><td>TypeScript-Nachbau jedes Nodes, Worker-Thread</td><td>Echter C++-Code als DLL, alle 5 Geräte auf einer Bühne</td><td>Wir sind genauer. Nichts übernehmen.</td></tr>
+<tr><td>Zeitbasis</td><td>Wanduhr bzw. Track-Position, Beat-Erkennung aus Audio</td><td>2-ms-Timer, Takte/BPM aus der Tabelle, MIDI-Start, Verzug-Ausgleich</td><td>Deren Timing-Modell passt nicht zur Bühne mit Band.</td></tr>
+<tr><td>Mehrere Geräte</td><td>„Board Links“/ESP-NOW-Node als Fernbedienung, je Board ein eigener Sketch</td><td>Ein Code für alle, jedes Gerät läuft die Parts selbst ab, Sync nur beim Start</td><td>Unser Modell ist für Live-Shows gebaut; deren Ansatz zielt auf Installationen.</td></tr>
+<tr><td>Ausgabestufe</td><td>Effekt-Nodes in Reihe (Blur, Mask, Trails, Feedback …), Transition-Node</td><td><code>fxPresent()</code>: Übergang, Modifier, Layer, Text-Ebene, Blinder, Marker</td><td>Unsere Pipeline ist reicher für Bühne; bei <b>Übergängen</b> haben sie mehr Stile.</td></tr>
+<tr><td>Effekt-Vorrat</td><td>~75 Muster + ~20 Feld-Nodes, viele generativ</td><td>~47 Szenen + Strip/Matrix-Effekte, Urteil im Effekt-Katalog</td><td>Gute Quelle für <b>neue Looks</b>.</td></tr>
+<tr><td>FastLED</td><td>3.10.x, nutzt <code>fl::</code>-Namensraum, neue RMT-Treiber</td><td>3.5.0 gepinnt</td><td>Code nie 1:1 kopieren, nur Mathematik portieren.</td></tr>
+<tr><td>Qualitätssicherung</td><td>Vitest, Playwright, Compile-Matrix in CI, Hardware-Berichte</td><td>Unit-Tests für Sync/ESP-NOW, Sim-Smoke- und Zeittest</td><td>Einzelne Test-Ideen lohnen (siehe <a href="#f">F</a>).</td></tr>
+</table></div>
+
+<!-- ===================================================================== -->
+<h2 id="nicht">4. Was nicht passt – und warum</h2>
+<div class="bad">
+<ul>
+  <li><b>Die App als Ersatz für songgen/showview.</b> Unsere Songs sind Takt-Tabellen mit Parts, Blindern, Texten,
+      Markern und Trailern für fünf unterschiedlich geformte Geräte. Das Studio kennt weder Song-IDs noch Parts per
+      MIDI CC 22/23 noch eine gemeinsame Bühne. Ein Umbau würde alles Funktionierende verwerfen.</li>
+  <li><b>Der C++-Generator.</b> Er erzeugt einen ganzen Sketch mit eigener <code>loop()</code>, eigenen Puffern und
+      FastLED-3.10-API. Bei uns läuft alles durch <code>showEngine_step()</code> und <code>fxPresent()</code> mit gemeinsamem
+      Zustand. Generierter Code passt nicht hinein, ohne ihn von Hand umzuschreiben.</li>
+  <li><b>Audio-Analyse, MP3-Show-Generator, zufällige Pattern-Auswahl.</b> Wurden bei uns bewusst abgelehnt
+      (Tempo und Struktur kommen vom User, die Show ist fest komponiert).</li>
+  <li><b>Hardware-Werkbank, Stromplanung, Build-Diagramm, Displays, IR, DMX.</b> Unsere Hardware steht; das wäre nur Ballast.</li>
+  <li><b>AnimARTrix.</b> Nicht-kommerzielle Lizenz – für eine auftretende Band nicht verwenden.</li>
+</ul>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="bausteine">5. Nutzbare Bausteine</h2>
+
+<div class="card" id="a">
+<h3>A · Übergangs-Katalog und die Regeln dahinter</h3>
+<div class="meta"><span>Nutzen: hoch</span><span>Aufwand: mittel</span><span>Lizenz: MIT</span><span>betrifft: <code>fxPipeline.cpp/.h</code>, <code>songgen.py</code></span></div>
+<p>Wir haben 11 Übergänge (<code>TRANS_CUT</code>, <code>FADE</code>, <code>BLACK</code>, <code>FLASH</code>, <code>WIPE</code>/<code>WIPE_BACK</code>,
+<code>STAGE_LR/RL/OUT</code>, <code>DISSOLVE</code>, <code>TV_OFF</code>). Das Studio hat 21:</p>
+<p><code>crossfade, wipe, dissolve, iris, clockwipe, push, checkerboard, diagonal, fadeblack, fadewhite, blinds,
+ripple, spiral, curtain, scanlines, zoom, dolly, flip, cube, door, tilt</code></p>
+<p>Neu für uns wären vor allem <b>iris</b> (Kreis öffnet sich), <b>clockwipe</b> (Uhrzeiger), <b>push</b> (neues Bild schiebt altes hinaus),
+<b>blinds</b> (Jalousie), <b>checkerboard</b>, <b>diagonal</b>, <b>ripple</b> (Welle aus der Mitte), <b>spiral</b>, <b>curtain</b> (Vorhang
+von der Mitte auf) und <b>scanlines</b>. Die 3-D-Stile (cube, door, flip, tilt, dolly, zoom) brauchen mehr Auflösung, als eine
+54×10-Matrix hat – auf der Gitarre sähe man davon nichts.</p>
+<p><b>Wertvoller als die Stile selbst ist der Vertrag</b> aus <code>docs/design/transition-catalogue.md</code>:</p>
+<ul>
+  <li>Jeder Übergang ist eine <b>reine Funktion</b> <code>f(A, B, t, W, H)</code>: für jedes Pixel wird entschieden, wo aus A und B gelesen wird
+      und wie gemischt wird – ohne Zustand. Passt genau zu unserer Regel „alles aus der Zeit seit Part-Start berechnen“, damit alle Geräte synchron bleiben.</li>
+  <li><b>Endpunkte exakt:</b> bei <code>t=0</code> muss rechnerisch genau A, bei <code>t=1</code> genau B herauskommen – nicht nur per Sonderfall-<code>if</code>.</li>
+  <li><b>floor statt round</b> bei Koordinaten, Farbkanäle nur <b>einmal</b> auf 8 Bit quantisieren (erst mischen, dann runden).</li>
+  <li>IDs nur anhängen, nie umnummerieren; alle Listen, die Namen aufzählen, per Test auf Gleichheit prüfen.</li>
+</ul>
+<p><b>Unsere Besonderheit:</b> Gitarre, Bass und Lampen sind keine Rechtecke. Für sie braucht jeder neue Stil eine
+sinnvolle Abbildung: entweder über die vorhandene 22×23-Rechenfläche (dann entsteht – wie im Effekt-Katalog bei „raster“
+beschrieben – ein eigenes Muster entlang der Kontur) oder über eine 1-D-Variante entlang der Kette
+(iris → von der Mitte der Kette nach außen, blinds → Abschnitte der Kette).
+Ausprobieren lässt sich das gefahrlos in der <a href="#demo">Live-Demo unten</a> und danach im Simulator.</p>
+<p><b>Konkret:</b> 4–6 Stile in <code>fxTransition</code> ergänzen, YAML-Namen in <code>songgen.py</code>, Eintrag in Demo 92 als Part 0,
+Endpunkt-Test im Sim-Smoke-Test (siehe <a href="#f">F</a>).</p>
+</div>
+
+<div class="card" id="demo">
+<h3>5A · Live-Demo: neue Übergänge auf unseren Matrixgrößen</h3>
+<p>Zwei einfache Bilder (A = laufender Regenbogen, B = Plasma in Blau/Magenta) wechseln alle paar Sekunden
+mit dem jeweiligen Übergang. Gerechnet wird genau nach dem Vertrag oben: eine reine Funktion je Pixel von <code>t</code> (0…1).
+Die Raster entsprechen unserer Scroll-Matrix (54×10) bzw. der internen Rechenfläche (22×23).</p>
+<div class="controls">
+  <label>Raster <select id="gridSel"><option value="54x10">54 × 10 (Scroll-Matrix)</option><option value="22x23">22 × 23 (Rechenfläche)</option></select></label>
+  <label>Dauer <select id="durSel"><option value="600">600 ms</option><option value="1200" selected>1200 ms</option><option value="2400">2400 ms</option></select></label>
+  <button id="pauseBtn" type="button">Pause</button>
+</div>
+<div class="demo" id="demoGrid"></div>
+</div>
+
+<div class="card" id="d">
+<h3>D · Neue Effekt-Algorithmen (Mathematik portieren, nicht Code)</h3>
+<div class="meta"><span>Nutzen: hoch</span><span>Aufwand: je Effekt klein–mittel</span><span>Lizenz: MIT (außer AnimARTrix)</span><span>betrifft: <code>fxMatrixSim.cpp</code>, <code>scenes.cpp</code>, <code>effekt-katalog.yaml</code></span></div>
+<p>Passt zum Wunsch „neue Looks statt alter Effekte“. Kandidaten, sortiert nach Eignung für 54×10 bzw. die Konturen:</p>
+<div class="tablewrap"><table>
+<tr><th>Algorithmus (Studio-Node)</th><th>Was man sieht</th><th>Eignung bei uns</th><th>Design-Doku im Repo</th></tr>
+<tr><td><b>Truchet Tiles</b></td><td>Kachelmuster aus Viertelkreisen/Diagonalen, die im Takt umklappen</td><td>sehr gut auf der Matrix, Umklappen auf den Beat</td><td><code>docs/design/truchet-tiles.md</code></td></tr>
+<tr><td><b>Slice Tiling</b></td><td>Bild in Streifen/Scheiben zerlegt und gegeneinander verschoben</td><td>gut, auch als Akzent; auf Lampen als Abschnitte</td><td><code>slice-tiling.md</code></td></tr>
+<tr><td><b>Symmetry Groups</b> (Tapeten-Symmetrie)</td><td>beliebiges Feld wird gespiegelt/rotiert gekachelt – Kaleidoskop</td><td>gut als <b>Modifier</b> über bestehende Effekte (neuer Ausgabe-Baustein)</td><td><code>symmetry-groups.md</code></td></tr>
+<tr><td><b>Frame Warp / Field Transform</b></td><td>Bild wird von Rauschfeldern verbogen</td><td>gut als Modifier; braucht etwas Rechenzeit</td><td><code>frame-warp.md</code></td></tr>
+<tr><td><b>Reaction Diffusion</b>, <b>Turing Field</b></td><td>organisch wachsende Flecken/Streifen</td><td>schön, aber zustandsbehaftet → Synchronität zwischen Geräten nur über festen Startwert; eher Song 0/Intro</td><td><code>turing-field.md</code>, <code>simulation-fields.md</code></td></tr>
+<tr><td><b>Fourier Epicycles</b></td><td>rotierende Kreise zeichnen eine Figur</td><td>Matrix; ähnlich Lissajous → sparsam (Regel „DNA/Sinus nur selten“)</td><td><code>fourier-epicycles.md</code></td></tr>
+<tr><td><b>Boids</b>, String Particles</td><td>Schwarm / Teilchen entlang einer Kette</td><td>String Particles passt ideal zu Gitarre/Bass/Lampe (1-D-„Track“-Vertrag)</td><td><code>strings-and-rings.md</code></td></tr>
+<tr><td><b>Pacifica</b>, <b>Pride 2015</b>, <b>TwinkleFox</b></td><td>FastLED-Klassiker: Meereswellen, weiche Regenbögen, Glitzern</td><td>sofort machbar (stammen aus FastLED-Beispielen, laufen mit 3.5)</td><td>FastLED-Examples</td></tr>
+</table></div>
+<div class="warn">Bei zustandsbehafteten Simulationen (Reaction-Diffusion, Boids, Game of Life) laufen die Geräte nur gleich, wenn
+der Startwert fest ist und jedes Gerät gleich viele Schritte rechnet. Unsere Regel „alles aus der Zeit seit Part-Start“ gilt
+weiter – also Schrittzahl aus der Zeit ableiten, nicht aus der Frame-Zahl.</div>
+</div>
+
+<div class="card" id="c">
+<h3>C · Effekt-Galerie mit Live-Vorschaubildern und Clip-Export</h3>
+<div class="meta"><span>Nutzen: hoch</span><span>Aufwand: mittel</span><span>betrifft: <code>tools/showview</code>, <code>sim/simApi.*</code>, <code>docs/effekt-katalog.yaml</code></span></div>
+<p>Im Studio zeigt jeder Übergang und jedes Muster ein <b>kleines Live-Vorschaubild</b> direkt in der Auswahl, die Pattern-Library hat
+Regale, eigene 1–5-Sterne und einen „Studio Score“, und die Vorschau lässt sich als PNG/GIF/WebM aufnehmen.</p>
+<p>Bei uns liegt das Gegenstück schon halb fertig da: <code>effekt-katalog.yaml</code> hat Urteil, Energie, Rolle, Bewegung je Effekt, und der
+Simulator kann jeden Effekt mit echtem Code rechnen. Idee für einen dritten showview-Tab <b>„Galerie“</b>:</p>
+<ul>
+  <li>Kacheln je Szene/Effekt, jeweils Matrix + Gitarre im Kleinformat, laufend (Demo-Song 92 liefert die Parts schon).</li>
+  <li>Filter nach Energie, Rolle, Bewegung, Urteil aus dem Katalog; „schon benutzt in …“ aus der Effekt-Statistik.</li>
+  <li>Knopf „Clip speichern“: einen Part als GIF/WebM exportieren – praktisch, um Ideen vor dem Proben zu zeigen.</li>
+</ul>
+<p>Damit wählt man Effekte beim Gestalten nach dem Bild statt nach dem Namen – genau das Problem, für das der Katalog gebaut wurde.</p>
+</div>
+
+<div class="card" id="f">
+<h3>F · Prozess-Ideen: Abgleich-Tests und Muster-Dokumente</h3>
+<div class="meta"><span>Nutzen: mittel</span><span>Aufwand: klein</span><span>betrifft: <code>sim/test/sim_smoke.cpp</code>, <code>tools/songgen.py</code></span></div>
+<ul>
+  <li><b>„Listen, die übereinstimmen müssen“ per Test prüfen.</b> Das Studio prüft z. B., dass Node-Auswahl und Zeitleiste dieselben
+      Übergangsnamen in derselben Reihenfolge kennen. Bei uns: YAML-Namen in <code>songgen.py</code> (transition, Szenen, Paletten, Modi)
+      gegen die Enums in <code>fxPipeline.h</code>/<code>scenes.h</code>. Ein kleiner Python-Test, der die Header liest, fängt
+      Tippfehler und vergessene Einträge, bevor ein Song falsch generiert wird.</li>
+  <li><b>Endpunkt-Test für Übergänge</b> im Sim-Smoke-Test: bei <code>t≈0</code> ist der Frame gleich dem alten Bild, bei <code>t≈1</code>
+      gleich dem neuen (mit kleiner Toleranz).</li>
+  <li><b>Subsystem-Dokumente mit „Fallen“.</b> Das Studio hat unter <code>docs/development/patterns/</code> je Bereich eine Datei mit
+      Regeln und bekannten Stolperstellen (z. B. „<code>FastLED.delay</code> nie zum Takten verwenden“). Bei uns stecken solche Regeln
+      in Memory-Einträgen und <code>CLAUDE.md</code>; ein Dokument „Effekt bauen: Fallen“ (Zustand, Sync, Beat, Helligkeit 255 bei Bling …)
+      würde sie an einer Stelle sammeln.</li>
+</ul>
+</div>
+
+<div class="card" id="b">
+<h3>B · Show-Lanes-Editor</h3>
+<div class="meta"><span>Nutzen: mittel</span><span>Aufwand: klein</span><span>betrifft: <code>tools/showview/src/timeline.rs</code></span></div>
+<p>Der „Show lanes“-Dialog im Studio zeigt Section-Bänder, Beat-Raster, Energie-Kurve, Pattern-Clips und je eine Spur für
+Übergang, Palette, Tempo, Helligkeit, Beat-Flash. Unser Ablauf-Tab (<code>timeline.rs</code>) kann das <b>im Wesentlichen schon</b>:
+Lineal mit Takten, Parts mit Energie-Balken und Übergangs-Keil, eine Spur je Gerät mit Blinder-Hüllkurven, Overlay-, Text-, Ausgabe-
+und Wunsch-Spur, Zoom per Mausrad.</p>
+<p>Lohnende Kleinigkeiten daraus:</p>
+<ul>
+  <li><b>Abspielkopf</b> im Ablauf, der mit der Simulator-Uhr der Bühne mitläuft, und Klick aufs Lineal = Sprung dorthin
+      (<code>request_jump()</code> gibt es schon für Parts).</li>
+  <li><b>Gesperrte Bereiche schraffiert</b> → bei uns sinngemäß: Songs/Parts, die als „abgenommen“ gelten (Take On Me, Maniac), sichtbar markieren.</li>
+  <li>Bearbeiten in der Zeitleiste übernehmen wir <b>nicht</b>: Struktur gehört in die Tabelle des Users, Design in <code>show.yaml</code>.</li>
+</ul>
+</div>
+
+<div class="card" id="e">
+<h3>E · Rampen-Regel für Werte innerhalb eines Parts</h3>
+<div class="meta"><span>Nutzen: mittel</span><span>Aufwand: klein</span><span>betrifft: <code>fxPipeline</code>, <code>songgen.py</code></span></div>
+<p>Im Studio können <code>SET_SPEED</code>, <code>SET_BRIGHTNESS</code>, <code>SET_ENERGY</code> und benannte Parameter eine <code>rampMs</code> haben. Die Regel ist
+einfach und eindeutig: zum Startzeitpunkt gilt noch der alte Wert, ohne Rampe springt er, sonst wird linear interpoliert.
+Wir haben <code>fade_in</code>/<code>fade_out</code>, <code>dim</code>, <code>fade:</code> (Farben) und <code>fxSmooth</code> – aber keine allgemeine
+„Wert X über N Beats von a nach b“-Angabe, etwa für eine Tempo-Steigerung eines Effekts im Aufbau vor dem Refrain. Wenn so etwas
+gewünscht wird, ist deren Regel ein gutes Vorbild (Länge in Beats statt ms, gemäß „Beat-Effekte immer auf dem Beat“).</p>
+</div>
+
+<div class="card" id="g">
+<h3>G · Das Studio als Skizzenblock</h3>
+<div class="meta"><span>Nutzen: mittel</span><span>Aufwand: klein + Handarbeit</span><span>ohne Änderung an unserem Code</span></div>
+<p>Ohne etwas einzubauen, lässt sich das Programm als <b>Spielwiese</b> nutzen (Portable-ZIP für Windows oder Microsoft Store):</p>
+<ol>
+  <li>LED-Output auf 54×10 (bzw. 22×23) einstellen, ein Muster aus Nodes zusammenstecken, Regler drehen, bis es gefällt.</li>
+  <li>„View Code / Export .ino“: die erzeugte Render-Funktion ansehen.</li>
+  <li>Die Rechnung von Hand in unser Bausteinschema übertragen: <code>if (fxBegin(dur, next)) {init}</code>,
+      <code>if (fxEvery(counter, ms)) {zeichnen}</code>, <code>fxShow()</code> – Zeit aus <code>millisCounterTimer</code>, Takt aus der BPM.</li>
+  <li>Im Simulator prüfen, in Demo 92 als Part 0 aufnehmen, Katalog-Eintrag anlegen.</li>
+</ol>
+<div class="note">Nur zum Ansehen und Ausprobieren. Den Helfer nicht mit unseren Geräten verbinden und nichts hochladen – die
+Firmware unserer Geräte kommt ausschließlich aus diesem Repository (bzw. per OTA).</div>
+</div>
+
+<div class="card" id="h">
+<h3>H · Geringer Nutzen für uns</h3>
+<div class="tablewrap"><table>
+<tr><th>Funktion</th><th>Warum nicht</th></tr>
+<tr><td>Live Stream (Adalight über USB)</td><td>Streamt Vorschau-Frames an ein Board. Unsere Vorschau ist der echte Code; zum Prüfen auf echter Hardware gibt es OTA. Allenfalls interessant, um die Scroll-Matrix direkt vom Simulator aus zu bespielen – kein dringender Bedarf.</td></tr>
+<tr><td>Flash Wiring Test</td><td>Prüft Farbreihenfolge/Orientierung neuer Verkabelung. Unsere Hardware ist fertig und eingemessen.</td></tr>
+<tr><td>Pattern Insights (RAM/Flash-Schätzung)</td><td>Sinnvoll bei vielen kleinen Boards. Wir haben S3 mit genug Speicher und messen beim Build.</td></tr>
+<tr><td>Hardware-Werkbank, Build-Diagramm, Strom-Planung</td><td>Unsere Geräte stehen; Strom ist laut Memory kein Engpass mehr.</td></tr>
+<tr><td>Generative Show (Zufall, Gewichte, Energie-Tags)</td><td>Unsere Shows sind komponiert. Höchstens für Song 0 (Pause zwischen Songs) denkbar – dort läuft aber bereits eine eigene Auswahl.</td></tr>
+<tr><td>Code-/Formel-Node (JS-Sandbox mit FastLED-Shims)</td><td>Schnelles Ausprobieren ohne Compiler. Unser Sim-Build dauert nur Sekunden und rechnet exakt; der Nachbau von <code>sin8</code> usw. in JS ist laut deren eigener Doku ungenau.</td></tr>
+</table></div>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="reihenfolge">6. Empfohlene Reihenfolge</h2>
+<div class="ok">
+<ol>
+  <li><b>Übergänge erweitern (A + Test aus F).</b> Iris, Clockwipe, Push, Blinds, Curtain, Checkerboard in <code>fxTransition</code>
+      nach dem „reine Funktion, exakte Endpunkte“-Vertrag; je Gerätform eine sinnvolle Abbildung; YAML-Namen in <code>songgen.py</code>;
+      Endpunkt-Test im Smoke-Test; Demo 92 Part 0. <i>Ergebnis: mehr Abwechslung an Part-Grenzen ohne neue Risiken.</i></li>
+  <li><b>2–3 neue Szenen aus D.</b> Zuerst Truchet (Umklappen im Beat) und String Particles für die Ketten-Geräte, dann
+      Symmetrie als Modifier. Je Effekt Katalog-Eintrag mit <code>urteil</code> leer für den User.</li>
+  <li><b>Galerie-Tab in showview (C) + Abspielkopf im Ablauf (B).</b> Bringt den größten Komfortgewinn beim Gestalten neuer Songs.</li>
+</ol>
+</div>
+<p><b>Bewusst nicht:</b> App/Generator übernehmen, Audio-Analyse wieder einführen, AnimARTrix verwenden, FastLED aktualisieren.</p>
+<p>Alle Punkte sind unabhängig voneinander; keiner verändert Sync, Timing oder die Tabellen des Users.</p>
+
+<!-- ===================================================================== -->
+<h2 id="quellen">7. Quellen</h2>
+<p>Alle Links auf den Stand des Branches <code>main</code> am 03.12.2026.</p>
+<ul>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED">Repository</a> ·
+      <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/releases/tag/v1.0.4">Release v1.0.4</a> ·
+      <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/README.md">README</a></li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/transition-catalogue.md">docs/design/transition-catalogue.md</a> – Übergangs-Vertrag, Paritätsfallen</li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/show-sequencing.md">docs/design/show-sequencing.md</a> – Pick-Regel, Lanes-Editor, Rampen</li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/generative-pattern-show.md">docs/design/generative-pattern-show.md</a>,
+      <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/collection-driven-performance.md">collection-driven-performance.md</a></li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/preview-worker.md">docs/design/preview-worker.md</a> – Vorschau im Worker, Messwerte</li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/architecture/per-output-native-render.md">docs/architecture/per-output-native-render.md</a></li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/strings-and-rings.md">docs/design/strings-and-rings.md</a>,
+      <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/docs/design/formula-pattern-nodes.md">formula-pattern-nodes.md</a>,
+      <a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/tree/main/docs/design">alle Design-Notizen</a></li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/src/nodes/shared/fastledShims.ts">src/nodes/shared/fastledShims.ts</a> – JS-Nachbau von sin8/beatsin8</li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/src/codegen/performanceGenerator.ts">src/codegen/performanceGenerator.ts</a> – Übergangs-IDs, Show-Befehle</li>
+  <li><a href="https://github.com/stevenmunn312-tech/Design-Studio-for-FastLED/blob/main/src/animartrix/LICENSE.md">src/animartrix/LICENSE.md</a> – CC-BY-NC-SA</li>
+  <li>Bei uns: <code>src/fxPipeline.h</code>, <code>tools/showview/src/timeline.rs</code>, <code>docs/effekt-katalog.yaml</code>, <code>docs/Simulator.html</code></li>
+</ul>
+<footer>Erstellt von Claude am 03.12.2026. Eine Analyse, keine Code-Änderung.</footer>
+</main>
+
+<script>
+// Live-Demo der Übergänge. Jeder Stil ist eine reine Funktion mix(x, y, t, W, H) -> Anteil von B (0..1)
+// bzw. bei "push" eine Leseposition. A und B sind zwei einfache Bilder in Abhängigkeit von der Zeit.
+(function(){
+  const STYLES = [
+    {id:'iris',     name:'iris',         text:'Kreis öffnet sich von der Mitte'},
+    {id:'clock',    name:'clockwipe',    text:'Uhrzeiger läuft einmal herum'},
+    {id:'push',     name:'push',         text:'B schiebt A nach links hinaus'},
+    {id:'blinds',   name:'blinds',       text:'Jalousie: Streifen öffnen gleichzeitig'},
+    {id:'curtain',  name:'curtain',      text:'Vorhang geht von der Mitte nach außen auf'},
+    {id:'checker',  name:'checkerboard', text:'Schachbrett: erst eine Farbe, dann die andere'},
+    {id:'ripple',   name:'ripple',       text:'Welle aus der Mitte mit weicher Kante'},
+    {id:'spiral',   name:'spiral',       text:'Spirale dreht sich auf'},
+    {id:'diagonal', name:'diagonal',     text:'diagonale Kante von links oben'},
+  ];
+  let W = 54, H = 10, DUR = 1200, paused = false, clock = 0, last = performance.now();
+  const grid = document.getElementById('demoGrid');
+  const items = STYLES.map(s => {
+    const fig = document.createElement('figure');
+    const c = document.createElement('canvas');
+    fig.appendChild(c);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = '<b>' + s.name + '</b> – ' + s.text;
+    fig.appendChild(cap); grid.appendChild(fig);
+    return {s, c, ctx: c.getContext('2d')};
+  });
+  const CELL = 8;
+  function resize(){ items.forEach(it => { it.c.width = W*CELL; it.c.height = H*CELL; }); }
+  function hsv(h, s, v){ // h 0..1
+    const i = Math.floor(h*6), f = h*6 - i, p = v*(1-s), q = v*(1-f*s), u = v*(1-(1-f)*s);
+    const m = [[v,u,p],[q,v,p],[p,v,u],[p,q,v],[u,p,v],[v,p,q]][((i%6)+6)%6];
+    return m;
+  }
+  function imgA(x, y, ms){ return hsv(((x*4 + y*2)/255 + ms/4000) % 1, 1, 1); }
+  function imgB(x, y, ms){
+    const v = Math.sin(x*0.35 + ms/700) + Math.sin(y*0.5 - ms/900) + Math.sin((x+y)*0.25 + ms/1100);
+    return hsv(0.62 + 0.18*(v/3*0.5+0.5), 1, 0.35 + 0.65*(v/3*0.5+0.5));
+  }
+  const smooth = (e0, e1, v) => { const k = Math.min(1, Math.max(0, (v-e0)/(e1-e0))); return k*k*(3-2*k); };
+  // Anteil von B an Pixel (x,y) bei Fortschritt t; bei t=0 überall 0, bei t=1 überall 1 (Endpunkte exakt).
+  function mix(id, x, y, t){
+    const cx = (W-1)/2, cy = (H-1)/2;
+    const dx = x - cx, dy = y - cy;
+    const rmax = Math.hypot(cx, cy) + 1;
+    switch(id){
+      case 'iris':    return Math.hypot(dx, dy) < t*rmax ? 1 : 0;
+      case 'clock': { const a = (Math.atan2(dx, -dy) / (2*Math.PI) + 1) % 1; return a < t ? 1 : 0; }
+      case 'blinds': { const n = W > H ? 9 : 6, w = W / n; return ((x % w) / w) < t ? 1 : 0; }
+      case 'curtain': return Math.abs(dx) / (cx + 1) < t ? 1 : 0;
+      case 'checker': { const s = 3, odd = (Math.floor(x/s) + Math.floor(y/s)) & 1;   // erst ungerade Felder, dann gerade
+                        return odd ? Math.min(1, t*2) : Math.max(0, t*2 - 1); }
+      case 'ripple': { const r = Math.hypot(dx, dy) / rmax; return smooth(r - 0.25, r, t*1.25); }
+      case 'spiral': { const a = (Math.atan2(dy, dx) / (2*Math.PI) + 1) % 1, r = Math.hypot(dx, dy) / rmax;
+                       const k = (a + r*2) / 3; return k < t ? 1 : 0; }
+      case 'diagonal': { const k = (x/(W-1) + y/(H-1)) / 2; return k < t ? 1 : 0; }
+    }
+    return t;
+  }
+  function draw(){
+    const now = performance.now();
+    if (!paused) clock += now - last;
+    last = now;
+    const cycle = DUR*2 + 1600;                 // A halten, A->B, B halten, B->A
+    const ph = clock % cycle;
+    let t, aToB;
+    if (ph < 800) { t = 0; aToB = true; }
+    else if (ph < 800 + DUR) { t = (ph - 800) / DUR; aToB = true; }
+    else if (ph < 1600 + DUR) { t = 1; aToB = true; }
+    else { t = (ph - 1600 - DUR) / DUR; aToB = false; }
+    items.forEach(it => {
+      const ctx = it.ctx;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W*CELL, H*CELL);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+        const from = aToB ? imgA : imgB, to = aToB ? imgB : imgA;
+        let col;
+        if (it.s.id === 'push') {
+          const shift = Math.floor(t * W);       // floor statt round: keine wandernde Naht
+          const sx = x + shift;
+          col = sx < W ? from(sx, y, clock) : to(sx - W, y, clock);
+        } else {
+          const k = mix(it.s.id, x, y, t);
+          const a = from(x, y, clock), b = to(x, y, clock);
+          col = [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; // erst mischen ...
+        }
+        // ... dann einmal auf 8 Bit runden (floor(v + 0.5)), wie im Vertrag
+        ctx.fillStyle = 'rgb(' + Math.floor(col[0]*255+0.5) + ',' + Math.floor(col[1]*255+0.5) + ',' + Math.floor(col[2]*255+0.5) + ')';
+        ctx.beginPath();
+        ctx.arc(x*CELL + CELL/2, y*CELL + CELL/2, CELL*0.4, 0, Math.PI*2);
+        ctx.fill();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  document.getElementById('gridSel').addEventListener('change', e => {
+    const [w, h] = e.target.value.split('x').map(Number); W = w; H = h; resize();
+  });
+  document.getElementById('durSel').addEventListener('change', e => { DUR = Number(e.target.value); });
+  const pb = document.getElementById('pauseBtn');
+  pb.addEventListener('click', () => { paused = !paused; pb.textContent = paused ? 'Weiter' : 'Pause'; });
+  resize(); requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
