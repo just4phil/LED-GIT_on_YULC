@@ -2929,6 +2929,7 @@ void gen_Abcdefu() {
 		break;
 
 	case 5:	// verse 1a  8 T  15000ms  @0:25.636  -- Alter Effekt: Regenbogen-Streifen mit harten Kanten laufen über die Geräte.
+		fxTransition(TRANS_CURTAIN, 938);
 		progPalette(15000, 1, 6);
 		break;
 
@@ -2937,6 +2938,7 @@ void gen_Abcdefu() {
 		break;
 
 	case 7:	// i was into you  8 T  15000ms  @0:55.636  -- Alter Effekt: lila und grüne Balken. Ab Takt 6,5 des Parts (Beat 26) erscheinen auf der Matrix A, B, C, D, E in Weiß, je ein Viertel lang, über dem gedimmten Effekt.
+		fxTransition(TRANS_IRIS, 1406);
 #if DEVICE_CLASS == CLASS_MATRIX
 		fxLayerWindow(12188, 14531);
 		fxLayerUnder(38);
@@ -3007,6 +3009,7 @@ void gen_Abcdefu() {
 		break;
 
 	case 13:	// i was into you (2)  8 T  15000ms  @1:48.136  -- Alter Effekt: Wasserringe an zufälligen Stellen, mit Farbverlauf. Ab Takt 6,5 des Parts (Beat 26) erscheinen auf der Matrix A, B, C, D, E in Weiß, je ein Viertel lang, über dem gedimmten Effekt. Auf der letzten Viertel (64,75) steht FUCK YOU schwarz ausgestanzt und bleibt bis in den Chorus.
+		fxTransition(TRANS_CLOCK, 1875);
 #if DEVICE_CLASS == CLASS_MATRIX
 		fxTextWindow(12188, 14531);
 		fxTextUnder(38);

@@ -43,6 +43,7 @@ sections:
     why: "2 Beats weißes Flimmern als Absprung in die Strophe (alter Effekt). Auf der Matrix steht dabei FUCK OFF schwarz ausgestanzt im Strobo: die Buchstaben bleiben dunkel, das Weiß blitzt drumherum."
 
   verse 1a:
+    transition: {type: curtain, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progPalette(${dur}, 1, ${next})"
     why: "Alter Effekt: Regenbogen-Streifen mit harten Kanten laufen über die Geräte."
 
@@ -51,6 +52,7 @@ sections:
     why: "Alter Effekt: schneller Scanner, eine Leuchtlinie fährt hin und her."
 
   i was into you:
+    transition: {type: iris, beats: 3}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progPalette(${dur}, 3, ${next})"
     text: {words: "A B C D E*9", per: beat, color: weiss, over: true, from: 26, to: 31}
     why: "Alter Effekt: lila und grüne Balken. Ab Takt 6,5 des Parts (Beat 26) erscheinen auf der Matrix A, B, C, D, E in Weiß, je ein Viertel lang, über dem gedimmten Effekt."
@@ -93,6 +95,7 @@ sections:
     why: "Schneller Blinder (1 Beat) auf den Wiedereinstieg, dann Frage/Antwort in Rot/Weiß/Blau auf jedem Beat: auf 1 und 3 blitzt die linke Bühnenhälfte, auf 2 und 4 die rechte - trotzig statt dezent."
 
   i was into you (2):
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progWaterRipple(${dur}, ${next}, 50, true, false)"
     text: {words: "A B C D E*9", per: beat, color: weiss, over: true, from: 26, to: 31}
     overlay: {devices: {matrix: "progShowText(\"FUCK YOU\", ${dur}, (MATRIX_WIDTH - 47) / 2, max(0, (MATRIX_HEIGHT - 7) / 2), 0xFFFF, ${next})"}, mode: cut, windows: [[31, 39]], fade_out: 2}
