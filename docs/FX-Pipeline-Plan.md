@@ -11,7 +11,20 @@ kann.
 
 ## Arbeitsstand
 
-Zuletzt aktualisiert: 02.11.2026 (Billie Jean: Text im STOP, farbiger Text-Rand `outline: <Farbe>`)
+Zuletzt aktualisiert: 03.12.2026 (sechs neue Übergänge nach der Design-Studio-Analyse)
+
+- **03.12.2026, sechs neue Übergänge (fertig, Branch `feature/neue-uebergaenge`).** Wunsch des Users nach
+  `docs/DesignStudio-Analyse.html` (Empfehlung 1): `TRANS_IRIS`, `TRANS_CLOCK`, `TRANS_PUSH`, `TRANS_BLINDS`,
+  `TRANS_CURTAIN`, `TRANS_CHECKER` in `fxPipeline.cpp`, nach dem Vertrag aus der Analyse: reine Funktion der Zeit seit
+  Part-Beginn, Endpunkte rechnerisch exakt (t = 0 altes Bild, t = 255 neues Bild). Fünf davon über einen Schlüssel je
+  LED (`buildTransKeys()`, einmal je Übergang; Matrix: Spalte/Zeile, Gitarre/Bass: Ort im SG-Umriss über das neue
+  `guitarLedXY()`, Lampen: Höhe), die Kante läuft wie beim Wipe darüber (`applyKeyedTransition()`); `TRANS_PUSH`
+  verschiebt beide Bilder ganzzahlig (`applyPush()`, Gitarre/Bass auf beiden Konturseiten vom Korpus zum Kopf).
+  YAML `iris`, `clock`, `push`, `blinds`, `curtain`, `checker` in `songgen.py`. Demo 92 vorn: Parts 95-102 (Feuer und
+  Farbband ICE im Wechsel, Doku-Tabelle +31 s). Tests: `sim_selftest_transitions()` (nur `SIMULATOR`) prüft Endpunkte
+  und Mitte, `sim_smoke.cpp` ruft ihn auf; `build_sim.py --test` gleicht vorher die Übergangsnamen songgen.py ↔
+  fxPipeline.h ab. Alle fünf Sim-DLLs bestanden, alle fünf Firmware-Envs bauen. Doku: Song-Workflow, LED-Effekte,
+  SKILL.md, effekt-katalog, CLAUDE.md, README. Nächster Schritt: Test auf den LEDs durch den User (Song 92).
 
 - **02.11.2026, Billie Jean, Part `STOP`:** Wunsch des Users: Text „Billie Jean - is not my - lover“ rot mit weißem
   Rand auf der sonst schwarzen Matrix. Neu: `fxLayerOutline(CRGB color = CRGB::Black)` / `fxTextOutline(...)` -

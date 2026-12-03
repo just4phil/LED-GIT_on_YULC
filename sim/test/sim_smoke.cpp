@@ -12,6 +12,8 @@
 //   4. es wurden Bilder gesendet, und mindestens eins davon hat nicht-schwarze LEDs
 //   5. sim_xy() liefert für alle Koordinaten verschiedene, gültige LED-Nummern (Matrix)
 //   6. zweimal mit demselben Startwert gelaufen ergibt dieselbe Bildfolge (die Show ist wiederholbar)
+//   7. Selbsttest der Übergänge (sim_selftest_transitions in src/fxPipeline.cpp, falls vorhanden): beim Start des
+//      Übergangs genau das alte Bild, am Ende genau das neue, in der Mitte beide
 // Rückgabewert 0 = alles bestanden, sonst 1.
 //=====================================================================
 #include <windows.h>
@@ -106,6 +108,17 @@ int main(int argc, char** argv) {
 	CHECK(lauf[0].frames > 0, "kein Bild gesendet");
 	CHECK(lauf[0].litFrames > 0, "alle Bilder schwarz");
 	CHECK(lauf[0].checksum == lauf[1].checksum && lauf[0].frames == lauf[1].frames, "zwei Läufe mit gleichem Startwert unterscheiden sich");
+
+	// 7. Selbsttest der Übergänge (src/fxPipeline.cpp, nur im Simulator): Endpunkte exakt, in der Mitte beide Bilder.
+	//    Optional: eine ältere DLL ohne diese Funktion wird nicht bemängelt.
+	typedef int (*FnSelftest)(void);
+	FnSelftest selftest = (FnSelftest)GetProcAddress(dll, "sim_selftest_transitions");
+	if (selftest) {
+		reset(1);
+		int f = selftest();
+		printf("Übergänge (Selbsttest): %s\n", f ? "FEHLER" : "Endpunkte exakt, Mitte gemischt");
+		CHECK(f == 0, "Selbsttest der Übergänge: %d Fehler", f);
+	}
 
 	printf(g_fail ? "TEST FEHLGESCHLAGEN\n" : "TEST BESTANDEN\n");
 	return g_fail;

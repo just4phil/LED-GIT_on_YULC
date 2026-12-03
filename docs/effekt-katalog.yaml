@@ -1170,6 +1170,12 @@ ausgabestufe:
     TRANS_STAGE_OUT:  {wirkung: "… von der Mitte (Drums) nach außen", yaml: "transition: stage_out", demo: 40, genutzt: 1, urteil: , notiz: }
     TRANS_DISSOLVE:   {wirkung: "Pixel kippen einzeln ins neue Bild", yaml: "transition: dissolve", demo: 45, genutzt: 1, urteil: , notiz: }
     TRANS_TV_OFF:     {wirkung: "Fernseher aus: das letzte Bild des alten Parts wird dunkler, zu einer weißen Linie zusammengedrückt, die Linie läuft zum Punkt zusammen, der Punkt verlischt; das neue Bild erscheint erst am Ende. Für die Matrix gebaut, die übrigen Geräte werden weiß und laufen zur Mitte zusammen", yaml: "transition: {type: tv_off, beats: 1.5}", demo: "77-87", genutzt: 0, urteil: , notiz: "neu am 01.11.2026, Länge 500-800 ms. Sein Urteil am selben Tag: \"der TV-off effect ist sehr schön!\"" }
+    TRANS_IRIS:       {wirkung: "Kreis öffnet sich von der Mitte ins neue Bild (Gitarre/Bass: Mitte des SG-Umrisses, Lampen: von der Mitte nach oben und unten)", yaml: "transition: {type: iris, beats: 3}", demo: 96, genutzt: 0, urteil: , notiz: "neu am 03.12.2026 (Design-Studio-Analyse)" }
+    TRANS_CLOCK:      {wirkung: "Uhrzeiger läuft ab 12 Uhr einmal herum (Lampen: von unten nach oben)", yaml: "transition: {type: clock, beats: 3}", demo: 97, genutzt: 0, urteil: , notiz: "neu am 03.12.2026" }
+    TRANS_PUSH:       {wirkung: "neues Bild schiebt das alte vor sich her hinaus (Matrix nach rechts, Lampen nach oben, Gitarre/Bass vom Korpus zum Kopf)", yaml: "transition: {type: push, beats: 2}", demo: 98, genutzt: 0, urteil: , notiz: "neu am 03.12.2026" }
+    TRANS_BLINDS:     {wirkung: "Jalousie: viele schmale Streifen öffnen gleichzeitig", yaml: "transition: {type: blinds, beats: 2}", demo: 99, genutzt: 0, urteil: , notiz: "neu am 03.12.2026" }
+    TRANS_CURTAIN:    {wirkung: "Vorhang öffnet von der senkrechten Mitte nach links und rechts (Lampen: wie iris)", yaml: "transition: {type: curtain, beats: 3}", demo: 101, genutzt: 0, urteil: , notiz: "neu am 03.12.2026" }
+    TRANS_CHECKER:    {wirkung: "Schachbrett: erst blendet die eine Hälfte der Felder um, dann die andere", yaml: "transition: {type: checker, beats: 3}", demo: 102, genutzt: 0, urteil: , notiz: "neu am 03.12.2026" }
 
   modifikatoren:
     fxFadeIn_fxFadeOut: {wirkung: "Helligkeit steigt am Part-Anfang von 0 an bzw. fällt zum Part-Ende auf 0", yaml: "fade_in: <Beats> / fade_out: <Beats>", demo: 50, genutzt: 0, urteil: , notiz: }

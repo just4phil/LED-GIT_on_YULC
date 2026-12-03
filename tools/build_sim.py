@@ -4,7 +4,8 @@ build_sim.py - baut die Simulator-DLLs (die ECHTEN Firmware-Quellen als Windows-
 
     python tools/build_sim.py                  # alle Geräte, die es im Simulator schon gibt
     python tools/build_sim.py scrollmatrix     # nur dieses Gerät
-    python tools/build_sim.py --test           # bauen + Schnelltest (sim/test/sim_smoke.cpp) laufen lassen
+    python tools/build_sim.py --test           # bauen + Schnelltest (sim/test/sim_smoke.cpp) laufen lassen, vorher
+                                               # Abgleich der Übergangsnamen songgen.py <-> src/fxPipeline.h
     python tools/build_sim.py --zeittest       # bauen + Zeit-Test (tools/sim_timetest.py: Part-Wechsel aller generierten Songs gegen songgen.py)
     python tools/build_sim.py --clean          # alle Zwischendateien (sim/bin/obj_*) löschen und neu bauen
     python tools/build_sim.py -j 4             # höchstens 4 Übersetzungen gleichzeitig
@@ -251,6 +252,30 @@ def run_smoke_test(env, dll):
     print(f"[{env}] Schnelltest bestanden", flush=True)
 
 
+def check_transition_names():
+    """Abgleich zweier Listen, die zusammenpassen müssen (Idee aus docs/DesignStudio-Analyse.html, Baustein F):
+    jeder Übergangsname, den songgen.py aus show.yaml übersetzt (TRANSITIONS, z. B. "iris" -> "TRANS_IRIS"), muss
+    im enum FxTransition in src/fxPipeline.h stehen - und umgekehrt jeder TRANS_-Wert einen YAML-Namen haben.
+    Sonst würde ein Song mit einem Tippfehler erst beim Übersetzen der Firmware scheitern oder ein neuer Übergang
+    wäre aus show.yaml gar nicht erreichbar. Gelesen wird mit regulären Ausdrücken (re), ohne songgen.py zu starten."""
+    import re
+    header = (ROOT / "src" / "fxPipeline.h").read_text(encoding="utf-8")
+    enum = re.search(r"enum FxTransition\b[^{]*\{(.*?)\};", header, re.S)
+    body = re.sub(r"//[^\n]*", "", enum.group(1)) if enum else ""	# Kommentare weg: dort genannte Namen zählen nicht
+    in_enum = set(re.findall(r"\b(TRANS_[A-Z_]+)\b", body))
+    gen = (ROOT / "tools" / "songgen.py").read_text(encoding="utf-8")
+    table = re.search(r"^TRANSITIONS = \{(.*?)\}", gen, re.S | re.M)
+    in_yaml = set(re.findall(r'"(TRANS_[A-Z_]+)"', table.group(1))) if table else set()
+    in_enum.discard("TRANS_CUT")	# "cut" steht in songgen.py als None (= kein Aufruf)
+    missing_c = sorted(in_yaml - in_enum)
+    missing_y = sorted(in_enum - in_yaml)
+    if not in_enum or not in_yaml or missing_c or missing_y:
+        sys.exit("Übergangsnamen passen nicht zusammen:\n"
+                 f"  in songgen.py, aber nicht in fxPipeline.h: {missing_c or '-'}\n"
+                 f"  in fxPipeline.h, aber ohne YAML-Namen in songgen.py: {missing_y or '-'}")
+    print(f"Übergangsnamen: {len(in_enum)} in fxPipeline.h und songgen.py stimmen überein", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Baut die Simulator-DLLs (echte Firmware-Quellen als Windows-DLL).")
     ap.add_argument("devices", nargs="*", help=f"Geräte (Standard: alle: {', '.join(DEVICES)})")
@@ -265,6 +290,8 @@ def main():
         if d not in DEVICES:
             sys.exit(f"unbekanntes Gerät '{d}' (im Simulator gibt es: {', '.join(DEVICES)})")
     BIN.mkdir(parents=True, exist_ok=True)
+    if args.test:
+        check_transition_names()
     for d in devices:
         dll = build_device(d, args.jobs, args.clean)
         if args.test:

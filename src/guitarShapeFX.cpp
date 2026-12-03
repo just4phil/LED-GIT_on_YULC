@@ -79,6 +79,15 @@ uint16_t loopToLed(int k) {
 	return i;
 }
 
+// Ort einer LED (Beschreibung: guitarShapeFX.h). "uint8_t& x" = Referenz: die Funktion schreibt das Ergebnis direkt
+// in die Variable des Aufrufers. Ungültige LED-Nummern ergeben die Bildmitte.
+void guitarLedXY(uint16_t i, uint8_t& x, uint8_t& y) {
+	initGuitarShape();	// tut nichts, wenn die Tabelle schon steht
+	if (i >= anz_LEDs) { x = y = 128; return; }
+	x = ledX[i];
+	y = ledY[i];
+}
+
 // LED-Nummer -> Konturposition (die Umkehrung von loopToLed)
 uint16_t ledToLoop(uint16_t i) {
 	int k = ((int)i - GUITAR_HEAD_TIP_IDX) * GUITAR_LOOP_DIR % anz_LEDs;

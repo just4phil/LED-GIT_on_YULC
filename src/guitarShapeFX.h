@@ -66,6 +66,9 @@ extern CRGB ledsStrap[anz_LEDs_STRAP];
 
 //--- Helper ---
 void initGuitarShape();							// XY-Tabelle berechnen (passiert automatisch beim ersten Effekt)
+void guitarLedXY(uint16_t i, uint8_t& x, uint8_t& y);	// Ort der LED i im Umriss (0..255, gleiche Skalierung für x und y,
+												// y zeigt nach unten); berechnet die Tabelle beim ersten Aufruf.
+												// Genutzt von den Übergängen in fxPipeline.cpp (TRANS_IRIS usw.)
 uint16_t loopToLed(int k);						// Konturposition -> LED-Index
 uint16_t ledToLoop(uint16_t i);					// LED-Index -> Konturposition
 uint8_t zoneOfLoop(uint16_t k);					// Konturposition -> GuitarZone

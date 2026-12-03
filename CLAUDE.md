@@ -100,7 +100,9 @@ brightness is raised for the frame and the image scaled down). In song 0 only, t
 (`FX_SKIP_UNCHANGED_FRAMES`, keep-alive every `FX_KEEPALIVE_MS`).
 
 ### Output stage (`fxPipeline.cpp/.h`)
-Transitions between parts (`fxTransition`: fade, black, flash, wipe, stage, dissolve, tv_off) and modifiers on the finished
+Transitions between parts (`fxTransition`: fade, black, flash, wipe, stage, dissolve, tv_off, and since 03.12.2026 iris, clock,
+push, blinds, curtain, checker - a per-LED key 0..255 from its position, an edge runs over the keys, endpoints exact; their
+names in `songgen.py` and the enum in `fxPipeline.h` are cross-checked by `build_sim.py --test`) and modifiers on the finished
 frame (`fxFadeIn/Out`, `fxPulse`, `fxGate`, `fxDim`, `fxTint`, `fxMaskStage`, `fxMaskSpan`) are registered at the top of
 a part's `case` on every pass, like the colour scheme; `switchToPart()` resets them via `fxPartReset()`. `fxSoft(percent)`
 is registered the same way but is evaluated by the effect itself (`progBeatColors` blends to the next colour at the end

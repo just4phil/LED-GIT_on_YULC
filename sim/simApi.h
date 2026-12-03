@@ -17,6 +17,8 @@
 //
 // Version 2 (sim_api_version()): Version 1 + die Kontur-Angaben am Ende von SimInfo (Issue #22).
 // Version 3: + lampIdx0AtBottom am Ende von SimInfo (Issue #23, Lampen: welches Ende des Streifens ist unten).
+// Zusätzlich (ohne neue Versionsnummer, nur für Tests): int sim_selftest_transitions(void) aus src/fxPipeline.cpp -
+// prüft die Endpunkte der Übergänge, Rückgabe = Anzahl Fehler. showview braucht sie nicht; sim_smoke.cpp sucht sie optional.
 //=====================================================================
 
 #ifdef __cplusplus

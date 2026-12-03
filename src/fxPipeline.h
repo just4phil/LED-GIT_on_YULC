@@ -140,6 +140,16 @@ enum FxTransition : uint8_t {
 	TRANS_DISSOLVE,		// Pixel kippen einzeln um
 	TRANS_TV_OFF,		// Abschalten eines Röhrenfernsehers: das letzte Bild des alten Parts fällt zu Linie und Punkt zusammen, danach
 						// schwarz; das Bild des neuen Parts erscheint erst am Ende. Echt wirkt es mit 500-800 ms (Ablauf: fxPipeline.cpp)
+	// Die folgenden sechs sind neu am 03.12.2026 (Vorbild: der Übergangs-Katalog von "Design Studio for FastLED",
+	// docs/DesignStudio-Analyse.html). Jede LED bekommt einen festen "Schlüssel" 0..255 aus ihrem Ort; eine Kante läuft
+	// über die Schlüssel wie beim Wipe. Neue Werte nur HINTEN anhängen, nie umnummerieren.
+	TRANS_IRIS,			// Kreis öffnet sich von der Mitte aus (Lampe: von der Mitte nach oben und unten)
+	TRANS_CLOCK,		// Uhrzeiger läuft einmal im Uhrzeigersinn um die Mitte (Lampe: von unten nach oben)
+	TRANS_PUSH,			// neues Bild schiebt das alte hinaus (Matrix: von links nach rechts, Lampe: von unten nach oben,
+						// Gitarre/Bass: vom Korpus zur Kopfplatte, auf beiden Seiten der Kontur)
+	TRANS_BLINDS,		// Jalousie: viele schmale Streifen öffnen sich gleichzeitig
+	TRANS_CURTAIN,		// Vorhang: öffnet sich von der senkrechten Mittellinie nach links und rechts (Lampe: wie IRIS)
+	TRANS_CHECKER,		// Schachbrett: in der ersten Hälfte blenden die "schwarzen" Felder um, in der zweiten die "weißen"
 };
 void fxTransition(uint8_t type, unsigned int durationMillis);	// type = einer der TRANS_...-Werte, durationMillis = Dauer ab Part-Beginn
 

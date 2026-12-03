@@ -992,6 +992,170 @@ static void applyTvOff(CRGB* buf, uint32_t ms) {
 #endif
 }
 
+//--- Schlüssel-Übergänge TRANS_IRIS, TRANS_CLOCK, TRANS_BLINDS, TRANS_CURTAIN, TRANS_CHECKER (neu am 03.12.2026) ---
+// Vorbild: der Übergangs-Katalog von "Design Studio for FastLED" (docs/DesignStudio-Analyse.html). Dort ist jeder Übergang
+// eine reine Rechnung je Pixel aus Fortschritt und Ort, ohne gespeicherten Zustand - genau unsere Regel "alles aus der Zeit
+// seit Part-Beginn", damit alle Geräte gleich laufen.
+// Umsetzung hier: jede LED bekommt einmal je Übergang einen "Schlüssel" 0..255 = WANN sie umschaltet (0 = sofort,
+// 255 = zuletzt). Der Schlüssel kommt nur aus dem Ort der LED (Abstand zur Mitte, Winkel, Streifen ...). Dann läuft eine
+// Kante über die Schlüssel, genau wie beim TRANS_WIPE über pixelPos[]. Damit sind die Endpunkte rechnerisch exakt
+// (Regel aus der Analyse): bei t = 0 steht die Kante vor allen Schlüsseln (nur altes Bild), bei t = 255 hinter allen
+// (nur neues Bild) - ohne Sonderfall.
+#define TRANS_KEY_SOFT		40		// Breite der weichen Kante in Schlüssel-Einheiten (wie beim Wipe)
+#define TRANS_CHECKER_SOFT	127		// Schachbrett: jede Feldfarbe blendet über die halbe Dauer
+#define TRANS_BLINDS_MATRIX	6		// Jalousie auf der Matrix: Breite eines Streifens in Spalten (54 / 6 = 9 Streifen)
+#define TRANS_CHECKER_CELL	3		// Schachbrett auf der Matrix: Kantenlänge eines Feldes in LEDs
+#define TRANS_BANDS			8		// Gitarre/Bass/Lampen: so viele Streifen bzw. Felder je Richtung (Jalousie, Schachbrett)
+
+static uint8_t transKey[NUMMATRIX];		// Schlüssel je LED (Index wie leds[])
+static uint8_t transKeyType = TRANS_CUT;	// für diesen Übergangstyp steht transKey[] gerade (TRANS_CUT = noch für keinen)
+static CRGB transTmp[NUMMATRIX];		// Kopie des neuen Bildes für TRANS_PUSH (dort wird quer im Bild gelesen)
+
+// Winkel im Uhrzeigersinn ab "12 Uhr" als 0..255. Bildschirm-Koordinaten: y zeigt nach unten, deshalb ist "oben" -dy.
+// atan2f(dx, -dy) liefert 0 für oben, +PI/2 für rechts, also im Uhrzeigersinn; "+ 2 * PI" macht negative Winkel positiv.
+static uint8_t clockAngle(float dx, float dy) {
+	const float twoPi = 2.0f * (float)PI;	// PI ist auf dem ESP32 ein double; min() braucht zwei gleiche Typen
+	float a = atan2f(dx, -dy);
+	if (a < 0) a += twoPi;
+	return (uint8_t)min(255.0f, a * 256.0f / twoPi);
+}
+
+// Rechnet transKey[] für den Übergangstyp type. Läuft einmal je Übergang (nicht in jedem Bild), deshalb dürfen hier
+// Kommazahlen (float) und Wurzeln stehen. Jede Geräteklasse hat ihre eigene Geometrie:
+//   Matrix:        Spalte/Zeile in LED-Abständen, Mitte = Bildmitte
+//   Gitarre/Bass:  Ort der LED im Umriss der SG (guitarLedXY, 0..255), Mitte = Mitte des Umrisses
+//   Lampen:        nur die Höhe (pixelPos: 0 unten .. 255 oben) - Kreis und Vorhang öffnen dort von der Mitte nach außen
+static void buildTransKeys(uint8_t type) {
+	memset(transKey, 0, sizeof(transKey));
+#if DEVICE_CLASS == CLASS_MATRIX
+	const float cx = (MATRIX_WIDTH - 1) / 2.0f, cy = (MATRIX_HEIGHT - 1) / 2.0f;
+	const float maxDist = sqrtf(cx * cx + cy * cy);		// Mitte -> Ecke
+	for (int y = 0; y < MATRIX_HEIGHT; y++) {
+		for (int x = 0; x < MATRIX_WIDTH; x++) {
+			uint16_t i = matrix->XY(x, y);
+			if (i >= NUMMATRIX) continue;
+			const float dx = x - cx, dy = y - cy;
+			uint8_t k = 0;
+			switch (type) {
+			case TRANS_IRIS:	k = sqrtf(dx * dx + dy * dy) * 255.0f / maxDist;	break;
+			case TRANS_CLOCK:	k = clockAngle(dx, dy);							break;
+			case TRANS_BLINDS:	k = (x % TRANS_BLINDS_MATRIX) * 255 / (TRANS_BLINDS_MATRIX - 1);	break;
+			case TRANS_CURTAIN:	k = fabsf(dx) * 255.0f / cx;					break;
+			case TRANS_CHECKER:	k = ((x / TRANS_CHECKER_CELL + y / TRANS_CHECKER_CELL) & 1) ? 0 : 128;	break;
+			}
+			transKey[i] = k;
+		}
+	}
+#elif DEVICE_CLASS == CLASS_GUITAR
+	// Erst die Ausdehnung des Umrisses bestimmen: ihre Mitte ist der Drehpunkt bzw. die Mittellinie
+	uint8_t minX = 255, maxX = 0, minY = 255, maxY = 0;
+	for (int i = 0; i < anz_LEDs; i++) {
+		uint8_t x, y;
+		guitarLedXY(i, x, y);
+		minX = min(minX, x); maxX = max(maxX, x);
+		minY = min(minY, y); maxY = max(maxY, y);
+	}
+	const float cx = (minX + maxX) / 2.0f, cy = (minY + maxY) / 2.0f;
+	float maxDist = 1, maxDx = 1;
+	for (int i = 0; i < anz_LEDs; i++) {
+		uint8_t x, y;
+		guitarLedXY(i, x, y);
+		maxDist = max(maxDist, sqrtf((x - cx) * (x - cx) + (y - cy) * (y - cy)));
+		maxDx = max(maxDx, fabsf(x - cx));
+	}
+	const uint8_t band = 256 / TRANS_BANDS;		// Breite eines Streifens/Feldes in Umriss-Einheiten
+	for (int i = 0; i < anz_LEDs; i++) {
+		uint8_t x, y;
+		guitarLedXY(i, x, y);
+		const float dx = x - cx, dy = y - cy;
+		uint8_t k = 0;
+		switch (type) {
+		case TRANS_IRIS:	k = sqrtf(dx * dx + dy * dy) * 255.0f / maxDist;	break;
+		case TRANS_CLOCK:	k = clockAngle(dx, dy);							break;
+		case TRANS_BLINDS:	k = (x % band) * 255 / (band - 1);				break;
+		case TRANS_CURTAIN:	k = fabsf(dx) * 255.0f / maxDx;					break;
+		case TRANS_CHECKER:	k = ((x / band + y / band) & 1) ? 0 : 128;		break;
+		}
+		transKey[i] = k;
+	}
+#else	// Lampen: eine senkrechte Linie
+	if (!pixelPosReady) initPixelPos();
+	const uint8_t band = 256 / TRANS_BANDS;
+	for (int i = 0; i < anz_LEDs; i++) {
+		const uint8_t h = pixelPos[i];						// 0 unten .. 255 oben
+		const uint8_t fromMid = min(255, abs(2 * (int)h - 255));	// 0 in der Mitte .. 255 an den Enden
+		uint8_t k = 0;
+		switch (type) {
+		case TRANS_IRIS:
+		case TRANS_CURTAIN:	k = fromMid;									break;
+		case TRANS_CLOCK:	k = h;											break;	// wie ein Wipe von unten
+		case TRANS_BLINDS:	k = (h % band) * 255 / (band - 1);				break;
+		case TRANS_CHECKER:	k = ((h / band) & 1) ? 0 : 128;					break;
+		}
+		transKey[i] = k;
+	}
+#endif
+	transKeyType = type;
+}
+
+// Schlüssel-Übergang mischen: altes Bild (ledsPrev) und neues (buf) nach buf. t = Fortschritt 0..255.
+static void applyKeyedTransition(CRGB* buf, uint8_t t) {
+	if (transKeyType != transType) buildTransKeys(transType);	// nur beim ersten Bild des Übergangs
+	const int soft = (transType == TRANS_CHECKER) ? TRANS_CHECKER_SOFT : TRANS_KEY_SOFT;
+	const int edge = (int)t * (255 + soft) / 255;	// läuft von 0 bis 255 + soft
+	for (int i = 0; i < NUMMATRIX; i++) {
+		int a = (edge - transKey[i]) * 255 / soft;	// > 255: schon neu, <= 0: noch alt
+		if (a >= 255) continue;
+		buf[i] = (a <= 0) ? ledsPrev[i] : blend(ledsPrev[i], buf[i], a);	// erst mischen, einmal auf 8 Bit (blend)
+	}
+}
+
+//--- TRANS_PUSH: das neue Bild schiebt das alte vor sich her (neu am 03.12.2026) ---
+// Beide Bilder bewegen sich als Ganzes: an der Stelle p steht das alte Bild von (p - shift), dahinter folgt das neue Bild
+// mit seinem hinteren Ende. shift läuft mit sanftem Anfahren/Abbremsen von 0 bis zur ganzen Länge. Ganzzahlig
+// abgerundet (Regel aus der Analyse: abrunden statt runden, sonst springt eine Naht hin und her). Endpunkte: shift 0 =
+// altes Bild, shift = Länge = neues Bild an seinem richtigen Platz.
+static void applyPush(CRGB* buf, uint8_t t) {
+	memcpy(transTmp, buf, sizeof(transTmp));	// neues Bild sichern: gleich wird buf überschrieben
+	const uint8_t e = easeInOut(t);
+#if DEVICE_CLASS == CLASS_MATRIX
+	// von links nach rechts (wie TRANS_WIPE)
+	const int shift = (int)e * MATRIX_WIDTH / 255;
+	for (int y = 0; y < MATRIX_HEIGHT; y++) {
+		for (int x = 0; x < MATRIX_WIDTH; x++) {
+			const int sx = x - shift;
+			buf[matrix->XY(x, y)] = (sx >= 0) ? ledsPrev[matrix->XY(sx, y)] : transTmp[matrix->XY(sx + MATRIX_WIDTH, y)];
+		}
+	}
+#elif DEVICE_CLASS == CLASS_GUITAR
+	// Die Kontur ist eine Schleife mit der Kopfspitze bei Konturposition 0. Beide Seiten laufen vom Korpus (unten) zur
+	// Kopfplatte: b = Abstand vom unteren Ende einer Seite (0 = Korpus unten .. half = Kopfspitze).
+	const int n = anz_LEDs, half = n / 2, len = half + 1;	// len = Plätze je Seite
+	const int shift = (int)e * len / 255;
+	for (int i = 0; i < n; i++) {
+		const int k = ledToLoop(i);
+		const bool side = k > half;				// false = Seite mit k = d, true = Seite mit k = n - d
+		const int d = side ? n - k : k;			// Abstand von der Kopfspitze
+		const int b = half - d;
+		const int sb = b - shift;				// von hier kommt das Bild
+		const bool fromOld = sb >= 0;
+		const int sd = half - (fromOld ? sb : sb + len);	// zurück in Abstand von der Kopfspitze
+		const uint16_t src = loopToLed(side ? -sd : sd);
+		buf[i] = fromOld ? ledsPrev[src] : transTmp[src];
+	}
+#else	// Lampen: von unten nach oben
+	const int n = anz_LEDs;
+	const int shift = (int)e * n / 255;
+	for (int h = 0; h < n; h++) {			// h = Höhe in LEDs, 0 = unten
+		const int sh = h - shift;
+		const int src = (sh >= 0) ? sh : sh + n;
+		const int iDst = LAMP_IDX0_AT_BOTTOM ? h : n - 1 - h;
+		const int iSrc = LAMP_IDX0_AT_BOTTOM ? src : n - 1 - src;
+		buf[iDst] = (sh >= 0) ? ledsPrev[iSrc] : transTmp[iSrc];
+	}
+#endif
+}
+
 // mischt ledsPrev (altes Bild) und buf (neues Bild) nach buf
 static void applyTransition(CRGB* buf, uint32_t ms) {
 	uint8_t t = ms * 255 / transMs;		// linearer Fortschritt: 0 = nur altes Bild, 255 = nur neues Bild
@@ -1049,6 +1213,18 @@ static void applyTransition(CRGB* buf, uint32_t ms) {
 		applyTvOff(buf, ms);
 		break;
 
+	case TRANS_IRIS:		// die fünf Schlüssel-Übergänge (neu am 03.12.2026): Kante läuft über transKey[]
+	case TRANS_CLOCK:
+	case TRANS_BLINDS:
+	case TRANS_CURTAIN:
+	case TRANS_CHECKER:
+		applyKeyedTransition(buf, t);
+		break;
+
+	case TRANS_PUSH:
+		applyPush(buf, t);
+		break;
+
 	default: {	// TRANS_FADE und die Bühnen-Übergänge
 		uint8_t a = easeInOut(t);
 		if (a == 255) break;
@@ -1057,6 +1233,50 @@ static void applyTransition(CRGB* buf, uint32_t ms) {
 	}
 	}
 }
+
+#ifdef SIMULATOR
+#include <stdio.h>	// printf für die Fehlermeldungen
+// Selbsttest der neuen Übergänge, nur im PC-Simulator (sim/test/sim_smoke.cpp ruft ihn auf, falls die DLL ihn hat).
+// Prüft die Regel "Endpunkte exakt": am Anfang des Übergangs (ms = 0) muss genau das alte Bild herauskommen, am Ende
+// (ms = transMs, Fortschritt 255) genau das neue - durch die Rechnung selbst, nicht durch einen Sonderfall. In der Mitte
+// muss etwas von beiden zu sehen sein. Rückgabe: Anzahl der Fehler (0 = bestanden).
+// extern "C" + __declspec(dllexport): die Funktion heißt in der DLL genau so und ist von außen aufrufbar (wie sim/simApi.h).
+extern "C" __declspec(dllexport) int sim_selftest_transitions(void) {
+	static const uint8_t types[] = { TRANS_IRIS, TRANS_CLOCK, TRANS_PUSH, TRANS_BLINDS, TRANS_CURTAIN, TRANS_CHECKER };
+	static CRGB savePrev[NUMMATRIX], imgNew[NUMMATRIX], out[NUMMATRIX];
+	memcpy(savePrev, ledsPrev, sizeof(savePrev));		// Zustand der Show sichern ...
+	const uint8_t saveType = transType;
+	const unsigned int saveMs = transMs;
+	int fails = 0;
+	for (uint8_t type : types) {
+		transType = type;
+		transMs = 1000;
+		for (int i = 0; i < NUMMATRIX; i++) {	// zwei feste, gut unterscheidbare Testbilder
+			ledsPrev[i] = CRGB(i * 7, 100, 200 - i);
+			imgNew[i] = CRGB(50, i * 3 + 1, i * 11);
+		}
+		const unsigned int at[3] = { 0, 500, 1000 };	// Anfang, Mitte, Ende
+		for (int s = 0; s < 3; s++) {
+			memcpy(out, imgNew, sizeof(out));
+			applyTransition(out, at[s]);
+			int same = 0, old = 0;		// so viele LEDs zeigen das neue bzw. das alte Bild
+			for (int i = 0; i < anz_LEDs; i++) {
+				if (out[i] == imgNew[i]) same++;
+				if (out[i] == ledsPrev[i]) old++;
+			}
+			bool ok = (s == 0) ? old == anz_LEDs : (s == 2) ? same == anz_LEDs : (same < anz_LEDs && old < anz_LEDs);
+			if (!ok) {
+				fails++;
+				printf("Übergang %d bei %u ms: %d LEDs alt, %d neu (von %d)\n", type, at[s], old, same, anz_LEDs);
+			}
+		}
+	}
+	memcpy(ledsPrev, savePrev, sizeof(savePrev));		// ... und wiederherstellen
+	transType = saveType;
+	transMs = saveMs;
+	return fails;
+}
+#endif
 
 //==================================================================
 //=========== Ausgabe ==============================================

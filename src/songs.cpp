@@ -4098,8 +4098,25 @@ void pipelineDemo() {
 
 	//--- NOCH NICHT ABGENOMMEN (steht immer am Anfang, damit man es beim Testen sofort sieht; Abgenommenes rückt nach hinten) ---
 	// Neue Bausteine hier einfügen: case 0 zeigt mit demoNumber(n) die Nummer des ersten offenen Parts, jeder offene Part
-	// springt mit DEMO_NR(nächster) weiter, der letzte in Part 34. Derzeit offen: Part 94, 89, 77, 73, 75, 71, 67, 68, 69, 61, 63, 65, 66, 51, 59, 57, 53, 55, 48, 49, 44, 46, 47, 39, 41, 42, 43, 38, 37.
-	case 0:		demoNumber(94);	break;
+	// springt mit DEMO_NR(nächster) weiter, der letzte in Part 34. Derzeit offen: Part 95, 94, 89, 77, 73, 75, 71, 67, 68, 69, 61, 63, 65, 66, 51, 59, 57, 53, 55, 48, 49, 44, 46, 47, 39, 41, 42, 43, 38, 37.
+	case 0:		demoNumber(95);	break;
+
+	// Sechs neue Übergänge (neu am 03.12.2026, nach der Analyse docs/DesignStudio-Analyse.html, Empfehlung 1). Feuer und
+	// eisblaues Farbband wechseln sich ab, damit man altes und neues Bild gut unterscheidet; jeder Part beginnt mit einem
+	// anderen Übergang aus dem Bild des Parts davor. 1 Beat = 500 ms.
+	//   96 iris     Kreis öffnet sich von der Mitte (Lampe: von der Mitte nach oben und unten), 3 Beats
+	//   97 clock    Uhrzeiger läuft einmal herum (Lampe: von unten nach oben), 3 Beats
+	//   98 push     neues Bild schiebt das alte hinaus (Matrix nach rechts, Lampe nach oben, Gitarre/Bass zum Kopf), 2 Beats
+	//   99 blinds   Jalousie: schmale Streifen öffnen gleichzeitig, 2 Beats
+	//  101 curtain  Vorhang von der Mittellinie nach links und rechts, 3 Beats
+	//  102 checker  Schachbrett: erst die eine Hälfte der Felder, dann die andere, 3 Beats
+	case 95:	setColorScheme(SCHEME_ICE);		scene(SCENE_PALETTE, 4000, 96, bpm);								break;
+	case 96:	fxTransition(TRANS_IRIS, 1500);		setColorScheme(SCHEME_FIRE);	scene(SCENE_FIRE, 4000, 97, bpm);		break;
+	case 97:	fxTransition(TRANS_CLOCK, 1500);	setColorScheme(SCHEME_ICE);		scene(SCENE_PALETTE, 4000, 98, bpm);	break;
+	case 98:	fxTransition(TRANS_PUSH, 1000);		setColorScheme(SCHEME_FIRE);	scene(SCENE_FIRE, 4000, 99, bpm);		break;
+	case 99:	fxTransition(TRANS_BLINDS, 1000);	setColorScheme(SCHEME_ICE);		scene(SCENE_PALETTE, 4000, 101, bpm);	break;
+	case 101:	fxTransition(TRANS_CURTAIN, 1500);	setColorScheme(SCHEME_FIRE);	scene(SCENE_FIRE, 4000, 102, bpm);		break;
+	case 102:	fxTransition(TRANS_CHECKER, 1500);	setColorScheme(SCHEME_ICE);		scene(SCENE_PALETTE, 4000, DEMO_NR(94), bpm);	break;
 
 	// Equalizer im Beat progEqualizerBeat (neu am 02.11.2026: die DNA- und Sinus-Bilder waren dem User "zu häufig und
 	// teilweise langweilig", der Equalizer ersetzt sie in mehreren Songs auf der Matrix; der alte progEqualizer lief
