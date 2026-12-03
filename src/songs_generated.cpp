@@ -690,12 +690,14 @@ void gen_DontStopTheMusic() {
 
 	case 4:	// ist gettin late  8 T  16271ms  @0:23.644  -- Strophe 'it's getting late' kühl in Blau und Lila: Nachthimmel auf allen Geräten - auf jedem Beat leuchten ein paar Sterne auf und verglimmen in etwa 2 Beats.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_CURTAIN, 2034);
 		scene(SCENE_VERSE_STARS, 16271, 5, 118);
 		break;
 
 	case 5:	// who knew …  8 T  16271ms  @0:39.915  -- Eine Stufe mehr: die Bühnenhälften blitzen abwechselnd im Beat, die Farben wandern alle 2 Takte von Blau/Lila nach Pink/Cyan und zurück.
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(SCHEME_NEON, 4068);
+		fxTransition(TRANS_BLINDS, 1017);
 		scene(SCENE_CALL_RESPONSE, 16271, 6, 118);
 		break;
 
@@ -744,6 +746,7 @@ void gen_DontStopTheMusic() {
 
 	case 13:	// do u know what u started (2)  8 T  16271ms  @2:01.271  -- Ein Farbband in Orange, Pink, Lila und Gelb läuft über die ganze Bühne, darüber baut sich über den ganzen Part ein Glitzern auf - Spannung bis zum Chorus.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CLOCK, 2034);
 		fxLayerFadeIn(16271);
 		fxLayerBegin();
 		scene(SCENE_SPARKLE, 16271, 14, 118);

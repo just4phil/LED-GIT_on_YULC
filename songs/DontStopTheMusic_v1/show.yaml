@@ -43,12 +43,14 @@ sections:
     why: "Ein Farbband in Pink, Cyan und Violett läuft über die ganze Bühne und pumpt im Beat mit der Kick."
 
   "ist gettin late":
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_VERSE_WAVES
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_ROYAL
     why: "Strophe 'it's getting late' kühl in Blau und Lila: Nachthimmel auf allen Geräten - auf jedem Beat leuchten ein paar Sterne auf und verglimmen in etwa 2 Beats."
 
   "who knew …":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_ROYAL
     fade: {to: SCHEME_NEON, per: 8}
@@ -89,7 +91,9 @@ sections:
     transition: {type: fade, beats: 4}
     why: "Ruhe nach dem Chorus: Wasserringe (wie bisher), weich über einen Takt eingeblendet."
 
-  "do u know what u started (2)": *started
+  "do u know what u started (2)":
+    <<: *started
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
 
   "bridge: bass solo":
     scene: SCENE_SOLO_BASS
