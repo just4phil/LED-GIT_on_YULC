@@ -5138,13 +5138,14 @@ void gen_AllTheThingsSheSaid() {
 
 	case 16:	// synth solo b  4 T  11163ms  @1:33.837  -- Idee 'etwas gesteigert auf den takt': gleiche Farben, jetzt wandert die Farbe pro Beat von Gerät zu Gerät über die Bühne
 		setColorScheme(SCHEME_RANDOM);
+		fxTransition(TRANS_CHECKER, 1395);
 		scene(SCENE_COLORS_WAVE, 11163, 17, 86);
 		break;
 
 	case 17:	// verse 2 a  4 T  11163ms  @1:45.000  -- Idee 'ruhig', dem User war das Farbband zu statisch: jetzt füllen sich die Geräte Pixel für Pixel, und die Farben verwandeln sich langsam von Blau/Lila nach Pink/Orange (2 Takte hin, 2 zurück)
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(FADE_TRIAD, 5581);
-		fxTransition(TRANS_WIPE, 2791);
+		fxTransition(TRANS_CURTAIN, 2791);
 		fxLayerBegin();
 		scene(SCENE_SPARKLE, 11163, 18, 86);
 		fxLayerEnd(FX_ADD, 89);

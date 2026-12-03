@@ -98,6 +98,7 @@ sections:
     why: "Idee 'viele farben und im takt': die ganze Bühne einfarbig, pro Beat eine neue freie Zufallsfarbe - der bunteste Part"
 
   synth solo b:
+    transition: {type: checker, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_COLORS_WAVE
     scheme: SCHEME_RANDOM
     why: "Idee 'etwas gesteigert auf den takt': gleiche Farben, jetzt wandert die Farbe pro Beat von Gerät zu Gerät über die Bühne"
@@ -105,7 +106,7 @@ sections:
   verse 2 a:
     scene: SCENE_GLOW
     scheme: SCHEME_ROYAL
-    transition: {type: wipe, beats: 4}
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)  (vorher: transition: {type: wipe, beats: 4})
     overlay: {scene: SCENE_SPARKLE, amount: 35}
     fade: {to: triad, per: 8}
     why: "Idee 'ruhig', dem User war das Farbband zu statisch: jetzt füllen sich die Geräte Pixel für Pixel, und die Farben verwandeln sich langsam von Blau/Lila nach Pink/Orange (2 Takte hin, 2 zurück)"
