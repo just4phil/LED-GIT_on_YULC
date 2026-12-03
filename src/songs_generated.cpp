@@ -4470,11 +4470,13 @@ void gen_BillieJean() {
 
 	case 6:	// verse 1  4 T  7500ms  @0:27.422  -- Gesang setzt ein, gespannt und sparsam: Sternenhimmel - auf jedem Beat leuchten auf allen Geräten ein paar Sterne in Blau/Lila/Weiß auf und verglimmen
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 938);
 		scene(SCENE_VERSE_STARS, 7500, 7, 128);
 		break;
 
 	case 7:	// i am the one  8 T  15000ms  @0:34.922  -- Motiv Leuchtplatten: pro Beat leuchtet genau ein Gerät in Rot, Weiß oder Blau, der Rest ist dunkel (alt: progRandomLines im Beat)
 		setColorScheme(SCHEME_RETRO);
+		fxTransition(TRANS_CHECKER, 938);
 		scene(SCENE_PINGPONG, 15000, 8, 128);
 		break;
 
@@ -4528,12 +4530,14 @@ void gen_BillieJean() {
 
 	case 16:	// instrumental  2 T  3750ms  @1:38.672  -- Motiv Zwischenspiel: schnelle Einzelblitze, schon in den Farben der nächsten Strophe
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_CHECKER, 938);
 		scene(SCENE_SPARKLE, 3750, 17, 128);
 		break;
 
 	case 17:	// verse 2 a  4 T  7500ms  @1:42.422  -- Strophe wie verse 1 (Sternenhimmel), dazu wandern die Farben über 2 Takte nach Pink/Orange und zurück
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(FADE_TRIAD, 3750);
+		fxTransition(TRANS_PUSH, 938);
 		scene(SCENE_VERSE_STARS, 7500, 18, 128);
 		break;
 
@@ -4609,7 +4613,7 @@ void gen_BillieJean() {
 
 	case 30:	// solo a  8 T  15000ms  @3:12.422  -- Sirenen-Instrumental: blaues Feuer auf allen Geräten wie Blaulicht - die Gitarre brennt die Kontur hinauf, die Lampen brennen von unten, auf der Matrix lodern Flammen; blendet in 2 Beats aus den Einzelblitzen herüber. Das rote Feuer kommt erst im Outro
 		setColorScheme(SCHEME_ICE);
-		fxTransition(TRANS_FADE, 938);
+		fxTransition(TRANS_IRIS, 938);
 		scene(SCENE_FIRE, 15000, 31, 128);
 		break;
 

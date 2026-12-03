@@ -39,11 +39,13 @@ sections:
     why: "die Synth-Akkorde kommen dazu: die ganze Bühne füllt sich Pixel für Pixel, von der Mitte aus; Blau/Lila wandern über 2 Takte nach Pink/Orange und zurück"
 
   verse 1:
+    transition: {type: iris, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_ROYAL
     why: "Gesang setzt ein, gespannt und sparsam: Sternenhimmel - auf jedem Beat leuchten auf allen Geräten ein paar Sterne in Blau/Lila/Weiß auf und verglimmen"
 
   i am the one:
+    transition: {type: checker, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_PINGPONG
     scheme: SCHEME_RETRO
     why: "Motiv Leuchtplatten: pro Beat leuchtet genau ein Gerät in Rot, Weiß oder Blau, der Rest ist dunkel (alt: progRandomLines im Beat)"
@@ -94,11 +96,13 @@ sections:
     why: "Motiv Leuchtplatten im Chorus, wie zwei Takte vorher"
 
   instrumental:
+    transition: {type: checker, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SPARKLE
     scheme: SCHEME_ROYAL
     why: "Motiv Zwischenspiel: schnelle Einzelblitze, schon in den Farben der nächsten Strophe"
 
   verse 2 a:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_ROYAL
     fade: {to: triad, per: 8}
@@ -178,7 +182,7 @@ sections:
     # bleibt dem Outro vorbehalten.
     scene: SCENE_FIRE
     scheme: SCHEME_ICE
-    transition: {type: fade, beats: 2}
+    transition: {type: iris, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)  (vorher: transition: {type: fade, beats: 2})
     why: "Sirenen-Instrumental: blaues Feuer auf allen Geräten wie Blaulicht - die Gitarre brennt die Kontur hinauf, die Lampen brennen von unten, auf der Matrix lodern Flammen; blendet in 2 Beats aus den Einzelblitzen herüber. Das rote Feuer kommt erst im Outro"
 
   "the ONE …..halftime":
