@@ -3,7 +3,7 @@
 //@function gen_ILoveIt
 //@name I Love It
 //@struktur_sha 0aa65ba973c903384ffed19de3a4759443115131d4ddfa793b9eb468a4948f98
-//@show_sha a5ebd39fd8a400a78dbc2a322d69e3892c16c0c370676aae38cd326f149139dc
+//@show_sha 23da47605b2aa23fc96b7db71f9c8082b30652314a4380dc6e416916f6a708af
 //@part GEN_ILOVEIT_PAUSE 0
 //@part GEN_ILOVEIT_SYNTH_INTRO 3
 //@part GEN_ILOVEIT_VERSE_1 4
@@ -55,6 +55,7 @@ void gen_ILoveIt() {
 
 	case 4:	// verse 1  8 T  16000ms  @0:13.250  -- Strophe frisch in Grün/Gelb, Fahrt-Gefühl ('I crashed my car'): auf der Matrix fliegen Sterne aus der Mitte auf einen zu, auf Gitarre/Bass fährt je Takt eine Lichtebene den Hals entlang, Lampen Lichtschuss pro Beat
 		setColorScheme(SCHEME_TOXIC);
+		fxTransition(TRANS_CURTAIN, 1000);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progStarfield(16000, 5, 30);
 #else
@@ -88,6 +89,7 @@ void gen_ILoveIt() {
 
 	case 8:	// verse 2  8 T  16000ms  @0:37.250  -- Alle Geräte schlagen ruhig wie ein Herz (nur auf jedem zweiten Beat) in Orange/Pink/Lila/Gelb, mit jedem Takt rückt jedes Gerät eine Farbe weiter; die Matrix zeigt eine EKG-Linie wie auf einem Herzmonitor
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_PUSH, 1000);
 		scene(SCENE_VERSE_HEART_SLOW, 16000, 9, 120);
 		break;
 
@@ -108,6 +110,7 @@ void gen_ILoveIt() {
 	case 12:	// verse 3  8 T  16000ms  @1:33.250  -- Matrix: Plasma-Wolken in Pink/Cyan, die auf jedem Beat leicht anschwellen; die anderen Geräte pulsieren einmal je Takt; Pink/Cyan wandert alle 2 Takte zur Gegenfarbe und zurück
 		setColorScheme(SCHEME_NEON);
 		setColorFade(FADE_COMPLEMENT, 4000);
+		fxTransition(TRANS_CLOCK, 2000);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progPlasmaBeat(16000, 13, 120);
 #else
@@ -120,6 +123,7 @@ void gen_ILoveIt() {
 		break;
 
 	case 14:	// youre on a different road (2)  7 T  14000ms  @2:05.250  -- Alter Effekt: Wasserringe an zufälligen Stellen, mit Farbverlauf.
+		fxTransition(TRANS_IRIS, 2000);
 		progWaterRipple(14000, 15, 50, true, false);
 		break;
 

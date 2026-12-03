@@ -38,6 +38,7 @@ sections:
     why: "Alter Effekt: weiße Wellen, weich an- und abschwellend."
 
   verse 1:
+    transition: {type: curtain, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_NEON
     # Zurück: songgen.py ILoveIt_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -53,6 +54,7 @@ sections:
     why: "Alter Effekt: drehender Stern, fest in der Mitte, Farbwechsel alle 2 Beats. Hier steigt auch der Trailer (Song 80) ein."
 
   verse 2:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Vorher (seit 18.10.2026): SCENE_VERSE_HEART - Urteil des Users 02.11.2026: zu hektisch
     scene: SCENE_VERSE_HEART_SLOW
     scheme: SCHEME_SUNSET
@@ -73,6 +75,7 @@ sections:
     why: "Alter Effekt: drehender Stern, fest in der Mitte, Farbwechsel pro Beat."
 
   verse 3:
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_NEON
     # Zurück: songgen.py ILoveIt_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -89,6 +92,7 @@ sections:
     why: "Alter Effekt: drehender, wandernder Stern, Farbwechsel pro Beat."
 
   youre on a different road (2):
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progWaterRipple(${dur}, ${next}, 50, true, false)"
     why: "Alter Effekt: Wasserringe an zufälligen Stellen, mit Farbverlauf."
 
