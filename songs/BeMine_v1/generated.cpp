@@ -3,7 +3,7 @@
 //@function gen_BeMine
 //@name Be Mine
 //@struktur_sha c944ac42ec5426412bd6915706ad716e13c7c27a7d5944134a7c1d4a61792326
-//@show_sha 093684e18d72bfe749532357f74763736a6aade3e150813678f9e0782358bd3d
+//@show_sha d5c14a660362084992ea0b91e67cf0c7576eb5f025dc8d163dd43aabdcba3781
 //@part GEN_BEMINE_PAUSE 0
 //@part GEN_BEMINE_INTRO 3
 //@part GEN_BEMINE_VERSE_1A 4
@@ -53,6 +53,7 @@ void gen_BeMine() {
 
 	case 4:	// verse 1a  8 T  15238ms  @0:20.238  -- Strophe neu (18.10.2026, statt der alten Palette): ruhiger Einstieg als Sternenhimmel - auf jedem Beat leuchten ein paar Sterne in Blau/Weiß auf und verglimmen
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CURTAIN, 1905);
 		scene(SCENE_VERSE_STARS, 15238, 5, 126);
 		break;
 
@@ -81,6 +82,7 @@ void gen_BeMine() {
 
 	case 10:	// verse 2  8 T  15238ms  @1:23.095  -- Strophe: auf der Matrix zieht eine verschlungene Schleife ihre Leuchtspur und dreht sich in 8 Takten einmal herum, auf jedem zweiten Beat schlägt sie hell auf; eine Lichtebene fährt je Takt über Gitarre und Bass, Lichtschuss in den Lampen - Blau/Lila/Weiß
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 1429);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progLissajousBeat(15238, 11, 126, 2);
 #else
@@ -89,6 +91,7 @@ void gen_BeMine() {
 		break;
 
 	case 11:	// im going crazy  8 T  15238ms  @1:38.333  -- Alter Effekt: Wasserringe breiten sich von der Mitte aus, mit Farbverlauf.
+		fxTransition(TRANS_CLOCK, 1905);
 		progWaterRipple(15238, 12, 50, true, true);
 		break;
 

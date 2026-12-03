@@ -4111,6 +4111,7 @@ void gen_BeMine() {
 
 	case 4:	// verse 1a  8 T  15238ms  @0:20.238  -- Strophe neu (18.10.2026, statt der alten Palette): ruhiger Einstieg als Sternenhimmel - auf jedem Beat leuchten ein paar Sterne in Blau/Weiß auf und verglimmen
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CURTAIN, 1905);
 		scene(SCENE_VERSE_STARS, 15238, 5, 126);
 		break;
 
@@ -4139,6 +4140,7 @@ void gen_BeMine() {
 
 	case 10:	// verse 2  8 T  15238ms  @1:23.095  -- Strophe: auf der Matrix zieht eine verschlungene Schleife ihre Leuchtspur und dreht sich in 8 Takten einmal herum, auf jedem zweiten Beat schlägt sie hell auf; eine Lichtebene fährt je Takt über Gitarre und Bass, Lichtschuss in den Lampen - Blau/Lila/Weiß
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 1429);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progLissajousBeat(15238, 11, 126, 2);
 #else
@@ -4147,6 +4149,7 @@ void gen_BeMine() {
 		break;
 
 	case 11:	// im going crazy  8 T  15238ms  @1:38.333  -- Alter Effekt: Wasserringe breiten sich von der Mitte aus, mit Farbverlauf.
+		fxTransition(TRANS_CLOCK, 1905);
 		progWaterRipple(15238, 12, 50, true, true);
 		break;
 

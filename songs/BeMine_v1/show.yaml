@@ -26,6 +26,7 @@ sections:
     why: "Alter Effekt: jedes Gerät füllt sich LED für LED mit einer Farbe, alle 2 Beats kommt die nächste."
 
   verse 1a:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_ICE
     why: "Strophe neu (18.10.2026, statt der alten Palette): ruhiger Einstieg als Sternenhimmel - auf jedem Beat leuchten ein paar Sterne in Blau/Weiß auf und verglimmen"
@@ -56,6 +57,7 @@ sections:
     why: "Alter Effekt: 1 Takt schwarz."
 
   verse 2:
+    transition: {type: iris, beats: 3}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_VERSE_WAVES
     scene: SCENE_VERSE_WAVES
     scheme: SCHEME_ROYAL
@@ -64,6 +66,7 @@ sections:
     why: "Strophe: auf der Matrix zieht eine verschlungene Schleife ihre Leuchtspur und dreht sich in 8 Takten einmal herum, auf jedem zweiten Beat schlägt sie hell auf; eine Lichtebene fährt je Takt über Gitarre und Bass, Lichtschuss in den Lampen - Blau/Lila/Weiß"
 
   im going crazy:
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progWaterRipple(${dur}, ${next}, 50, true, true)"
     why: "Alter Effekt: Wasserringe breiten sich von der Mitte aus, mit Farbverlauf."
 
