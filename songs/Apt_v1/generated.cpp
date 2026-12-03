@@ -3,7 +3,7 @@
 //@function gen_APT
 //@name APT.
 //@struktur_sha f23d1385e785c34bca3d2ddb44996a950e76431ddd8adfe8f5c2e060085798f1
-//@show_sha 565b9844cf42f3a84bf39cc1ec98d377ecf23e7667a26b8a316b69a7aabe0485
+//@show_sha 13fa1597e505f6503bc4b127bf399c3ea4749f66aade8f847135c4ae4e4fdba7
 //@part GEN_APT_PAUSE 0
 //@part GEN_APT_BASSDRUM_INTRO 3
 //@part GEN_APT_VERSE_1 4
@@ -57,6 +57,7 @@ void gen_APT() {
 
 	case 4:	// verse 1  8 T  12886ms  @0:18.725  -- Frage/Antwort im Takt: auf Schlag 1 und 3 blitzen Lampe 1 und Bass, auf Schlag 2 und 4 Gitarre und Lampe 2; die Matrix blitzt auf jeden Schlag, abwechselnd mit ihrer linken und rechten Hälfte. Jeder Blitz klingt vor dem nächsten Schlag ganz ab. Farben Blau, Lila, Weiß, alle 2 Takte wechseln die Seiten die Farbe.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_PUSH, 805);
 		scene(SCENE_CALL_RESPONSE, 12886, 5, 149);
 		break;
 
@@ -93,6 +94,7 @@ void gen_APT() {
 	case 9:	// verse 2  6 T  9664ms  @1:00.604  -- Strophe: warme Farbwolken - Matrix Plasma, auf Gitarre/Bass dreht sich der Farbverlauf um den Korpus, in den Lampen steigt er nach oben; alle schwellen auf jedem Beat leicht an. Orange/Pink wandert alle 2 Takte zur Gegenfarbe und zurück
 		setColorScheme(SCHEME_SUNSET);
 		setColorFade(FADE_COMPLEMENT, 3221);
+		fxTransition(TRANS_BLINDS, 805);
 		scene(SCENE_VERSE_PLASMA, 9664, 10, 149);
 		break;
 
@@ -137,6 +139,7 @@ void gen_APT() {
 
 	case 16:	// nur vocals  3 T  4832ms  @2:08.255  -- Build-up statt Schwarz, in Orange, Pink, Lila: Gitarre und Bass laden sich auf, die Lampen füllen sich, Sterne auf der Matrix - die Explosion fällt genau auf den Strobo-Einsatz.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_IRIS, 1611);
 		scene(SCENE_BUILDUP, 4832, 17, 149);
 		break;
 

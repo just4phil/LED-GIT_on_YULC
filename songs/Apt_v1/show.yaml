@@ -30,6 +30,7 @@ sections:
     why: "Alter Effekt: alle 2 Beats eine neue zufällige Linie in Zufallsfarbe."
 
   verse 1:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_ROYAL
     why: "Frage/Antwort im Takt: auf Schlag 1 und 3 blitzen Lampe 1 und Bass, auf Schlag 2 und 4 Gitarre und Lampe 2; die Matrix blitzt auf jeden Schlag, abwechselnd mit ihrer linken und rechten Hälfte. Jeder Blitz klingt vor dem nächsten Schlag ganz ab. Farben Blau, Lila, Weiß, alle 2 Takte wechseln die Seiten die Farbe."
@@ -60,6 +61,7 @@ sections:
     why: "Alter Effekt: weißer Strobo, 200 ms an / 200 ms aus."
 
   verse 2:
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_NEON
     # Zurück: songgen.py Apt_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -100,6 +102,7 @@ sections:
     why: "Alter Effekt: schnelle Einzelblitze, die über den Part dichter werden (alle 2,5 s eine LED mehr, bis 15)."
 
   nur vocals:
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_BUILDUP
     scheme: SCHEME_SUNSET
     why: "Build-up statt Schwarz, in Orange, Pink, Lila: Gitarre und Bass laden sich auf, die Lampen füllen sich, Sterne auf der Matrix - die Explosion fällt genau auf den Strobo-Einsatz."
