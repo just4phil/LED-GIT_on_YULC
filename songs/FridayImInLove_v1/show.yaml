@@ -30,6 +30,7 @@ sections:
     why: "Alter Effekt: drehender, wandernder Stern, Farbwechsel etwa alle 1 s (1015 ms, nicht im Beat-Raster). Auf der Matrix steht der Stern fest in der Mitte."
 
   verse 1:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_PLASMA
     scheme: SCHEME_SUNSET
     why: "Strophe neu (18.10.2026, statt der alten Palette): warme Farbwolken auf der Matrix, der Verlauf dreht sich um Gitarre und Bass und steigt in den Lampen auf, alles schwillt im Beat leicht an"
@@ -46,6 +47,7 @@ sections:
     why: "Alle 460 ms eine neue zufällige Linie in Zufallsfarbe (etwas langsamer als der Beat); ältere Linien verblassen und sind nach 8 Beats fast dunkel, so dass immer die letzten paar Linien zu sehen sind."
 
   verse 2:
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Wunsch des Users 02.11.2026: "Sinuswelle in Blau ist langweilig -> bitte die DNA, die sich bewegt".
     # Vorher: scene: SCENE_VERSE_WAVES, scheme: SCHEME_ICE
     scene: SCENE_DNA
@@ -57,6 +59,7 @@ sections:
     why: "Alter Effekt: Einzelblitze, die über den Part dichter werden (alle 2 s eine LED mehr, bis 16)."
 
   verse 3:
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_VERSE_WAVES
     scene: SCENE_VERSE_WAVES
     scheme: SCHEME_ICE
@@ -83,6 +86,7 @@ sections:
     why: "Alter Effekt: 1 Takt weißes Flimmern (65 ms)."
 
   verse 4a:
+    transition: {type: iris, beats: 3}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Vorher (seit 18.10.2026): SCENE_VERSE_HEART - Wunsch des Users 02.11.2026: auf halbes Tempo umstellen
     scene: SCENE_VERSE_HEART_SLOW
     scheme: SCHEME_NEON

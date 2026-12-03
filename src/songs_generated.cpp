@@ -4014,6 +4014,7 @@ void gen_FridayImInLove() {
 
 	case 5:	// verse 1  8 T  13714ms  @0:31.929  -- Strophe neu (18.10.2026, statt der alten Palette): warme Farbwolken auf der Matrix, der Verlauf dreht sich um Gitarre und Bass und steigt in den Lampen auf, alles schwillt im Beat leicht an
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CURTAIN, 1714);
 		scene(SCENE_VERSE_PLASMA, 13714, 6, 140);
 		break;
 
@@ -4028,6 +4029,7 @@ void gen_FridayImInLove() {
 
 	case 8:	// verse 2  8 T  13714ms  @1:09.643  -- Strophe: auf der Matrix dreht sich eine DNA-Doppelhelix (eine Umdrehung in 2 Takten), Stränge Pink und Cyan mit bunten Sprossen; die übrigen Geräte pulsieren weich in den Strangfarben - linke Bühnenhälfte Pink, rechte Cyan, jeweils hell, wenn ihr Strang vorn ist
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_CLOCK, 1714);
 		scene(SCENE_DNA, 13714, 9, 140);
 		break;
 
@@ -4037,6 +4039,7 @@ void gen_FridayImInLove() {
 
 	case 10:	// verse 3  8 T  13715ms  @1:37.071  -- anders als verse 2: auf der Matrix laufen ruhige bunte Leuchtspuren durch; eine Lichtebene fährt je Takt über Gitarre und Bass, Lichtschuss in den Lampen, Blau/Eisblau
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_BLINDS, 857);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progMatrixHorizontal(13715, 11, 70, true);
 #else
@@ -4062,6 +4065,7 @@ void gen_FridayImInLove() {
 
 	case 15:	// verse 4a  8 T  13714ms  @2:28.500  -- Strophe neu (18.10.2026): 'Friday I'm in love' - alle Geräte schlagen ruhig wie ein Herz (nur auf jedem zweiten Beat) in Pink/Cyan/Violett, mit jedem Takt rückt jedes Gerät eine Farbe weiter; die Matrix zeigt eine EKG-Linie wie auf einem Herzmonitor
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_IRIS, 1286);
 		scene(SCENE_VERSE_HEART_SLOW, 13714, 16, 140);
 		break;
 
