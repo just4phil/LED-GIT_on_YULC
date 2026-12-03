@@ -33,6 +33,7 @@ sections:
     why: "Strophe als warmer Sternenhimmel: auf jedem Beat funkeln auf allen Geräten ein paar Sterne in Rot/Orange/Gelb auf und verglimmen - sichtbarer Wechsel beim Gesangseinsatz."
 
   verse 1b:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_SUNSET
     why: "Frage/Antwort im Takt: auf Schlag 1 und 3 blitzen Lampe 1 und Bass, auf Schlag 2 und 4 Gitarre und Lampe 2, die Matrix wechselt die Hälften. Sunset-Farben."
@@ -70,6 +71,7 @@ sections:
     why: "Schnelle Einzelblitze in Pink, Cyan, Violett. Ein starker Blinder blendet ganz kurz vor dem Wiedereinsatz ein, ist auf Takt 45,25 voll hell und klingt bis Takt 46 (3 Beats) aus."
 
   verse 2:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progBeatColors(${dur}, ${next}, ${bpm}, 2, false)"
     scheme: SCHEME_SUNSET
     soft: 100
@@ -120,6 +122,7 @@ sections:
     why: "Schnelle Einzelblitze in Pink, Cyan, Violett wie in Chorus 1b. Ein Blinder blendet ab dem Einsatz (Takt 85) über einen Beat ein, ist auf Takt 85,25 voll hell und klingt über 2 Beats ab."
 
   "you burn ….":
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALM
     scheme: SCHEME_RED
     dim: 30

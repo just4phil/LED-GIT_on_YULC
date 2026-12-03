@@ -2741,6 +2741,7 @@ void gen_Shivers() {
 
 	case 5:	// verse 1b  8 T  14545ms  @0:35.682  -- Frage/Antwort im Takt: auf Schlag 1 und 3 blitzen Lampe 1 und Bass, auf Schlag 2 und 4 Gitarre und Lampe 2, die Matrix wechselt die Hälften. Sunset-Farben.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_PUSH, 909);
 		scene(SCENE_CALL_RESPONSE, 14545, 6, 132);
 		break;
 
@@ -2786,6 +2787,7 @@ void gen_Shivers() {
 
 	case 12:	// verse 2  8 T  14545ms  @1:33.864  -- Die ganze Bühne leuchtet in einer Sunset-Farbe und fließt alle 2 Beats weich in die nächste.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CURTAIN, 1818);
 		fxSoft(100);
 		progBeatColors(14545, 13, 132, 2, false);
 		break;
@@ -2840,6 +2842,7 @@ void gen_Shivers() {
 
 	case 20:	// you burn ….  8 T  14545ms  @2:46.591  -- Ruhiges Atmen in Rot, auf 30 % gedimmt - die Bühne glimmt nur.
 		setColorScheme(SCHEME_RED);
+		fxTransition(TRANS_IRIS, 1818);
 		fxDim(76);
 		scene(SCENE_CALM, 14545, 21, 132);
 		break;
