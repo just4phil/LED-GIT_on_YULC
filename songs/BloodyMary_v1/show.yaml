@@ -70,6 +70,7 @@ sections:
     why: "Atempause vor verse 2: Schwarz, ein warmweißer Blinder springt auf die 1 (Takt 38) und klingt über den ganzen Takt aus."
 
   "verse 2":
+    transition: {type: iris, beats: 3}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_DNA_FLIP_SCROLL, scheme: SCHEME_ROYAL
     scene: SCENE_RAIN
     scheme: SCHEME_RED
@@ -89,12 +90,15 @@ sections:
     why: "Stern wie in chorus 1 mit Blinder auf den Einsatz, eine Stufe mehr: die Lampen blitzen zusätzlich weiß auf 2 und 4."
 
   "synth break":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_COLORS_WAVE
     scheme: SCHEME_NEON
     soft: 60
     why: "Die Farbe wandert pro Beat weich von Gerät zu Gerät über die Bühne, Pink, Cyan und Violett."
 
-  "git vs synth (git)": *git
+  "git vs synth (git)":
+    <<: *git
+    transition: {type: push, beats: 1}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
   "git vs synth (synth)": *synth
   "git vs synth (git) (2)": *git
   "git vs synth (synth) (2)": *synth
@@ -116,7 +120,7 @@ sections:
 
   "instrumental":
     fx: "progWaterRipple(${dur}, ${next}, 50, true, true)"
-    transition: {type: fade, beats: 2}
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)  (vorher: transition: {type: fade, beats: 2})
     why: "Wasserringe (wie bisher), weich eingeblendet."
 
   "dance dance (3)":

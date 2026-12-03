@@ -1922,6 +1922,7 @@ void gen_BloodyMary() {
 
 	case 9:	// verse 2  8 T  16842ms  @1:19.737  -- Blutregen: auf der Matrix fallen Leuchtspuren in Rottönen, der Verlauf wandert langsam durch das Schema; auf den anderen Geräten fallen ruhige rote Spuren.
 		setColorScheme(SCHEME_RED);
+		fxTransition(TRANS_IRIS, 1579);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progMatrixRainColor(16842, 10, 80, 33684);
 #else
@@ -1955,12 +1956,14 @@ void gen_BloodyMary() {
 
 	case 12:	// synth break  4 T  8421ms  @2:10.263  -- Die Farbe wandert pro Beat weich von Gerät zu Gerät über die Bühne, Pink, Cyan und Violett.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_BLINDS, 1053);
 		fxSoft(60);
 		scene(SCENE_COLORS_WAVE, 8421, 13, 114);
 		break;
 
 	case 13:	// git vs synth (git)  2 B  1053ms  @2:18.684  -- Die Gitarre antwortet: weißer Strobo im Takt (4 Blitze pro Beat) nur auf Gitarre und Bass, Lampen und Matrix dunkel.
 		setColorScheme(SCHEME_WHITE);
+		fxTransition(TRANS_PUSH, 526);
 		fxGate(114, 4);
 		fxMaskStage(DEV_GIT | DEV_BASS);
 		scene(SCENE_COLORS, 1053, 14, 114);
@@ -2066,7 +2069,7 @@ void gen_BloodyMary() {
 		break;
 
 	case 29:	// instrumental  8 T  16842ms  @2:35.526  -- Wasserringe (wie bisher), weich eingeblendet.
-		fxTransition(TRANS_FADE, 1053);
+		fxTransition(TRANS_CLOCK, 2105);
 		progWaterRipple(16842, 30, 50, true, true);
 		break;
 
