@@ -161,6 +161,8 @@ pub struct Stage {
     scroll_parts: Vec<(i64, f64)>, // (case, Beginn ms) aller Parts: daraus ergibt sich die Song-Zeit
     settings_open: bool,    // Zeile mit Darstellungsschaltern und MIDI-Eingang aufgeklappt? (Standard: zu)
     status_open: bool,      // Statusliste als Tabelle aufgeklappt? (Standard: nur eine Zusammenfassungszeile)
+    free_song: i64,         // Feld "Nr.": Songnummer zum direkten Start (auch Songs ohne show.yaml, z. B. Demo 92)
+    free_part: i64,         // Feld "Part": nach dem Start dorthin springen (CC 23); 0 = am Songanfang bleiben
 }
 
 /// Alle Geräte als Ziel für midi_in::run_to(): jeder Aufruf geht an jede DLL (gemeinsame Uhr, gleiche Befehle).
@@ -181,7 +183,8 @@ impl Stage {
     /// Neuer, leerer Reiter. auto_start = true: beim ersten Zeichnen den gewählten Song gleich starten (--buehne);
     /// jump = Part (case), zu dem danach gesprungen wird (--sprung).
     pub fn new(auto_start: bool, jump: Option<i64>) -> Self {
-        Self { auto_start, pending_jump: jump, ..Default::default() } // alle übrigen Felder auf ihren Standardwert (0, None, leer, false)
+        // Vorgabe für das Feld "Nr.": Demo 92 (Ausgabestufe), ab Part 95 die Übergänge vom 03.12.2026
+        Self { auto_start, pending_jump: jump, free_song: 92, free_part: 95, ..Default::default() } // übrige Felder: Standardwert (0, None, leer, false)
     }
 
     /// Pfad der DLL eines Geräts im Projektordner.
@@ -533,6 +536,23 @@ impl Stage {
                 if go.clicked() {
                     if let (Some((id, _)), Some(case)) = (song, self.jump_choice) {
                         self.jump(root, *id, case);
+                    }
+                }
+                ui.separator();
+                // Direktstart per Nummer: die Song-Liste links kennt nur Songs mit show.yaml. Handgeschriebene Songs und die
+                // Demos (90-92) haben keinen Ordner - hier lässt sich jede Nummer wie von der Gitarre starten (CC 22),
+                // optional gleich mit Sprung in einen Part (CC 23). DragValue = Zahlenfeld: ziehen oder anklicken und tippen.
+                ui.label("Nr.:");
+                ui.add(egui::DragValue::new(&mut self.free_song).range(0..=127)).on_hover_text("Songnummer (CC 22), z. B. 92 = Demo Ausgabestufe");
+                ui.label("Part:");
+                ui.add(egui::DragValue::new(&mut self.free_part).range(0..=255)).on_hover_text("Part (case), in den gleich gesprungen wird (CC 23); 0 = vom Anfang");
+                let go_nr = ui
+                    .add_enabled(any_dll, egui::Button::new("▶ Nr."))
+                    .on_hover_text("Diese Songnummer frisch starten, auch ohne show.yaml (Demos, alte Songs). Demo 92 ab Part 95 = die neuen Übergänge.");
+                if go_nr.clicked() {
+                    self.start(root, self.free_song);
+                    if self.free_part > 0 {
+                        self.jump(root, self.free_song, self.free_part);
                     }
                 }
                 ui.separator();
