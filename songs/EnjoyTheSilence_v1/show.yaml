@@ -51,6 +51,7 @@ sections:
     why: "Schnelle Einzelblitze in Pink, Cyan, Violett."
 
   verse 1a:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_RAIN
     scheme: SCHEME_ICE
     fade: {to: triad, per: 8}
@@ -93,6 +94,7 @@ sections:
     why: "Drehender Stern wie am Anfang (Blau, Lila, Weiß, weiche Farbwechsel). Auf den Einsatz springt ein starker Blinder auf und klingt über 2 Beats ab."
 
   verse 1a (2):
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_DNA_FLIP
     scene: SCENE_DNA_FLIP
     scheme: SCHEME_ROYAL
@@ -137,6 +139,7 @@ sections:
     why: "Einzelblitze in Neon-Farben, doppelt so dicht."
 
   bass slap part:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_CALL_RESPONSE, matrix: "progDNA(${dur}, ${next}, ${beats:8}, DNA_ROTATE)"
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_ROYAL

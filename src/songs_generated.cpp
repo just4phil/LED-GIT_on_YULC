@@ -3724,6 +3724,7 @@ void gen_EnjoyTheSilence() {
 	case 7:	// verse 1a  8 T  16991ms  @0:52.301  -- Ruhig fallende Leuchtspuren in Eisblau; alle 2 Takte wandern die Farben nach Pink/Orange und zurück.
 		setColorScheme(SCHEME_ICE);
 		setColorFade(FADE_TRIAD, 4248);
+		fxTransition(TRANS_CURTAIN, 2124);
 		scene(SCENE_RAIN, 16991, 8, 113);
 		break;
 
@@ -3782,6 +3783,7 @@ void gen_EnjoyTheSilence() {
 
 	case 14:	// verse 1a (2)  4 T  8496ms  @1:45.398  -- Stille: auf der Matrix zieht eine einzelne ruhige Schleife ihre Leuchtspur und dreht sich langsam, auf jedem zweiten Beat leuchtet sie auf; alle anderen pulsieren einmal je Takt in Blau/Lila.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 2124);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progLissajousBeat(8496, 15, 113, 2);
 #else
@@ -3848,6 +3850,7 @@ void gen_EnjoyTheSilence() {
 	case 21:	// bass slap part  8 T  16991ms  @2:38.496  -- Bass-Solo: zwei schnelle orange Kometen jagen um den Bass, auf jeder Eins blitzt der Bass warmweiß auf - er leuchtet voll, alles andere mit 45 %. Dort spielen Gitarre und Lampen Frage/Antwort im Takt, auf der Matrix springen Equalizer-Balken auf jeden Beat wie der Pegel des Basses; die Farben wandern alle 2 Takte von Blau/Lila zur Gegenfarbe und zurück.
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(FADE_COMPLEMENT, 4248);
+		fxTransition(TRANS_PUSH, 1062);
 		fxMaskStage(DEV_BASS, 115);
 		fxBlinderBeat(113, 4, 531, 255, FX_BLINDER_WARM, DEV_BASS, 0);
 #if defined(RINASBASS)
