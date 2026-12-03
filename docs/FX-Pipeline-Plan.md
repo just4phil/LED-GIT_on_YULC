@@ -11,7 +11,12 @@ kann.
 
 ## Arbeitsstand
 
-Zuletzt aktualisiert: 03.12.2026 (sechs neue Übergänge nach der Design-Studio-Analyse)
+Zuletzt aktualisiert: 03.12.2026 (sechs neue Übergänge abgenommen)
+
+- **03.12.2026, Urteil des Users nach dem Test im Simulator (Demo 92, Parts 95-102):** „die übergänge gefallen mir“ -
+  `iris`, `clock`, `push`, `blinds`, `curtain`, `checker` abgenommen und für Songs freigegeben. Noch in keinem Song
+  eingesetzt. Dazu neu in showview: Direktstart per Song-Nr./Part (Bühne), weil Demo 92 ohne show.yaml nicht in der
+  Song-Liste steht.
 
 - **03.12.2026, sechs neue Übergänge (fertig, Branch `feature/neue-uebergaenge`).** Wunsch des Users nach
   `docs/DesignStudio-Analyse.html` (Empfehlung 1): `TRANS_IRIS`, `TRANS_CLOCK`, `TRANS_PUSH`, `TRANS_BLINDS`,

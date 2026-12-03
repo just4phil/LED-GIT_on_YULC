@@ -357,7 +357,7 @@ jedem Effekt kombinierbar, synchron auf allen Geräten. Längen in Beats, Stärk
 in dem sie stehen (nicht in den `tail` vererbt, der kann eigene haben):
 - `transition: fade` oder `{type: ..., beats: 2}` (Standard 1 Beat) - so kommt der Part aus dem Bild des vorigen:
   `cut` (Standard), `fade`, `black`, `flash`, `wipe`, `wipe_back`, `stage_lr`, `stage_rl`, `stage_out`, `dissolve`, `tv_off` (Fernseher aus, das neue Bild erscheint erst am Ende; passt vor Stille und Songenden, gut sind 500-800 ms),
-  neu am 03.12.2026 (noch nicht vom User abgenommen, Demo 92 Parts 95-102): `iris` (Kreis öffnet sich von der Mitte), `clock`
+  neu am 03.12.2026 (vom User abgenommen: „die übergänge gefallen mir“; Demo 92 Parts 95-102): `iris` (Kreis öffnet sich von der Mitte), `clock`
   (Uhrzeiger ab 12 Uhr), `push` (neues Bild schiebt das alte hinaus: Matrix nach rechts, Lampen nach oben, Gitarre/Bass zum Kopf),
   `blinds` (Jalousie), `curtain` (Vorhang von der senkrechten Mitte), `checker` (Schachbrett, erst die eine, dann die andere Hälfte);
   gut sind 2-3 Beats, `push` und `blinds` auch 1-2.
