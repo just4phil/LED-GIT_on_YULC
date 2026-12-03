@@ -3,7 +3,7 @@
 //@function gen_SuchAShame
 //@name Such A Shame
 //@struktur_sha f68b77b1013bbdf4fee7500c8282a1328da5a89970a2f8dd510ffdaef0d747c9
-//@show_sha efbe3315b9058c0b74d72724ef7527a1f5c240bfb2e931934a17e1e95cf985b0
+//@show_sha 3632b5d57e2f0c8dc0a8548c67514de0d80cdf01f6349db8ca897c29e3e9ee2a
 //@part GEN_SUCHASHAME_BLACK 0
 //@part GEN_SUCHASHAME_INTRO_VERSE_1 3
 //@part GEN_SUCHASHAME_BRIDGE_1 4
@@ -69,6 +69,7 @@ void gen_SuchAShame() {
 	case 4:	// bridge 1  6 T  10344ms  @0:34.397  -- Matrix Plasma-Wolken, auf Gitarre/Bass dreht sich der Schemaverlauf um den Korpus, auf den Lampen wandert er nach oben - alle schwellen auf jedem Beat leicht an; Blau/Lila wandert alle 2 Takte nach Pink/Cyan und zurück; im letzten Takt lädt sich alles auf, Explosion auf den Chorus.
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(SCHEME_NEON, 4138);
+		fxTransition(TRANS_CLOCK, 2069);
 		scene(SCENE_VERSE_PLASMA, 10344, 5, 116);
 		break;
 
@@ -96,6 +97,7 @@ void gen_SuchAShame() {
 
 	case 9:	// verse 2  8 T  16552ms  @1:25.086  -- Auf der Matrix laufen ruhige bunte Leuchtspuren durch; alle anderen Geräte pulsieren einmal je Takt in Eisblau.
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_IRIS, 2069);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progMatrixHorizontal(16552, 10, 70, true);
 #else
@@ -144,6 +146,7 @@ void gen_SuchAShame() {
 
 	case 16:	// solopart 1  8 T  16551ms  @2:32.328  -- Solo: zwei Kometen in Orange, Pink und Gelb kreisen um die Gitarre, alle anderen atmen dunkel.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_PUSH, 1034);
 		scene(SCENE_SOLO_GIT, 16551, 17, 116);
 		break;
 
@@ -156,6 +159,7 @@ void gen_SuchAShame() {
 
 	case 18:	// bridge 3  5 T  10345ms  @3:03.362  -- Die Bühnenhälften blitzen abwechselnd im Beat in Blau, Lila und Weiß.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_BLINDS, 1034);
 		scene(SCENE_CALL_RESPONSE, 10345, 19, 116);
 		break;
 

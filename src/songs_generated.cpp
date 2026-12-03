@@ -2399,6 +2399,7 @@ void gen_SuchAShame() {
 	case 4:	// bridge 1  6 T  10344ms  @0:34.397  -- Matrix Plasma-Wolken, auf Gitarre/Bass dreht sich der Schemaverlauf um den Korpus, auf den Lampen wandert er nach oben - alle schwellen auf jedem Beat leicht an; Blau/Lila wandert alle 2 Takte nach Pink/Cyan und zurück; im letzten Takt lädt sich alles auf, Explosion auf den Chorus.
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(SCHEME_NEON, 4138);
+		fxTransition(TRANS_CLOCK, 2069);
 		scene(SCENE_VERSE_PLASMA, 10344, 5, 116);
 		break;
 
@@ -2426,6 +2427,7 @@ void gen_SuchAShame() {
 
 	case 9:	// verse 2  8 T  16552ms  @1:25.086  -- Auf der Matrix laufen ruhige bunte Leuchtspuren durch; alle anderen Geräte pulsieren einmal je Takt in Eisblau.
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_IRIS, 2069);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progMatrixHorizontal(16552, 10, 70, true);
 #else
@@ -2474,6 +2476,7 @@ void gen_SuchAShame() {
 
 	case 16:	// solopart 1  8 T  16551ms  @2:32.328  -- Solo: zwei Kometen in Orange, Pink und Gelb kreisen um die Gitarre, alle anderen atmen dunkel.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_PUSH, 1034);
 		scene(SCENE_SOLO_GIT, 16551, 17, 116);
 		break;
 
@@ -2486,6 +2489,7 @@ void gen_SuchAShame() {
 
 	case 18:	// bridge 3  5 T  10345ms  @3:03.362  -- Die Bühnenhälften blitzen abwechselnd im Beat in Blau, Lila und Weiß.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_BLINDS, 1034);
 		scene(SCENE_CALL_RESPONSE, 10345, 19, 116);
 		break;
 

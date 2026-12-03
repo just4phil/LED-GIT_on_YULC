@@ -31,6 +31,7 @@ sections:
     why: "Kühler Einstieg: die Geräte füllen sich langsam in Eisblau, die Farben wandern alle 2 Takte nach Pink/Gelb und zurück."
 
   "bridge 1":
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_ROYAL
     # Zurück: songgen.py SuchAShame_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -62,6 +63,7 @@ sections:
     why: "Schwarz; ein kurzer warmweißer Blinder auf die 1 (Takt 40), klingt in 2 Beats ab."
 
   "verse 2":
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_DNA_FLIP
     scene: SCENE_DNA_FLIP
     scheme: SCHEME_ICE
@@ -103,6 +105,7 @@ sections:
     why: "Starker Blinder statt Strobo: steht die 2 Beats voll bis zum Einsatz des Solos."
 
   "solopart 1":
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SOLO_GIT
     scheme: SCHEME_SUNSET
     why: "Solo: zwei Kometen in Orange, Pink und Gelb kreisen um die Gitarre, alle anderen atmen dunkel."
@@ -115,6 +118,7 @@ sections:
     why: "Wasserringe (wie bisher), weich eingeblendet; die Farben wandern alle 2 Takte weiter."
 
   "bridge 3":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_ROYAL
     why: "Die Bühnenhälften blitzen abwechselnd im Beat in Blau, Lila und Weiß."
