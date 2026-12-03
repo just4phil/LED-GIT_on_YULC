@@ -35,6 +35,7 @@ sections:
     why: "nur Synth, sehr leise (-21 dB): ruhiges Atmen; der Auftakt im letzten halben Takt lädt auf und explodiert auf den Band-Einsatz"
 
   intro band:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_WAVE_OUT
     scheme: SCHEME_NEON
     why: "größter Pegelsprung im Song (+14 dB): Blitze laufen pro Beat von den Drums nach außen"
@@ -102,6 +103,7 @@ sections:
     why: "Motiv 'Let's get physical': 1 Takt Strobo im Takt (4 Blitze pro Beat), die ganze Bühne in einer Neon-Farbe pro Beat"
 
   bridge 1:
+    transition: {type: checker, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_PINGPONG
     scheme: SCHEME_SUNSET
     why: "'Hold on': neue Farbe, das Licht springt pro Beat von Gerät zu Gerät"
@@ -118,6 +120,7 @@ sections:
     why: "Motiv 'Let's get physical': 1 Takt Strobo im Takt in einer Neon-Farbe pro Beat; danach fällt alles in den Breakdown"
 
   chorus 3 solo voc:
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALM
     scheme: SCHEME_BLUE
     why: "Breakdown, Gesang fast allein (-12 dB): alles zieht sich zurück"

@@ -3,7 +3,7 @@
 //@function gen_Physical
 //@name Physical
 //@struktur_sha 8db76cd3bd31d89a0c1627bcbf1bb53c3d2bdfa1cf69d9623ced4af8fd776b84
-//@show_sha 16348c0640e41429ec2c3745751f835d47cf4b5e9a5a566c2f2ebee486b372ed
+//@show_sha dbec01369df1c13223364b8b294d22e3a442fcc05846281365bfdf8a02eb54b1
 //@part GEN_PHYSICAL_PAUSE 0
 //@part GEN_PHYSICAL_SYNTH_INTRO 3
 //@part GEN_PHYSICAL_SYNTH_INTRO_TAIL 4
@@ -78,6 +78,7 @@ void gen_Physical() {
 
 	case 5:	// intro band  8 T  13061ms  @0:14.490  -- größter Pegelsprung im Song (+14 dB): Blitze laufen pro Beat von den Drums nach außen
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_CURTAIN, 1633);
 		scene(SCENE_WAVE_OUT, 13061, 6, 147);
 		break;
 
@@ -141,6 +142,7 @@ void gen_Physical() {
 
 	case 17:	// bridge 1  8 T  13062ms  @2:18.571  -- 'Hold on': neue Farbe, das Licht springt pro Beat von Gerät zu Gerät
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CHECKER, 1633);
 		scene(SCENE_PINGPONG, 13062, 18, 147);
 		break;
 
@@ -157,6 +159,7 @@ void gen_Physical() {
 
 	case 20:	// chorus 3 solo voc  7 T  11428ms  @2:44.694  -- Breakdown, Gesang fast allein (-12 dB): alles zieht sich zurück
 		setColorScheme(SCHEME_BLUE);
+		fxTransition(TRANS_IRIS, 1633);
 		scene(SCENE_CALM, 11428, 21, 147);
 		break;
 
