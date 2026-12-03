@@ -33,6 +33,7 @@ sections:
     why: "Alter Effekt: drehender Stern, fest in der Mitte, Farbwechsel alle 2 Beats."
 
   "verse":
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Vorher (seit 18.10.2026): SCENE_VERSE_HEART - Wunsch des Users 02.11.2026: wie verse 2 auf halbes Tempo umstellen
     scene: SCENE_VERSE_HEART_SLOW
     scheme: SCHEME_FIRE
@@ -71,6 +72,7 @@ sections:
     why: "Alter Effekt: drehender, wandernder Stern, Farbwechsel alle 2 Beats. Ende des vierten Takts drei kurze Blinder auf drei Vierteln hintereinander."
 
   "verse 2":
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_SUNSET
     # Zurück: songgen.py TellItToMyHeart_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -109,11 +111,13 @@ sections:
     why: "Alter Effekt: schnelle Einzelblitze. Ende des vierten Takts drei kurze Blinder auf drei Vierteln hintereinander."
 
   "SOLO":
+    transition: {type: iris, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SOLO_GIT
     scheme: SCHEME_NEON
     why: "Gitarrensolo: die Gitarre zeigt schnelle Leuchtspuren in Pink, Cyan und Violett, alle anderen Geräte atmen gedimmt im Hintergrund."
 
   "love on the run":
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     fx: "progWaterRipple(${dur}, ${next}, 50, true, false)"
     why: "Alter Effekt: Wasserringe an zufälligen Stellen, mit Farbverlauf."
 

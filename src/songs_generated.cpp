@@ -3543,6 +3543,7 @@ void gen_TellItToMyHeart() {
 
 	case 4:	// verse  8 T  16271ms  @0:23.644  -- 'tell it to my heart' - alle Geräte schlagen ruhig wie ein Herz (nur auf jedem zweiten Beat) in Rot/Orange/Gelb, mit jedem Takt rückt jedes Gerät eine Farbe weiter; die Matrix zeigt eine EKG-Linie wie auf einem Herzmonitor
 		setColorScheme(SCHEME_FIRE);
+		fxTransition(TRANS_CURTAIN, 2034);
 		scene(SCENE_VERSE_HEART_SLOW, 16271, 5, 118);
 		break;
 
@@ -3575,6 +3576,7 @@ void gen_TellItToMyHeart() {
 
 	case 9:	// verse 2  8 T  16271ms  @1:12.458  -- 'Tell it to my heart' als ruhiger Herzschlag (lub-dub nur auf jedem zweiten Beat): Matrix EKG-Linie wie auf einem Herzmonitor, Gitarre/Bass Korpus + Puls den Hals hinauf, Lampen ganz; mit jedem Takt rückt jedes Gerät eine Farbe weiter (Orange, Pink, Lila, Gelb).
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_PUSH, 1017);
 		scene(SCENE_VERSE_HEART_SLOW, 16271, 10, 118);
 		break;
 
@@ -3610,10 +3612,12 @@ void gen_TellItToMyHeart() {
 
 	case 14:	// SOLO  8 T  16271ms  @2:01.271  -- Gitarrensolo: die Gitarre zeigt schnelle Leuchtspuren in Pink, Cyan und Violett, alle anderen Geräte atmen gedimmt im Hintergrund.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_IRIS, 1017);
 		scene(SCENE_SOLO_GIT, 16271, 15, 118);
 		break;
 
 	case 15:	// love on the run  8 T  16272ms  @2:17.542  -- Alter Effekt: Wasserringe an zufälligen Stellen, mit Farbverlauf.
+		fxTransition(TRANS_CLOCK, 2034);
 		progWaterRipple(16272, 16, 50, true, false);
 		break;
 
