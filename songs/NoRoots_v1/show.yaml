@@ -63,6 +63,7 @@ sections:
   "git (2)": *git
 
   "verse 1a":
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_PALETTE
     scheme: SCHEME_SUNSET
     why: "Ein Farbband in warmen Farben läuft über die ganze Bühne (wie bisher, jetzt auf allen Geräten gleich schnell)."
@@ -111,6 +112,7 @@ sections:
     why: "Weich in die Strophe: fallende Leuchtspuren in warmen Farben, die Farben wandern alle 2 Takte weiter."
 
   "verse 2b":
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_SUNSET
     # Zurück: songgen.py NoRoots_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -143,6 +145,7 @@ sections:
     why: "Schnelle Einzelblitze in Rot, Weiß und Blau; am Ende drei kurze Blinder (Takt 82,5 / 82,75, der dritte auf die 1 vom Zwischenspiel)."
 
   "zwischenspiel":
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_DNA_FLIP_SCROLL
     scene: SCENE_DNA_FLIP_SCROLL
     scheme: SCHEME_ROYAL
@@ -152,6 +155,7 @@ sections:
     why: "Kühler Kontrast, Weite ('no roots'): auf der Matrix fliegen Sterne in Blau und Lila aus der Mitte auf einen zu, alle anderen pulsieren einmal je Takt. Auf der 1 der dritte kurze Blinder."
 
   "solo":
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SOLO_GIT
     scheme: SCHEME_NEON
     tail:

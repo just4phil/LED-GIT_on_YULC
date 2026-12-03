@@ -878,6 +878,7 @@ void gen_NoRoots() {
 
 	case 6:	// verse 1a  2 T  4138ms  @0:16.034  -- Ein Farbband in warmen Farben läuft über die ganze Bühne (wie bisher, jetzt auf allen Geräten gleich schnell).
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CURTAIN, 2069);
 		scene(SCENE_PALETTE, 4138, 7, 116);
 		break;
 
@@ -1042,6 +1043,7 @@ void gen_NoRoots() {
 	case 21:	// verse 2b  8 T  16552ms  @1:51.207  -- Grün wie verse 1b, jetzt fließend: Gitarre/Bass Farbverlauf um den Korpus, Lampen Verlauf nach oben, auf der Matrix Kreise im Beat (wie bisher); Grün wandert alle 2 Takte nach Pink/Violett und zurück.
 		setColorScheme(SCHEME_TOXIC);
 		setColorFade(FADE_COMPLEMENT, 4138);
+		fxTransition(TRANS_CLOCK, 2069);
 #if DEVICE_CLASS == CLASS_MATRIX
 		progCircles(16552, 22, 517);
 #else
@@ -1195,6 +1197,7 @@ void gen_NoRoots() {
 
 	case 33:	// zwischenspiel  9 T  18621ms  @2:49.138  -- Kühler Kontrast, Weite ('no roots'): auf der Matrix fliegen Sterne in Blau und Lila aus der Mitte auf einen zu, alle anderen pulsieren einmal je Takt. Auf der 1 der dritte kurze Blinder.
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 2069);
 		fxBlinder(0, 414, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderShape(103, 103);
 #if DEVICE_CLASS == CLASS_MATRIX
@@ -1206,6 +1209,7 @@ void gen_NoRoots() {
 
 	case 34:	// solo  8 T  14482ms  @3:07.759  -- Solo: zwei Kometen in Pink und Cyan kreisen um die Gitarre, alle anderen atmen dunkel; im letzten Takt lädt sich alles in Rot, Weiß, Blau auf, Explosion auf den Chorus.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_PUSH, 1034);
 		scene(SCENE_SOLO_GIT, 14482, 35, 116);
 		break;
 

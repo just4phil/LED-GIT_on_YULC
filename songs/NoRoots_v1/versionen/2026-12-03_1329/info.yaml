@@ -1,0 +1,8 @@
+zeit: '2026-12-03 13:29:49'
+notiz: ''
+werkzeug_git: c4b7ec6
+code_passt_zu_tabelle_und_show: true
+sha256:
+  struktur.xlsx: 11af9d12b749e715fd36d18b24a29c8b4c9629b8e83fa0f3c6cebf47d9f91e80
+  show.yaml: b081c4d7fed8efa8968fdb4eb3a85004c012e323bddf01bd4d172debac4407a4
+  generated.cpp: b7983672b18ad6892e3d1cd571da60fe0008286269d872b0b91549e46ef4b83c
