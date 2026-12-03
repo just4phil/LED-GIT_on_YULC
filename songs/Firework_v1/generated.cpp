@@ -3,7 +3,7 @@
 //@function gen_Firework
 //@name Firework
 //@struktur_sha 1279347a78996247f142c559f4b2d75206032a0b94504ff97b32197ce7e8935b
-//@show_sha 3ab48eac6a78a581f9cfdbcb540132aabd1fad44cd95618360b45d1febb2c247
+//@show_sha bcebe59bfde05da99bfcf31ae1a0c45cbe42e510b2bc32b5e71937c1f3bd5879
 //@part GEN_FIREWORK_TEXT 0
 //@part GEN_FIREWORK_SNAREWIRBEL 3
 //@part GEN_FIREWORK_INTRO1 4
@@ -77,6 +77,7 @@ void gen_Firework() {
 	case 5:	// verse 1a  8 T  15484ms  @0:22.742  -- Die Geräte füllen sich langsam in Blau und Lila, die Farben wandern alle 2 Takte nach Pink/Orange und zurück.
 		setColorScheme(SCHEME_ROYAL);
 		setColorFade(FADE_TRIAD, 3871);
+		fxTransition(TRANS_IRIS, 1935);
 		scene(SCENE_GLOW, 15484, 6, 124);
 		break;
 
@@ -128,6 +129,7 @@ void gen_Firework() {
 
 	case 11:	// verse 2a  8 T  15484ms  @1:24.677  -- Die ganze Bühne in einer Farbe, pro Beat die nächste (Pink, Cyan, Violett), mit kurzer Blende.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_BLINDS, 968);
 		fxSoft(30);
 		scene(SCENE_COLORS, 15484, 12, 124);
 		break;
@@ -192,6 +194,7 @@ void gen_Firework() {
 
 	case 19:	// BOOM 3  8 T  15484ms  @2:57.581  -- Der Blitz läuft pro Beat von der Mitte nach außen, in warmen Farben; warmweißer Blinder auf die 1 (Takt 93).
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_IRIS, 484);
 		fxBlinder(0, 968, 255, FX_BLINDER_WARM, DEV_ALL);
 		scene(SCENE_WAVE_OUT, 15484, 20, 124);
 		break;

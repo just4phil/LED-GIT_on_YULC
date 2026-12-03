@@ -45,6 +45,7 @@ sections:
     why: "Ruhiger Anfang: drehender Stern in Blau, Lila und Weiß, die Farben fließen weich ineinander."
 
   "verse 1a":
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_GLOW
     scheme: SCHEME_ROYAL
     fade: {to: triad, per: 8}
@@ -70,6 +71,7 @@ sections:
   "übergang (2)": *strobe
 
   "verse 2a":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_COLORS
     scheme: SCHEME_NEON
     soft: 30
@@ -107,6 +109,7 @@ sections:
     why: "Die Bühne tritt zurück, nur die Stimme: ruhiges Atmen in Blau, halb hell, weich eingeblendet."
 
   "BOOM 3":
+    transition: {type: iris, beats: 1}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_WAVE_OUT
     scheme: SCHEME_SUNSET
     blinder: {bar: 93, len: 2, amount: 100}
