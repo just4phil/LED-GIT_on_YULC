@@ -3,7 +3,7 @@
 //@function gen_Titanium
 //@name Titanium
 //@struktur_sha 5561ed391909d8d75eb4af4ea3930b827e05ecd5a0a7f89d67c27204f098ed38
-//@show_sha 6cbafc2c3740d4eb3a951d4ea385ef462f0590f83ab8c3a3d2cdff8529b924da
+//@show_sha 8afc6adbdd18379a60fd72c5afedb0f16458c5565b61e8b793d3bf88aa513b9e
 //@part GEN_TITANIUM_TEXT 0
 //@part GEN_TITANIUM_INTRO 3
 //@part GEN_TITANIUM_V1_U_SHOUT_IT_OUT 4
@@ -76,6 +76,7 @@ void gen_Titanium() {
 	case 6:	// im bulletproof  8 T  13333ms  @0:51.429  -- Aufbau zum Chorus: ein Farbband läuft in 4 Takten über die ganze Bühne, Eisblau wandert alle 2 Takte nach Orange und zurück (metallisch statt nur kalt), darüber baut sich ein Glitzern auf; im letzten Takt lädt sich alles weiß auf, Explosion auf 'I am titanium'.
 		setColorScheme(SCHEME_ICE);
 		setColorFade(FADE_COMPLEMENT, 3810);
+		fxTransition(TRANS_CLOCK, 1905);
 		fxLayerFadeIn(13333);
 		fxLayerBegin();
 		scene(SCENE_SPARKLE, 13333, 7, 126);
@@ -123,6 +124,7 @@ void gen_Titanium() {
 
 	case 11:	// v2: cut me down  8 T  15238ms  @1:37.143  -- Stehende DNA-Helix in Eisblau auf der Matrix, die Stränge tauschen jeden Takt die Seiten; alle anderen Geräte pulsieren einmal je Takt.
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_BLINDS, 952);
 		scene(SCENE_DNA_FLIP, 15238, 12, 126);
 		break;
 
@@ -181,6 +183,7 @@ void gen_Titanium() {
 
 	case 17:	// Pause: STONE HEART ..  8 T+1 B  15714ms  @2:52.857  -- 'Stone heart': nur Gitarre und Bass schlagen ruhig wie ein Herz (nur auf jedem zweiten Beat) in Rot, Lampen und Matrix bleiben dunkel; in den letzten 2 Takten blendet der Blinder für chorus 3 ein.
 		setColorScheme(SCHEME_RED);
+		fxTransition(TRANS_IRIS, 1905);
 		fxMaskStage(DEV_GIT | DEV_BASS);
 		fxBlinder(15714, 4762, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderShape(3810, 0);

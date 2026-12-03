@@ -61,7 +61,9 @@ sections:
     transition: {type: fade, beats: 2}
     why: "Kleine Steigerung: fallende Leuchtspuren in Blau und Lila, weich eingeblendet."
 
-  "im bulletproof": *bulletproof
+  "im bulletproof":
+    <<: *bulletproof
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
 
   "chorus 1":
     scene: SCENE_COLORS
@@ -81,6 +83,7 @@ sections:
     why: "Halftime sichtbar: ein warmweißer Blinder auf jede Halbe (alle 2 Beats, 1,5 Beats lang) über dunklem Atmen in Pink und Cyan."
 
   "v2: cut me down":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_DNA_FLIP
     scheme: SCHEME_ICE
     why: "Stehende DNA-Helix in Eisblau auf der Matrix, die Stränge tauschen jeden Takt die Seiten; alle anderen Geräte pulsieren einmal je Takt."
@@ -110,6 +113,7 @@ sections:
     why: "Der Drop wie beim ersten Mal: weißer Blitz auf den Einsatz, Schockwellen und Blitze in Pink, Cyan und Violett; starker Blinder auf der letzten Viertel (Takt 91,5), danach Schwarz."
 
   "Pause: STONE HEART ..":
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Vorher: SCENE_VERSE_HEART (Schlag auf jedem Beat) - Wunsch des Users 02.11.2026: zu schnell -> halbes Tempo
     scene: SCENE_VERSE_HEART_SLOW
     scheme: SCHEME_RED
