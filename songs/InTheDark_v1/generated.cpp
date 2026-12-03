@@ -3,7 +3,7 @@
 //@function gen_InTheDark
 //@name In The Dark
 //@struktur_sha c6978f45ddeb06064f8a5a61e222abab07802f5322bbfdf9fcb881a2147a209e
-//@show_sha dbfe02e72de15292c4f661ce89dd6f7e2809aa7f33ae8177d7d978712593b113
+//@show_sha d7332c03ba969428e4e538e4112646a2f94295819044fdd05beca9b36ec0c65e
 //@part GEN_INTHEDARK_BLACK 0
 //@part GEN_INTHEDARK_INTRO_VERSE_1 3
 //@part GEN_INTHEDARK_VERSE_1 4
@@ -72,11 +72,13 @@ void gen_InTheDark() {
 
 	case 4:	// verse 1  8 T  16551ms  @0:24.052  -- Strophe als Sternenhimmel 'in the dark': auf jedem Beat leuchten auf allen Geräten ein paar Sterne in Pink/Cyan/Violett auf und verglimmen.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_CURTAIN, 2069);
 		scene(SCENE_VERSE_STARS, 16551, 5, 116);
 		break;
 
 	case 5:	// bridge 1  8 T  14483ms  @0:40.603  -- Die Farbe wandert pro Beat weich von Gerät zu Gerät, in Orange, Pink, Lila und Gelb; im letzten Takt weißer Strobo im Takt (4 Blitze pro Beat).
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_CLOCK, 2069);
 		fxSoft(60);
 		scene(SCENE_COLORS_WAVE, 14483, 6, 116);
 		break;
@@ -101,6 +103,7 @@ void gen_InTheDark() {
 
 	case 9:	// bridge 2  8 T  14482ms  @1:30.259  -- Die Bühnenhälften blitzen abwechselnd im Beat in warmen Farben; im letzten Takt weißer Strobo im Takt.
 		setColorScheme(SCHEME_SUNSET);
+		fxTransition(TRANS_BLINDS, 1034);
 		scene(SCENE_CALL_RESPONSE, 14482, 10, 116);
 		break;
 
@@ -128,6 +131,7 @@ void gen_InTheDark() {
 
 	case 13:	// bass solo  8 T  16552ms  @2:19.914  -- Bass-Solo: zwei Kometen in Pink und Cyan kreisen um den Bass, alle anderen atmen dunkel; in den letzten 2 Takten blendet der Blinder für chrous 3 ein.
 		setColorScheme(SCHEME_NEON);
+		fxTransition(TRANS_IRIS, 1034);
 		fxBlinder(16552, 5172, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderShape(4138, 0);
 		scene(SCENE_SOLO_BASS, 16552, 14, 116);

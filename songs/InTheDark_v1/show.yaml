@@ -40,6 +40,7 @@ sections:
     why: "'in the dark': die Geräte füllen sich langsam in Blau und Lila, gedimmt auf 60 %; die Farben wandern alle 2 Takte nach Pink/Orange und zurück."
 
   "verse 1":
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Strophen-Abwechslung (02.11.2026, Wunsch des Users: weniger SCENE_VERSE, weniger kühles Blau). Vorher:
     #   scene: SCENE_VERSE, scheme: SCHEME_ROYAL
     # Zurück: songgen.py InTheDark_v1 --restore <Version davor> (siehe --versions) oder diese Zeilen zurücksetzen.
@@ -48,6 +49,7 @@ sections:
     why: "Strophe als Sternenhimmel 'in the dark': auf jedem Beat leuchten auf allen Geräten ein paar Sterne in Pink/Cyan/Violett auf und verglimmen."
 
   "bridge 1":
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_COLORS_WAVE
     scheme: SCHEME_SUNSET
     soft: 60
@@ -71,6 +73,7 @@ sections:
     why: "Weich eingeblendet: eine DNA-Helix in Blau und Lila wandert langsam über die Matrix, die Stränge tauschen jeden Takt die Seiten; alle anderen Geräte pulsieren einmal je Takt."
 
   "bridge 2":
+    transition: {type: blinds, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALL_RESPONSE
     scheme: SCHEME_SUNSET
     tail:
@@ -96,6 +99,7 @@ sections:
     why: "'am i going under': Wasserringe in Blau, weich über einen Takt eingeblendet, die Farbe wandert alle 2 Takte nach Eisblau und zurück."
 
   "bass solo":
+    transition: {type: iris, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SOLO_BASS
     scheme: SCHEME_NEON
     why: "Bass-Solo: zwei Kometen in Pink und Cyan kreisen um den Bass, alle anderen atmen dunkel; in den letzten 2 Takten blendet der Blinder für chrous 3 ein."
