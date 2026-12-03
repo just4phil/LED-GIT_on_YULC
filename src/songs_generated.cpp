@@ -1516,6 +1516,7 @@ void gen_DancingOnMyOwn() {
 
 	case 4:	// somebody  8 T  15738ms  @0:21.393  -- Gesang setzt ein, noch zurückhaltend: Gitarre, Bass und Lampen schlagen ruhig wie ein Herz (lub-dub) auf jedem zweiten Beat in Blautönen, die Matrix zeigt eine EKG-Linie wie auf einem Herzmonitor
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CURTAIN, 1967);
 #if DEVICE_CLASS == CLASS_GUITAR
 		progHeartbeat(15738, 5, 122 / 2, deviceColor());
 #elif DEVICE_CLASS == CLASS_LAMP
@@ -1567,6 +1568,7 @@ void gen_DancingOnMyOwn() {
 
 	case 12:	// verse 2b  6 T  11803ms  @1:36.148  -- zurück in den Puls, eine Stufe wärmer als Verse 1 (Blau/Violett): allein im Club unter der Discokugel - auf allen Geräten leuchten auf jedem Beat ein paar Sterne auf und verglimmen
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 1967);
 		scene(SCENE_VERSE_STARS, 11803, 13, 122);
 		break;
 
@@ -1590,11 +1592,13 @@ void gen_DancingOnMyOwn() {
 
 	case 17:	// instrumental  8 T  15738ms  @2:27.295  -- Gitarre im Spotlight, rot/weiß/blau wie im Original
 		setColorScheme(SCHEME_RETRO);
+		fxTransition(TRANS_PUSH, 984);
 		scene(SCENE_SOLO_GIT, 15738, 18, 122);
 		break;
 
 	case 18:	// so far away  8 T  15737ms  @2:43.033  -- alles zieht sich zurück und atmet in Blau, auf der Matrix ein dünner Matrix-Regen (6 Spuren) wie im Original
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CLOCK, 1967);
 #if DEVICE_CLASS == CLASS_MATRIX
 		matrixMovieFX(15737, 19, 100, 6);
 #else

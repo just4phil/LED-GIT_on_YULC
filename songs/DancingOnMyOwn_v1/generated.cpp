@@ -3,7 +3,7 @@
 //@function gen_DancingOnMyOwn
 //@name Dancing On My Own
 //@struktur_sha 46196b10016dca6894b6cfbf896082a9ee0d81a45222967ea2694399857cdb79
-//@show_sha adc4fe2f25ca4029efd4fc62425343e966927b2dfa6b808e84bba4197dbb779b
+//@show_sha b82b31b042e83aa2bd6c0d1e757c1f32be6f2f5d33851e08ec9513c2ea5b7531
 //@part GEN_DANCINGONMYOWN_BLACK 0
 //@part GEN_DANCINGONMYOWN_BASS 3
 //@part GEN_DANCINGONMYOWN_SOMEBODY 4
@@ -73,6 +73,7 @@ void gen_DancingOnMyOwn() {
 
 	case 4:	// somebody  8 T  15738ms  @0:21.393  -- Gesang setzt ein, noch zurückhaltend: Gitarre, Bass und Lampen schlagen ruhig wie ein Herz (lub-dub) auf jedem zweiten Beat in Blautönen, die Matrix zeigt eine EKG-Linie wie auf einem Herzmonitor
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CURTAIN, 1967);
 #if DEVICE_CLASS == CLASS_GUITAR
 		progHeartbeat(15738, 5, 122 / 2, deviceColor());
 #elif DEVICE_CLASS == CLASS_LAMP
@@ -124,6 +125,7 @@ void gen_DancingOnMyOwn() {
 
 	case 12:	// verse 2b  6 T  11803ms  @1:36.148  -- zurück in den Puls, eine Stufe wärmer als Verse 1 (Blau/Violett): allein im Club unter der Discokugel - auf allen Geräten leuchten auf jedem Beat ein paar Sterne auf und verglimmen
 		setColorScheme(SCHEME_ROYAL);
+		fxTransition(TRANS_IRIS, 1967);
 		scene(SCENE_VERSE_STARS, 11803, 13, 122);
 		break;
 
@@ -147,11 +149,13 @@ void gen_DancingOnMyOwn() {
 
 	case 17:	// instrumental  8 T  15738ms  @2:27.295  -- Gitarre im Spotlight, rot/weiß/blau wie im Original
 		setColorScheme(SCHEME_RETRO);
+		fxTransition(TRANS_PUSH, 984);
 		scene(SCENE_SOLO_GIT, 15738, 18, 122);
 		break;
 
 	case 18:	// so far away  8 T  15737ms  @2:43.033  -- alles zieht sich zurück und atmet in Blau, auf der Matrix ein dünner Matrix-Regen (6 Spuren) wie im Original
 		setColorScheme(SCHEME_ICE);
+		fxTransition(TRANS_CLOCK, 1967);
 #if DEVICE_CLASS == CLASS_MATRIX
 		matrixMovieFX(15737, 19, 100, 6);
 #else

@@ -25,6 +25,7 @@ sections:
     why: "nur Synth-Bass: alle Geräte atmen langsam in Blau, dunkel und kühl"
 
   somebody:
+    transition: {type: curtain, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_VERSE_HEART
     scheme: SCHEME_ICE
     devices:
@@ -75,6 +76,7 @@ sections:
     why: "Stopp: alles dunkel"
 
   verse 2b:
+    transition: {type: iris, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     # Weniger DNA/Sinus (02.11.2026, Wunsch des Users: "zu häufig und teilweise langweilig"). Vorher: scene: SCENE_VERSE_WAVES
     scene: SCENE_VERSE_STARS
     scheme: SCHEME_ROYAL
@@ -99,11 +101,13 @@ sections:
     why: "'on my own' springt pro Beat von Gerät zu Gerät"
 
   instrumental:
+    transition: {type: push, beats: 2}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_SOLO_GIT
     scheme: SCHEME_RETRO
     why: "Gitarre im Spotlight, rot/weiß/blau wie im Original"
 
   so far away:
+    transition: {type: clock, beats: 4}  # neu 03.12.2026: neue Übergänge (Liste nach der Design-Studio-Analyse)
     scene: SCENE_CALM
     scheme: SCHEME_ICE
     devices:
