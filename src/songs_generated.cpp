@@ -4258,6 +4258,7 @@ void gen_IWannaDanceWithSomebody() {
 
 	case 6:	// verse 1  8 T  15484ms  @0:24.435  -- Strophe als ruhiger, warmer Herzschlag (lub-dub nur auf jedem zweiten Beat): Matrix EKG-Linie wie auf einem Herzmonitor, Gitarre/Bass Korpus + Puls den Hals hinauf, Lampen ganz; mit jedem Takt rückt jedes Gerät eine Farbe weiter (Rot, Orange, Gelb)
 		setColorScheme(SCHEME_FIRE);
+		fxTransition(TRANS_CURTAIN, 968);
 		scene(SCENE_VERSE_HEART_SLOW, 15484, 7, 124);
 		break;
 
@@ -4299,6 +4300,7 @@ void gen_IWannaDanceWithSomebody() {
 		break;
 
 	case 16:	// ive done alright (2)  6 T  11613ms  @1:43.790  -- Alter Effekt: rot-weiß-blaue Blöcke mit Lücken, harte Kanten.
+		fxTransition(TRANS_CLOCK, 1935);
 		progPalette(11613, 9, 17);
 		break;
 
@@ -4344,6 +4346,7 @@ void gen_IWannaDanceWithSomebody() {
 		break;
 
 	case 24:	// i need a man …  6 T  11613ms  @2:43.790  -- Alter Effekt: Farbband mit Palette 12. Diese Palette ist im Code nicht definiert - zu sehen ist die zuletzt geladene (hier die rot-weiß-blaue aus "ive done alright").
+		fxTransition(TRANS_IRIS, 1935);
 		progPalette(11613, 12, 25);
 		break;
 
