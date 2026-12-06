@@ -3,7 +3,7 @@
 //@function gen_AllTheThingsSheSaidIntro
 //@name All The Things She Said Intro
 //@struktur_sha 81787eb3e30ba7c5596c717ad8a8ed9f5e29a207cddc39b973bf99bc1f667bc4
-//@show_sha 88679fef1f46adab803b5ba1e942aad397c17e367c5ae56cf4e09509d2219f47
+//@show_sha e4f6ebcec914136ead00b0e82d89472d084e6630f0c593d066ef695307b69e08
 //@part GEN_ALLTHETHINGSSHESAIDINTRO_PAUSE 0
 //@part GEN_ALLTHETHINGSSHESAIDINTRO_TEXT_NERDS_ON_FIRE 3
 //@part GEN_ALLTHETHINGSSHESAIDINTRO_TEXT_SONGTITEL 4
@@ -162,7 +162,7 @@ void gen_AllTheThingsSheSaidIntro() {
 #else
 		markerLED1 = ESaite_F;
 		markerLED2 = ASaite_C;
-		markerLED3 = 0;
+		markerLED3 = ASaite_E;
 		markerLED4 = 0;
 		markerLED5 = 0;
 		markerLED6 = 0;

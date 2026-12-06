@@ -430,7 +430,7 @@ void setMarkerLEDs(byte songID, byte partID) {
 			#ifdef BASS
 				markerLED1 = ESaite_F;		// Bass-LED 55
 				markerLED2 = ASaite_C;		// Bass-LED 53
-				//markerLED3 = ASaite_E;		// Bass-LED 49
+				markerLED3 = ASaite_E;		// Bass-LED 49 (wieder an, Wunsch des Users 06.12.2026)
 				//markerLED4 = ASaite_F;		// Bass-LED 48
 			#endif
 			break;

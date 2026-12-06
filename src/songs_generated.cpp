@@ -5818,7 +5818,7 @@ void setGeneratedMarkerLEDs(byte songID, byte partID) {
 #else
 		markerLED1 = ESaite_F;
 		markerLED2 = ASaite_C;
-		markerLED3 = 0;
+		markerLED3 = ASaite_E;
 		markerLED4 = 0;
 		markerLED5 = 0;
 		markerLED6 = 0;

@@ -48,7 +48,7 @@ end_black_ms: 0
 # Solange beide Listen gleich sind, erzeugt songgen.py keinen #ifdef; erst wenn sie sich unterscheiden.
 markers:
   guitar: [ESaite_F, ASaite_C, ASaite_E, ASaite_F]
-  bass:   [ESaite_F, ASaite_C]    # am Bass ohne ASaite_E (LED 49) und ASaite_F (LED 48), wie case 31
+  bass:   [ESaite_F, ASaite_C, ASaite_E]    # am Bass ohne ASaite_F (LED 48), wie case 31 (ASaite_E seit 06.12.2026 wieder an)
 
 sections:
   "pause":
