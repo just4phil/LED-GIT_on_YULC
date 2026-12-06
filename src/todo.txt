@@ -2,8 +2,33 @@ claude --dangerously-skip-permissions
 
 showview
 =========
+e:
+cd E:\00_DATEN\PlatformIO\Projects\LED-GIT_on_YULC
 Starten: im Ordner tools/showview den Befehl cargo run --release ausführen, 
 oder direkt tools/showview/target/release/showview.exe Maniac starten.
+
+Die Simulation startest du in zwei Schritten. Den ersten brauchst du nur, wenn sich seit dem letzten Mal Effekte, Szenen, Songs oder showEngine.cpp geändert haben.
+
+1. Simulator-DLLs bauen (im Projektordner):
+python tools/build_sim.py
+Das baut alle Geräte. Mit python tools/build_sim.py scrollmatrix baust du nur ein einzelnes Gerät.
+
+2. Showview starten:
+cd E:\00_DATEN\PlatformIO\Projects\LED-GIT_on_YULC\tools\showview
+cargo run --release
+Dann den Tab „Bühne“ öffnen, links einen Song wählen und auf Start drücken. Showview lädt die DLLs bei jedem Start neu, du musst es nach einem neuen Build also nicht neu starten.
+
+Nützlich zu wissen:
+- Song ohne show.yaml starten (z. B. Demo 92): Nummer in das Feld „Nr.“ eintragen, eventuell „Part“ dazu, dann ▶ Nr. drücken.
+- Zu einem bestimmten Part springen: im Tab „Ablauf“ oder beim Start mit cargo run --release -- --sprung <case>.
+- MIDI: Wenn ein MIDI-Port offen ist, läuft die Simulation in Echtzeit und reagiert auf CC 22 (Song) und CC 23 (Part) auf Kanal 10.
+
+Voraussetzungen:
+- g++ im PATH
+- Rust (MSVC)
+- Die Bibliotheken in .pio/libdeps/<env>/. Falls die fehlen, einmal pio run -e scrollmatrix ausführen.
+
+Ausführlich steht alles in docs/Simulator.html.
 -------------------
 
  /advisor
@@ -23,12 +48,11 @@ billi: ganz kure blinder auf die synths im intro?
 ------------------------------------------------------
 
 
-wir müssen die zonen auf andresgit noch testen
 
 neuer fx:
 - auf den lampen kleine abschnitte die hin und herfahren inkl. beschleunigung und abbremsen...könnten sich auch überlappen mit kurzzeitiger farb-addition
 
-- ausblend-fx alle geräte stehen voll in einer farbe und dann fährt wird auf der matrix zeilenweise nach unten gefahren bis alles schwarze ist (inkl fading damit es smooth wirkt)
+- ausblend-fx alle geräte stehen voll in einer farbe und dann wird auf der matrix zeilenweise nach unten gefahren bis alles schwarze ist (inkl fading damit es smooth wirkt)
     genauso bei den Lampen (von oben nach unten) -> und die gits?
 - einblend fx wäre dann reverse
 - horiontale sound bar balken mit ausschlag links und rechts symmetrisch
