@@ -11,7 +11,11 @@ kann.
 
 ## Arbeitsstand
 
-Zuletzt aktualisiert: 03.12.2026 (sechs neue Übergänge abgenommen)
+Zuletzt aktualisiert: 06.12.2026 (neue Übergänge in den Songs abgenommen)
+
+- **06.12.2026, Urteil des Users nach dem Test der Songs:** die neuen Übergänge in den 22 Songs (Commits `010d102` …
+  `8235bf2`, je Song 2-5 Stellen) geprüft und „für gut befunden“ - abgenommen. Branch `feature/neue-uebergaenge` ist
+  fertig zum Zusammenführen in `MAIN`.
 
 - **03.12.2026, Urteil des Users nach dem Test im Simulator (Demo 92, Parts 95-102):** „die übergänge gefallen mir“ -
   `iris`, `clock`, `push`, `blinds`, `curtain`, `checker` abgenommen und für Songs freigegeben. Noch in keinem Song
