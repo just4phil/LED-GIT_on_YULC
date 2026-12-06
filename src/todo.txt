@@ -31,6 +31,12 @@ Voraussetzungen:
 Ausführlich steht alles in docs/Simulator.html.
 -------------------
 
+firmwares per OTA ausspielen:
+python tools/build_ota.py --serve-only
+================================================
+
+
+
  /advisor
 Fable 5.2 as the advisor bills to usage credits, which need to be set up for your account. Run /model fable to review and enable, then set it as the advisor.
 ======================================
