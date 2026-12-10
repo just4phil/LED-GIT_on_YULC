@@ -799,7 +799,7 @@ pio device monitor -e pixmobtest --port COM10</pre>
 <section id="zurueck">
   <h2>D · Zurück zur Show</h2>
   <div class="box crit">
-    <p><b>Wichtig:</b> Die normale Show-Firmware schickt auf Kanal 2 noch LED-Daten für den zweiten Strip. Bleibt die IR-Platine dran, flackert sie dann ungewollt im Infrarot (ungefährlich, aber sinnlos). Solange die Show-Firmware die IR-Platine noch nicht kennt: <b>IR-Platine abstecken und den zweiten Strip wieder an Kanal 2</b>, dann die Show aufspielen.</p>
+    <p><b>Seit 10.12.2026</b> kennt die Show-Firmware die IR-Platine (<code>HAS_PIXMOB_IR</code> in <code>definitions.h</code>, heute bei LAMPE2): Die Platine bleibt an Kanal 2, beide Strips hängen an Kanal 1, einfach die Show aufspielen. Für LAMPE1 vorher dort <code>#define HAS_PIXMOB_IR</code> einkommentieren. Alles zum Betrieb in der Show: <a href="PixMob.html">PixMob.html</a>.</p>
   </div>
 <pre>pio run -e lampe2 -t upload --upload-port COM10</pre>
   <p class="note">Für LAMPE1: <code>-e lampe1</code> und COM11. Hast du in <code>platformio.ini</code> auf <code>-D LAMPE1</code> umgestellt, kannst du das so lassen; es betrifft nur das Testprogramm.</p>

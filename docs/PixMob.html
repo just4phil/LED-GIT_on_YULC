@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixMob-Armbänder in der LED-Show</title>
+<style>
+/* Self-contained: keine externen Schriften, Skripte oder Bilder. Grafiken sind Inline-SVG. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --fg:#1c2220; --muted:#57625d; --line:#d3dad5; --accent:#a8571f; --accent-bg:#f6ebe2;
+  --ok:#2c8a46; --warn:#b07400; --crit:#c8204f; --ir:#8a4fd0; --show:#15908f;
+  --f-body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141816; --surface:#1c211f; --fg:#e4e9e6; --muted:#9aa6a0; --line:#2e3633; --accent:#e08a4c; --accent-bg:#2c221a;
+  --ok:#4cc46c; --warn:#e0a83a; --crit:#ff5c8a; --ir:#b07ef0; --show:#36c2c0; color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:1.9rem}
+h2{font-size:1.35rem;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:1.06rem;margin-top:6px}
+p,ul,ol{margin:0;max-width:80ch}
+ul,ol{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.9em;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0;line-height:1.45}
+pre code{background:none;padding:0}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+.box{border-left:3px solid var(--accent);background:var(--accent-bg);padding:10px 14px;border-radius:0 8px 8px 0;max-width:86ch}
+.box.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.box.crit{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,var(--surface))}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pill.info{background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--muted)}
+nav.toc{columns:2 260px;column-gap:32px;font-size:.92rem}
+nav.toc a{display:block;padding:2px 0;text-decoration:none;color:var(--fg)}
+nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-block;min-width:2.4em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2>*{min-width:0}
+.note{font-size:.88rem;color:var(--muted)}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:var(--f-mono);font-size:12px;fill:var(--fg)}
+svg .muted{fill:var(--muted)}
+svg .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+svg .show{stroke:var(--show)} svg .ir{stroke:var(--ir)} svg .acc{stroke:var(--accent)}
+@media print{body{background:#fff;color:#000;font-size:11pt}.panel{break-inside:avoid}nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">LED-GIT on YULC · Gesamtübersicht</div>
+  <h1>PixMob-Armbänder in der LED-Show</h1>
+  <p>Das Publikum trägt PixMob-Armbänder. Eine Bühnenlampe sendet per Infrarot Befehle, und die Bänder blitzen im Takt mit
+  der Show: bei jedem Blinder, bei Strobos und bei den kurzen Blitzen der Lampen. Dieses Dokument fasst alles zusammen:
+  wie es funktioniert, was automatisch passiert, was man im Song einstellen kann, wie man testet und was noch offen ist.</p>
+  <div class="meta">
+    <b>Stand</b><span>10.12.2026</span>
+    <b>Status</b><span><span class="pill ok">in der Show</span> mit echten Bändern geprüft („sieht alles top aus“), committet</span>
+    <b>Sendet</b><span>LAMPE2 (YULC5, COM10). LAMPE1 ist vorbereitet, hat aber noch keine Platine.</span>
+    <b>Testsong</b><span>Maniac (keine eigenen PixMob-Einträge mehr, alles über die Automatik)</span>
+    <b>Weitere Dokumente</b><span><a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Konzept, Rechnungen, Schaltung, Stückliste, Platinenlayout) ·
+      <a href="PixMob-IR-Inbetriebnahme.html">PixMob-IR-Inbetriebnahme.html</a> (Platinentest Schritt für Schritt) ·
+      <a href="Song-Workflow.html">Song-Workflow.html</a> (YAML-Schlüssel)</span>
+  </div>
+</header>
+
+<nav class="toc panel" aria-label="Inhalt">
+  <a href="#kurz"><span>1</span>Auf einen Blick</a>
+  <a href="#kette"><span>2</span>Der Weg eines Befehls</a>
+  <a href="#protokoll"><span>3</span>Das IR-Protokoll</a>
+  <a href="#timing"><span>4</span>Timing: pünktlich auf dem Beat</a>
+  <a href="#auto"><span>5</span>Automatik: Effekte senden selbst</a>
+  <a href="#song"><span>6</span>Im Song: show.yaml</a>
+  <a href="#config"><span>7</span>Einstellungen (definitions.h)</a>
+  <a href="#dateien"><span>8</span>Dateien und Funktionen</a>
+  <a href="#hardware"><span>9</span>Hardware in Kürze</a>
+  <a href="#bedienung"><span>10</span>Flashen, Testen, Diagnose</a>
+  <a href="#sicherheit"><span>11</span>Sicherheit</a>
+  <a href="#wirkung"><span>12</span>Auswirkungen auf die Show</a>
+  <a href="#verlauf"><span>13</span>Verlauf und Entscheidungen</a>
+  <a href="#offen"><span>14</span>Offene Punkte</a>
+  <a href="#fehler"><span>15</span>Fehlersuche</a>
+</nav>
+
+<section id="kurz">
+  <h2>1 · Auf einen Blick</h2>
+  <div class="grid2">
+    <div class="panel"><h3>Was die Bänder machen</h3>
+      <ul>
+        <li>Jeder <b>Blinder</b> (auch einer nur auf Matrix oder Gitarre) in seiner Farbe und ungefähr seiner Länge.</li>
+        <li><b>Strobo</b> (<code>gate</code> und <code>progStrobo</code>), höchstens alle 150 ms, also etwa auf den Achteln.</li>
+        <li>Die <b>kurzen Blitze der Lampen</b>: DROP, Welle, Frage/Antwort, Ping-Pong.</li>
+        <li><b>FastBling</b>: so schnell der Sender kann, Zufallsfarben, jeweils etwa ein Drittel der Bänder.</li>
+        <li>Am Songende und beim Not-Aus (Song 0): „Do Reset“, alle Bänder sofort aus.</li>
+      </ul></div>
+    <div class="panel"><h3>Was man dafür tun muss</h3>
+      <ul>
+        <li>Nichts: Die Automatik hängt an den Effekten, nicht am Song. Sie gilt für alle Songs.</li>
+        <li>Sonderfälle (eigene Farbe, Funkeln an einer Stelle ohne Lampen-Blitz, „Bänder aus“) mit <code>pixmob:</code> in <code>show.yaml</code>.</li>
+        <li>Abschalten: <code>pixmob_auto: false</code> pro Abschnitt oder Song, <code>PIXMOB_AUTO</code> in <code>definitions.h</code> für alles.</li>
+        <li>In der Songpause (Song 0) bleibt die Automatik immer aus.</li>
+      </ul></div>
+  </div>
+  <div class="box">Ein Befehl ist immer <b>ein</b> Leuchtimpuls mit eigener Hüllkurve (einblenden, halten, ausblenden). Dauerlicht gibt es nicht.
+  Die Bänder verstehen nur 8 feste Zeiten und 8 feste Wahrscheinlichkeiten (Kapitel 3).</div>
+</section>
+
+<section id="kette">
+  <h2>2 · Der Weg eines Befehls</h2>
+  <p>Alle Geräte führen denselben Show-Code aus und rechnen dieselben Befehle aus. Senden tut nur ein Gerät mit
+  <code>HAS_PIXMOB_IR</code>. Auf allen anderen Geräten und im PC-Simulator sind die PixMob-Funktionen leer.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1000 250" role="img" aria-label="Signalkette von der Show bis zum Armband">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M190 60 H230" marker-end="url(#ar)"/><path d="M190 170 H230" marker-end="url(#ar)"/>
+      <path d="M410 115 H450" marker-end="url(#ar)"/><path d="M610 115 H650" marker-end="url(#ar)"/>
+      <path d="M810 115 H850" marker-end="url(#ar)"/>
+    </g>
+    <rect class="box show" x="10" y="20" width="180" height="80" rx="8"/>
+    <text x="22" y="44">Effekte</text><text x="22" y="64" class="muted">Blinder, gate, Strobo,</text><text x="22" y="82" class="muted">Lampen-Blitze, Bling</text>
+    <rect class="box acc" x="10" y="130" width="180" height="80" rx="8"/>
+    <text x="22" y="154">show.yaml</text><text x="22" y="174" class="muted">pixmob: → songgen.py</text><text x="22" y="192" class="muted">→ fxPixmob() im case</text>
+    <rect class="box show" x="230" y="20" width="180" height="190" rx="8"/>
+    <text x="242" y="44">pixmobShow.cpp</text>
+    <text x="242" y="70" class="muted">pixmobCue()</text><text x="242" y="88" class="muted">pixmobBurst()</text><text x="242" y="106" class="muted">fxPixmob()</text>
+    <text x="242" y="134" class="muted">Zielzeit − Rahmendauer</text><text x="242" y="152" class="muted">+ Zeitschlitz</text>
+    <text x="242" y="178" class="muted">jeder Treffer</text><text x="242" y="196" class="muted">genau einmal</text>
+    <rect class="box ir" x="450" y="60" width="160" height="110" rx="8"/>
+    <text x="462" y="84">pixmobIr.cpp</text><text x="462" y="108" class="muted">Warteschlange (4)</text><text x="462" y="126" class="muted">Timer 1: 700 µs</text><text x="462" y="144" class="muted">LEDC 38 kHz</text>
+    <rect class="box ir" x="650" y="60" width="160" height="110" rx="8"/>
+    <text x="662" y="84">IR-Platine</text><text x="662" y="108" class="muted">Kanal 2 (GPIO 2)</text><text x="662" y="126" class="muted">MOSFET, 8 IR-LEDs</text><text x="662" y="144" class="muted">940 nm</text>
+    <rect class="box ir" x="850" y="60" width="140" height="110" rx="8"/>
+    <text x="862" y="84">Armbänder</text><text x="862" y="108" class="muted">reagieren am</text><text x="862" y="126" class="muted">Rahmenende</text><text x="862" y="144" class="muted">(30–51 ms)</text>
+    <text x="230" y="238" class="muted">alle Geräte rechnen mit</text><text x="450" y="238" class="muted">nur HAS_PIXMOB_IR, nicht im Simulator</text>
+  </svg>
+  </div>
+  <ol>
+    <li>Ein Effekt meldet bei jedem Durchlauf seinen <b>nächsten Treffer</b>: wann die Bänder voll leuchten sollen (ms ab Part-Beginn), in welcher Farbe, mit welcher Hüllkurve.</li>
+    <li><code>pixmobShow.cpp</code> rechnet daraus den <b>Sendebeginn</b>. Ist er erreicht, wird der Rahmen gebaut und in die Warteschlange gelegt. Jede Quelle merkt sich ihren letzten Treffer, damit nichts doppelt gesendet wird.</li>
+    <li><code>pixmobIr.cpp</code> sendet die Bits im Hintergrund: Ein Hardware-Timer schaltet alle 700 µs den 38-kHz-Träger an den Pin oder davon weg. Die Show läuft währenddessen weiter, nichts blockiert.</li>
+    <li>Die Platine verstärkt das Signal auf 8 IR-LEDs. Ein Band führt den Befehl aus, sobald der ganze Rahmen angekommen ist.</li>
+  </ol>
+</section>
+
+<section id="protokoll">
+  <h2>3 · Das IR-Protokoll</h2>
+  <p>Grundlage ist das Reverse Engineering von <code>jamesw343/PixMob_IR</code> und <code>danielweidman/pixmob-ir-reverse-engineering</code>.
+  Es ist nicht offiziell, funktioniert aber mit unseren Bändern. Details und Kodiertabelle: <a href="PixMob-IR-Sender.html#protokoll">PixMob-IR-Sender.html, Kap. 2</a>.</p>
+  <div class="grid2">
+    <div class="panel"><h3>Physik und Rahmen</h3>
+      <ul>
+        <li>38-kHz-Träger, 700 µs pro Bit. Träger an = 1, aus = 0.</li>
+        <li>Niederwertigstes Bit zuerst. Führende und abschließende Nullen entfallen.</li>
+        <li>Rahmen: 6 oder 9 Bytes. Byte 0 = <code>0x80</code>, Byte 1 = Prüfsumme, ab Byte 2 nur 6-Bit-Werte über eine Kodiertabelle.</li>
+        <li>Farben mit 6 Bit je Kanal, Reihenfolge Grün, Rot, Blau.</li>
+        <li>Sendedauer: Bitzahl × 0,7 ms, je nach Inhalt etwa 30–51 ms. Danach 15 ms Pause.</li>
+        <li>Damit gehen höchstens etwa 15 Befehle pro Sekunde raus.</li>
+      </ul></div>
+    <div class="panel"><h3>Benutzte Befehle</h3>
+      <table>
+        <tr><th>Befehl</th><th>Bytes</th><th>Wofür</th></tr>
+        <tr><td>Display Single Color (konfigurierbar)</td><td class="num">9</td><td>alle Blitze: Farbe, attack, sustain, release, chance</td></tr>
+        <tr><td>Display Single Color (kurz)</td><td class="num">6</td><td>nur im Diagnose-Test (Taste <code>s</code>)</td></tr>
+        <tr><td>Do Reset</td><td class="num">9</td><td>alle Bänder aus (Song 0, <code>color: aus</code>)</td></tr>
+      </table>
+      <p class="note">Befehle, die das EEPROM der Bänder ändern (Set Color, Group, Repeat, GST), kann die Firmware gar nicht bauen. Die Bänder bleiben also unverändert.</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Zeiten (attack / sustain / release)</h3>
+      <table><tr><th>Code</th><th>Zeit</th><th>Code</th><th>Zeit</th></tr>
+        <tr><td>0</td><td class="num">0 ms</td><td>4</td><td class="num">480 ms</td></tr>
+        <tr><td>1</td><td class="num">32 ms</td><td>5</td><td class="num">960 ms</td></tr>
+        <tr><td>2</td><td class="num">96 ms</td><td>6</td><td class="num">2 400 ms</td></tr>
+        <tr><td>3</td><td class="num">192 ms</td><td>7</td><td class="num">3 840 ms</td></tr></table>
+      <p class="note">Andere Werte rundet die Automatik mit <code>pixmobTimeNearest()</code> auf die nächste dieser Zeiten.</p></div>
+    <div class="panel"><h3>Chance (Anteil der Bänder)</h3>
+      <table><tr><th>Code</th><th>Anteil</th><th>Code</th><th>Anteil</th></tr>
+        <tr><td>0</td><td class="num">100 %</td><td>4</td><td class="num">32 %</td></tr>
+        <tr><td>1</td><td class="num">88 %</td><td>5</td><td class="num">16 %</td></tr>
+        <tr><td>2</td><td class="num">67 %</td><td>6</td><td class="num">10 %</td></tr>
+        <tr><td>3</td><td class="num">50 %</td><td>7</td><td class="num">4 %</td></tr></table>
+      <p class="note">Jedes Band würfelt bei jedem Befehl selbst. Mit weniger als 100 % entsteht Funkeln.</p></div>
+  </div>
+</section>
+
+<section id="timing">
+  <h2>4 · Timing: pünktlich auf dem Beat</h2>
+  <p>Ein Band leuchtet erst, wenn der ganze Rahmen angekommen ist. Damit es <b>genau</b> auf dem Beat aufleuchtet, beginnt das Senden um die Rahmendauer früher.
+  Die Zeit kommt wie bei allen Effekten aus <code>millisCounterForProgChange</code> (ms seit Part-Beginn), also im Gleichlauf mit den LEDs.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1000 200" role="img" aria-label="Zeitstrahl: Sendebeginn vor dem Beat">
+    <line x1="40" y1="150" x2="960" y2="150" stroke="var(--muted)" stroke-width="1.5"/>
+    <line x1="640" y1="30" x2="640" y2="165" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="600" y="185">Beat (Ziel)</text>
+    <rect x="420" y="95" width="220" height="30" fill="color-mix(in srgb,var(--ir) 35%,transparent)" stroke="var(--ir)"/>
+    <text x="440" y="115">Rahmen 30–51 ms</text>
+    <text x="330" y="185">Sendebeginn</text><line x1="420" y1="130" x2="420" y2="165" stroke="var(--ir)"/>
+    <rect x="640" y="95" width="90" height="30" fill="color-mix(in srgb,var(--muted) 20%,transparent)" stroke="var(--muted)"/>
+    <text x="648" y="115" class="muted">15 ms Pause</text>
+    <path d="M640 60 L700 40 L900 40 L960 70" fill="none" stroke="var(--show)" stroke-width="2"/>
+    <text x="700" y="30">Band: sustain, dann release</text>
+    <text x="40" y="60" class="muted">LAMPE2 = Schlitz 0: sendet so, dass der Rahmen genau auf dem Beat endet.</text>
+    <text x="40" y="80" class="muted">LAMPE1 = Schlitz 1: alles 60 ms später (wenn sie einmal sendet).</text>
+  </svg>
+  </div>
+  <table>
+    <tr><th>Regel</th><th>Wert</th><th>Warum</th></tr>
+    <tr><td>Sendebeginn</td><td>Ziel − attack − Rahmendauer + Schlitz × 60 ms</td><td>Bei attack &gt; 0 bleibt das Ziel der Moment <b>voller</b> Helligkeit (wie bei den Blindern).</td></tr>
+    <tr><td>Zeitschlitze</td><td><code>PIXMOB_SLOT</code> × <code>PIXMOB_SLOT_MS</code> (60 ms)</td><td>Zwei Lampen dürfen nie gleichzeitig senden, sonst überlagern sich die Bits in der Mitte des Publikums.</td></tr>
+    <tr><td>Verpasst</td><td>mehr als <code>PIXMOB_LATE_MS</code> (100 ms) zu spät → fällt weg</td><td>Nach einem Sprung mitten in einen Part kommen keine alten Befehle nach.</td></tr>
+    <tr><td>Kürzestes Raster</td><td><code>PIXMOB_MIN_STEP_MS</code> = 150 ms</td><td>Rahmen + Pause + Schlitz der zweiten Lampe. Schnellere Strobos werden zusammengefasst.</td></tr>
+    <tr><td>Treffer auf der 1 des nächsten Parts</td><td>schon im Part davor senden</td><td>Ein Blinder genau auf Part-Beginn bräuchte Sendebeginn <i>vor</i> dem Part. <code>songgen.py</code> meldet ihn deshalb im Part davor unsichtbar an (Zeitpunkt hinter dessen Ende). Die Firmware merkt sich, was sie so gesendet hat, und sendet es im neuen Part nicht noch einmal (±3 ms).</td></tr>
+  </table>
+  <p>Gemessen im Sync-Test (Maniac, Blitz auf jedem Beat, 104 Befehle): Sendebeginn 42–45 ms vor dem Ziel, keine volle Warteschlange.
+  Der Zeit-Test aller Songs im Simulator zeigt unverändert 0 ms Abweichung der Part-Wechsel.</p>
+</section>
+
+<section id="auto">
+  <h2>5 · Automatik: Effekte senden selbst</h2>
+  <p>Wunsch des Users (10.12.2026): „die PixMob-Effekte eher an die Effekte anstatt an den Song koppeln … nur noch Spezialsachen im Song“.
+  Jede Quelle meldet mit <code>pixmobCue()</code> ihren nächsten Treffer; <code>pixmobNextHit()</code> rechnet Raster exakt (ohne Rundungsfehler über viele Treffer).</p>
+  <div class="scroll"><table>
+    <tr><th>Quelle</th><th>Wo im Code</th><th>Wann</th><th>Farbe</th><th>Hüllkurve</th></tr>
+    <tr><td>Blinder (alle 10 Plätze, jede Geräteauswahl)</td><td><code>fxPipeline.cpp</code> · <code>pixmobAutoPipeline()</code></td><td>Moment voller Helligkeit; bei Blinder-Rastern jeder Treffer</td><td>Blinderfarbe × Stärke, bei <code>color: scheme</code> die Schemafarbe</td><td>attack / Halten / Ausklingen des Blinders, gerundet</td></tr>
+    <tr><td>Strobo-Tor <code>fxGate</code></td><td><code>fxPipeline.cpp</code></td><td>Öffnungsschritte, zusammengefasst auf ≥ 150 ms</td><td>hellste LED des Bildes</td><td>32 / 96 ms</td></tr>
+    <tr><td><code>progStrobo</code></td><td><code>FXprograms.cpp</code></td><td>Blitze (alle 2 × del), zusammengefasst auf ≥ 150 ms; Billie Jean: alle 240 ms</td><td>Strobo-Farbe</td><td>32 / 96 ms</td></tr>
+    <tr><td><code>progBeatFlash</code> (DROP, Welle)</td><td><code>scenes.cpp</code></td><td>jeder Blitz (mit Wellen-Versatz)</td><td>Blitzfarbe; DROP: Schemafarbe des kommenden Beats</td><td>32 / 192 ms</td></tr>
+    <tr><td><code>progCallResponse</code></td><td><code>scenes.cpp</code></td><td>nur die eigenen Blitze der Lampe</td><td><code>sharedColor()</code> wie die LEDs</td><td>32 / 192 ms</td></tr>
+    <tr><td><code>progPingPong</code></td><td><code>scenes.cpp</code></td><td>wenn die Lampe dran ist</td><td>Gerätefarbe</td><td>32 / 192 ms</td></tr>
+    <tr><td><code>progFastBlingBling</code></td><td><code>FXprograms.cpp</code> · <code>pixmobBurst()</code></td><td>ohne Tempo und Raster: nächster Befehl, sobald der Sender frei ist (≈ 15/s)</td><td>Zufallsfarbe wie die LEDs</td><td>32 / 96 ms, chance 32 %</td></tr>
+  </table></div>
+  <div class="box"><b>FastBling hat kein Tempo.</b> Es läuft immer mit der höchsten Geschwindigkeit, auf den Bändern genauso (Vorgabe des Users). Ein erster Versuch mit festem 180-ms-Raster wirkte unrhythmisch und wurde ersetzt.</div>
+  <ul>
+    <li>Der Effekt der Part-Szene und der Effekt einer Ebene (<code>overlay</code>) haben getrennte Quellen (<code>PIXSRC_FX</code>, <code>PIXSRC_FX_LAYER</code>), damit sie sich nicht gegenseitig „verbrauchen“.</li>
+    <li>Blinder, die nur noch aus dem Part davor ausklingen (<code>carry</code>), senden nicht noch einmal.</li>
+    <li>Ein Blinder mit Kaskade sendet einmal, auf den gemeinsamen Moment voller Helligkeit.</li>
+    <li><code>pixmobAutoOn()</code> ist falsch ohne IR-Sender, ohne <code>PIXMOB_AUTO</code>, in Song 0 und nach <code>fxPixmobAuto(false)</code> im Part. Effekte fragen das zuerst und sparen sich dann jede Rechnung.</li>
+  </ul>
+  <p class="note">Neue Lampen-Blitz-Effekte bekommen gleich einen <code>pixmobCue()</code>-Aufruf, so wie oben.</p>
+</section>
+
+<section id="song">
+  <h2>6 · Im Song: show.yaml</h2>
+  <h3>Sonderfälle mit <code>pixmob:</code></h3>
+  <pre><code># einmal: at = Beats ab Part-Beginn (oder bar: = Taktnummer der Tabelle) = Moment des Aufleuchtens
+pixmob: {at: 0, color: pink, sustain: 192, release: 960}
+
+# Raster bis zum Part-Ende: every = beat, half (= 2 Beats), bar oder eine Zahl in Beats (0.5 = Achtel)
+pixmob: {every: 2, at: 1, color: weiss, chance: 50}
+
+# mehrere Befehle als Liste (höchstens 8 je Part, FX_PIXMOB_SLOTS)
+pixmob:
+  - {at: 0, color: rot, attack: 96, sustain: 960, release: 3840}
+  - {bar: 52, color: aus}          # alle Bänder sofort aus (Do Reset)</code></pre>
+  <table>
+    <tr><th>Schlüssel</th><th>Bedeutung</th><th>Standard</th></tr>
+    <tr><td><code>at</code> / <code>bar</code></td><td>Moment des Aufleuchtens: Beats ab Part-Beginn bzw. Taktnummer der Tabelle</td><td>0</td></tr>
+    <tr><td><code>every</code></td><td>Raster (<code>beat</code>, <code>half</code>, <code>bar</code> oder Beats), mindestens 150 ms</td><td>einmal</td></tr>
+    <tr><td><code>color</code></td><td>Farbname wie bei <code>text</code>, <code>CRGB(r,g,b)</code> oder <code>aus</code></td><td>weiß</td></tr>
+    <tr><td><code>attack</code> / <code>sustain</code> / <code>release</code></td><td>nur 0, 32, 96, 192, 480, 960, 2400, 3840 ms</td><td>0 / 96 / 480</td></tr>
+    <tr><td><code>chance</code></td><td>nur 100, 88, 67, 50, 32, 16, 10, 4 %</td><td>100</td></tr>
+  </table>
+  <p><code>songgen.py</code> erzeugt daraus <code>fxPixmob(slot, atMs, everyMs, Farbe, attack, sustain, release, chance, prevSent)</code> bzw. <code>fxPixmobReset()</code>
+  im <code>case</code> des Parts. Ein Befehl in den ersten 60 ms eines Parts wird zusätzlich im Part davor angemeldet (wie bei den Blindern, Kapitel 4).</p>
+  <h3>Automatik abschalten</h3>
+  <pre><code>pixmob_auto: false          # ganz oben: für den ganzen Song
+sections:
+  ruhiger part:
+    pixmob_auto: false        # nur in diesem Abschnitt  →  fxPixmobAuto(false);</code></pre>
+  <div class="box">Blinder, Strobos und Lampen-Blitze <b>nicht</b> zusätzlich mit <code>pixmob:</code> nachbauen: Die Automatik sendet sie schon, sonst blitzt es doppelt.
+  Ein Blitz auf jedem Viertel durch den ganzen Song ist „zu viel“ (Rückmeldung des Users im Sync-Test).</div>
+</section>
+
+<section id="config">
+  <h2>7 · Einstellungen (<code>src/definitions.h</code>)</h2>
+  <div class="scroll"><table>
+    <tr><th>Name</th><th>Wert</th><th>Bedeutung</th></tr>
+    <tr><td><code>HAS_PIXMOB_IR</code></td><td>LAMPE2 an, LAMPE1 auskommentiert</td><td>Kanal 2 treibt die IR-Platine statt eines LED-Strips. Beide Strips der Lampe hängen dann an Kanal 1.</td></tr>
+    <tr><td><code>PIXMOB_SLOT</code></td><td>LAMPE2 = 0, LAMPE1 = 1</td><td>Zeitschlitz der Lampe</td></tr>
+    <tr><td><code>PIXMOB_AUTO</code></td><td>an</td><td>Automatik aus den Effekten. Auskommentiert: nur noch <code>pixmob:</code> aus <code>show.yaml</code>.</td></tr>
+    <tr><td><code>PIXMOB_IR_PIN</code></td><td><code>DATA_PIN_2</code> (GPIO 2)</td><td>Ausgang zur Platine (kein Strapping-Pin)</td></tr>
+    <tr><td><code>PIXMOB_IR_DUTY_PERCENT</code></td><td>50</td><td>Sendeleistung: 50 = voll, 25 ≈ 84 % Reichweite, 10 ≈ 56 %</td></tr>
+    <tr><td><code>PIXMOB_SLOT_MS</code></td><td>60</td><td>Länge eines Zeitschlitzes</td></tr>
+    <tr><td><code>PIXMOB_GAP_MS</code></td><td>15</td><td>Pause nach jedem Rahmen</td></tr>
+    <tr><td><code>PIXMOB_LATE_MS</code></td><td>100</td><td>später fällt ein Befehl weg</td></tr>
+    <tr><td><code>PIXMOB_MIN_STEP_MS</code></td><td>150</td><td>kürzester Abstand automatischer Befehle (Strobos)</td></tr>
+    <tr><td><code>PIXMOB_CARRIER_MAX_MS</code></td><td>100</td><td>Wächter: Träger länger an ohne Umschalten → zwangsweise aus</td></tr>
+    <tr><td><code>FX_PIXMOB_SLOTS</code></td><td>8</td><td><code>pixmob:</code>-Befehle je Part</td></tr>
+    <tr><td><code>FX_BLINDER_SLOTS</code></td><td>10 (vorher 8)</td><td>Platz für Blinder des Folge-Parts, die nur für die Bänder vorab angemeldet werden</td></tr>
+    <tr><td><code>debug_pixmob</code></td><td>aus</td><td>Diagnose im Serial Monitor (Kapitel 10). Vor Auftritten aus lassen.</td></tr>
+  </table></div>
+  <p class="note">In <code>pixmobIr.h</code>: <code>PIXMOB_QUEUE</code> = 4 (Warteschlange). In <code>tools/songgen.py</code>: <code>PIXMOB_LEAD_MS</code> = 60, <code>PIXMOB_MIN_EVERY_MS</code> = 150.</p>
+</section>
+
+<section id="dateien">
+  <h2>8 · Dateien und Funktionen</h2>
+  <div class="scroll"><table>
+    <tr><th>Datei</th><th>Aufgabe</th><th>Wichtige Funktionen</th></tr>
+    <tr><td><code>src/pixmobFrame.h/.cpp</code></td><td>Rahmen bauen und in Bits zerlegen. Ohne Arduino, auf dem PC getestet.</td><td><code>pixmobBuildColor</code>, <code>pixmobBuildShort</code>, <code>pixmobBuildReset</code>, <code>pixmobToBits</code>, <code>pixmobDurationMs</code>, <code>pixmobTimeNearest</code>, <code>pixmobTimeMs</code></td></tr>
+    <tr><td><code>src/pixmobIr.h/.cpp</code></td><td>IR-Sender: Warteschlange, Bit-Timer-ISR, Wächter, Diagnose. Nur <code>HAS_PIXMOB_IR</code>, nicht im Simulator.</td><td><code>pixmobIr_begin</code>, <code>pixmobIr_send</code>, <code>pixmobIr_busy</code>, <code>pixmobIr_loop</code></td></tr>
+    <tr><td><code>src/pixmobShow.h/.cpp</code></td><td>Anbindung an die Show: Automatik und Befehle aus dem Song, Reset in Song 0. Ohne Sender leer.</td><td><code>pixmobCue</code>, <code>pixmobNextHit</code>, <code>pixmobBurst</code>, <code>pixmobAutoOn</code>, <code>fxPixmobAuto</code>, <code>fxPixmob</code>, <code>fxPixmobReset</code>, <code>pixmobShow_partReset</code>, <code>pixmobShow_step</code></td></tr>
+    <tr><td><code>src/fxPipeline.cpp</code></td><td>Blinder und Strobo-Tor → Bänder; <code>fxPartReset()</code> setzt PixMob mit zurück</td><td><code>pixmobAutoPipeline</code>, <code>fxPixmobSource</code></td></tr>
+    <tr><td><code>src/scenes.cpp</code>, <code>src/FXprograms.cpp</code></td><td>Lampen-Blitze, Strobo, FastBling → Bänder</td><td><code>progBeatFlash</code>, <code>progCallResponse</code>, <code>progPingPong</code>, <code>progStrobo</code>, <code>progFastBlingBling</code></td></tr>
+    <tr><td><code>src/main.cpp</code>, <code>src/showEngine.cpp</code></td><td>Sender starten statt Strip 2; Wächter in <code>loop()</code>; <code>pixmobShow_step()</code> je Bild</td><td></td></tr>
+    <tr><td><code>src/pixmobTest.cpp</code></td><td>Eigenständiges Testprogramm für die Platine (Env <code>pixmobtest</code>)</td><td></td></tr>
+    <tr><td><code>test/test_pixmobFrame/</code></td><td>6 Unit-Tests (Beispiel der Quelle, Prüfsumme, Reset, Bitfolge, Dauer, Bandzeiten)</td><td><code>pio test -e native</code></td></tr>
+    <tr><td><code>tools/songgen.py</code></td><td>YAML <code>pixmob:</code> / <code>pixmob_auto:</code>; Blinder auf der 1 vorab anmelden</td><td><code>pixmob_specs</code>, <code>pixmob_calls</code>, <code>pipeline_calls</code></td></tr>
+    <tr><td><code>tools/build_sim.py</code></td><td>lässt <code>pixmobIr.cpp</code> und <code>pixmobTest.cpp</code> im Simulator weg</td><td></td></tr>
+  </table></div>
+</section>
+
+<section id="hardware">
+  <h2>9 · Hardware in Kürze</h2>
+  <ul>
+    <li>Kleine Streifenraster-Platine oben auf der Lampe: 8 IR-LEDs 940 nm (4 × TSAL6100 eng für hinten, 4 × TSAL6200 breit für vorne/seitlich), in 4 Strängen zu je 2 LEDs mit 27 Ω.</li>
+    <li>Low-Side-MOSFET IRLB8748, angesteuert vom 5-V-Pegelwandler der YULC an Kanal 2 über C3 (100 nF) + Klemmdiode BAT 85 + R7 (10 kΩ).</li>
+    <li>Anschluss 3-polig JST-XH (DATA, GND, 5 V) an Kanal 2. Der zweite LED-Strip der Lampe hängt per Y-Abzweig an Kanal 1.</li>
+    <li>Reichweite für ca. 100 Personen in 1–6 m vor der Bühne ausgelegt.</li>
+  </ul>
+  <p>Schaltung, Rechnungen, Stückliste, Layout, Aufbau: <a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a>.
+  Platinentest mit Sollwerten und Messprotokoll: <a href="PixMob-IR-Inbetriebnahme.html">PixMob-IR-Inbetriebnahme.html</a>.</p>
+</section>
+
+<section id="bedienung">
+  <h2>10 · Flashen, Testen, Diagnose</h2>
+  <h3>Show-Firmware</h3>
+  <pre><code>pio run -e lampe2 -t upload --upload-port COM10      # Lampe 2 mit IR-Sender
+pio test -e native                                   # Unit-Tests (u. a. PixMob-Rahmen), auf dem PC
+python tools/songgen.py &lt;Song&gt;                       # nach Änderungen an pixmob: / pixmob_auto:
+python tools/build_sim.py --test                     # Simulator (PixMob dort leer, Timing unverändert)</code></pre>
+  <p>Die Lampen bekommen die Firmware auch per OTA mit allen anderen Geräten (<code>docs/OTA-Update.html</code>).</p>
+  <h3>Diagnose in der Show-Firmware</h3>
+  <p>In <code>definitions.h</code> <code>#define debug_pixmob</code> einkommentieren und neu flashen. Dann im Serial Monitor (115200 Baud):</p>
+  <ul>
+    <li>Jeder Befehl erscheint als Zeile: <code>PixMob auto: Song … Part … Quelle … bei … ms (Ziel …) RRGGBB gesendet</code> bzw. <code>PixMob: Song … Platz … Treffer …</code> für <code>pixmob:</code>-Befehle.</li>
+    <li>Tasten: <code>p</code> = roter Testbefehl (9 Byte, lang), <code>s</code> = grüner Kurzbefehl (6 Byte), <code>r</code> = Do Reset, <code>?</code> = Zustand (Schlange, Rahmen, Träger, Timer-Aufrufe, Umschaltungen).</li>
+    <li>Das Öffnen des Ports startet die Lampe neu.</li>
+  </ul>
+  <div class="box crit">Vor dem Auftritt <code>debug_pixmob</code> wieder ausschalten: Viele Zeilen hintereinander können <code>loop()</code> auf der Lampe kurz aufhalten.</div>
+  <h3>Platinentest ohne Show</h3>
+  <pre><code>pio run -e pixmobtest -t upload --upload-port COM10
+pio device monitor -e pixmobtest --port COM10</code></pre>
+  <p>Tasten und Ablauf: <a href="PixMob-IR-Inbetriebnahme.html">PixMob-IR-Inbetriebnahme.html</a>, Teil C. Danach wieder <code>-e lampe2</code> flashen.
+  Die Platine darf dabei an Kanal 2 bleiben: Die Show-Firmware kennt sie seit 10.12.2026 und schickt dort keine LED-Daten mehr.</p>
+  <h3>Im Song prüfen</h3>
+  <ol>
+    <li>Song über MIDI oder showview starten, Bänder in 1–5 m vor die Lampe halten.</li>
+    <li>Blinder, Strobos und Lampen-Blitze müssen gleichzeitig mit der Lampe kommen.</li>
+    <li>Bei Bedarf mit <code>debug_pixmob</code> die Zeilen mitlesen: Sendezeit etwa 30–51 ms vor dem Ziel ist richtig.</li>
+  </ol>
+</section>
+
+<section id="sicherheit">
+  <h2>11 · Sicherheit</h2>
+  <div class="grid2">
+    <div class="panel"><h3>Hardware (fail-safe)</h3>
+      <ul>
+        <li>Die 27-Ω-Widerstände halten jede LED in jedem Zustand unter 100 mA, auch bei dauerhaft durchgeschaltetem oder defektem MOSFET.</li>
+        <li>C3 sperrt Gleichspannung: Bei Low, offenem Eingang oder hängendem High bleiben die LEDs aus (spätestens nach ≈ 1,2 ms).</li>
+        <li>Augen: 940 nm, keine Optik, Montage über Kopfhöhe; nach Rechnung augensicher ab 1 m, auch im Dauerfehler. Nie aus der Nähe in den Sender schauen, prüfen mit Handykamera.</li>
+      </ul></div>
+    <div class="panel"><h3>Software</h3>
+      <ul>
+        <li>Wächter in <code>pixmobIr_loop()</code>: Bleibt der Träger länger als 100 ms ohne Umschalten an, wird er zwangsweise abgeschaltet und die Warteschlange geleert.</li>
+        <li>Ist die Warteschlange voll, fällt ein neuer Befehl weg. Die Show wartet nie auf den Sender.</li>
+        <li>Keine EEPROM-Befehle: Die Bänder lassen sich nicht dauerhaft verstellen.</li>
+        <li>Song 0 (Songende, Not-Aus): einmal „Do Reset“, im Publikum leuchtet nichts nach.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="wirkung">
+  <h2>12 · Auswirkungen auf die Show</h2>
+  <table>
+    <tr><th>Bereich</th><th>Auswirkung</th></tr>
+    <tr><td>Timing und Gleichlauf</td><td>Keine. Part-Längen, Verspätungsausgleich und Zähler sind unverändert; Zeit-Test aller Songs 0 ms Abweichung. PixMob liest die Zeit nur.</td></tr>
+    <tr><td>LED-Bild</td><td>Unverändert. DROP rechnet seine Farbe jetzt im Effekt selbst, mit demselben Ergebnis. Vorab angemeldete Blinder liegen hinter dem Part-Ende und sind unsichtbar.</td></tr>
+    <tr><td>Gitarre, Bass, Matrix, Lampe 1</td><td>Praktisch keine Rechenzeit: <code>pixmobAutoOn()</code> ist sofort falsch.</td></tr>
+    <tr><td>Lampe 2</td><td>Wenige µs pro Durchlauf; Timer-Interrupt alle 700 µs (sehr kurz). Kanal 2 treibt keinen Strip mehr. Kein Flackern beobachtet.</td></tr>
+    <tr><td>Alle Songs</td><td>Jeder Song mit Blindern, Strobos oder Lampen-Blitzen schickt automatisch Befehle an die Bänder, sobald Lampe 2 spielt.</td></tr>
+  </table>
+</section>
+
+<section id="verlauf">
+  <h2>13 · Verlauf und Entscheidungen</h2>
+  <table>
+    <tr><th>Datum</th><th>Was</th></tr>
+    <tr><td>19.11.2026</td><td>Konzept, Platine, Testprogramm <code>pixmobtest</code>. Kanal 2 der YULC misst 4,9 V High.</td></tr>
+    <tr><td>10.12.2026</td><td>Platine auf LAMPE2 mit echten Bändern in Betrieb. Sender in die Show-Firmware eingebaut, Testsong Maniac.</td></tr>
+    <tr><td>10.12.2026</td><td>Erst reagierten die Bänder nicht. Zwei Fehler: (1) <code>ledcSetup()</code> allein startet den Träger nicht, der Kanal braucht einmal <code>ledcAttachPin()</code>; (2) der Wächter hatte eine Startzeit 1 ms in der Zukunft und brach jeden Rahmen nach dem ersten Bit ab. Beide behoben.</td></tr>
+    <tr><td>10.12.2026</td><td>Sync-Test: Blitz auf jedem Beat, Timing gut. Rückmeldung: auf jedem Viertel ist zu viel. Danach Blinder, Strobos und alle Lampen-Blitze in Maniac.</td></tr>
+    <tr><td>10.12.2026</td><td>Entscheidung des Users: Bänder an die <b>Effekte</b> koppeln, nicht an den Song. Automatik gebaut; alle Blinder (auch Matrix/Gitarre); FastBling schnell in seiner Farbe. Maniac-Einträge entfernt.</td></tr>
+    <tr><td>10.12.2026</td><td>Billie Jean: <code>progStrobo</code> kam nicht auf die Bänder → angebunden. FastBling-Raster (180 ms) wirkte unrhythmisch → ohne Raster, so schnell wie möglich.</td></tr>
+    <tr><td>10.12.2026</td><td>User: „sieht alles top aus“. <code>debug_pixmob</code> aus, Lampe 2 geflasht, committet.</td></tr>
+  </table>
+</section>
+
+<section id="offen">
+  <h2>14 · Offene Punkte</h2>
+  <ul>
+    <li><b>LAMPE1:</b> zweite Platine bauen, testen (<a href="PixMob-IR-Inbetriebnahme.html">Inbetriebnahme</a>), dann <code>#define HAS_PIXMOB_IR</code> im LAMPE1-Block einkommentieren. Schlitz 1 ist schon eingestellt.</li>
+    <li><b>Zwei Sender gleichzeitig</b> (Test T7): Bänder in der Mitte bekommen jeden Befehl zweimal im Abstand von 60 ms. Prüfen, ob das sichtbar stottert.</li>
+    <li><b>Reichweite im echten Raum</b> (T6): ganze Publikumsfläche abdecken, Sendeleistung (<code>PIXMOB_IR_DUTY_PERCENT</code>) bei Bedarf anpassen.</li>
+    <li>Verschiedene Bandmodelle: nur die eingesetzten Bänder sind geprüft.</li>
+  </ul>
+</section>
+
+<section id="fehlersuche">
+  <h2 id="fehler">15 · Fehlersuche</h2>
+  <div class="scroll"><table>
+    <tr><th>Beobachtung</th><th>Ursache</th><th>Was tun</th></tr>
+    <tr><td>Bänder reagieren gar nicht</td><td>Firmware ohne <code>HAS_PIXMOB_IR</code>, Platine/Kabel, Song 0</td><td>Richtiges Env (<code>lampe2</code>) geflasht? Mit <code>debug_pixmob</code> Taste <code>p</code>: roter Blitz? Sonst Platinentest (Inbetriebnahme Teil C).</td></tr>
+    <tr><td>Ein Effekt kommt nicht auf die Bänder</td><td>Effekt hat noch keinen <code>pixmobCue()</code></td><td>Mit <code>debug_pixmob</code> prüfen, ob Zeilen kommen. Wenn nicht: Effekt anbinden wie in Kapitel 5 (so geschehen bei <code>progStrobo</code>).</td></tr>
+    <tr><td>Bänder blitzen doppelt</td><td><code>pixmob:</code>-Eintrag zusätzlich zur Automatik</td><td>Nachgebaute Einträge aus <code>show.yaml</code> entfernen.</td></tr>
+    <tr><td>Bänder zu spät</td><td>Treffer kurz nach Part-Beginn ohne Vorab-Anmeldung, oder Warteschlange voll</td><td>Song neu generieren (<code>songgen.py</code> meldet Blinder auf der 1 vorab an). In den Diagnose-Zeilen auf „Schlange voll“ achten.</td></tr>
+    <tr><td>Rhythmus wirkt zufällig</td><td>chance &lt; 100 % (jedes Band würfelt) oder ein Raster, das nicht zum Tempo passt</td><td>Raster in Beats angeben; FastBling ist absichtlich ohne Raster.</td></tr>
+    <tr><td>Meldung „Wächter: Träger …“</td><td>Träger hing über 100 ms</td><td>Wurde abgeschaltet. Tritt es wiederholt auf: Zustand mit <code>?</code> notieren und melden.</td></tr>
+    <tr><td>Nach Sprung mitten in einen Part fehlt ein Blitz</td><td>gewollt: über 100 ms verpasste Befehle fallen weg</td><td>–</td></tr>
+  </table></div>
+</section>
+
+<footer class="note">Generiert für das Repository LED-GIT_on_YULC. Bei Änderungen an PixMob-Code, -Einstellungen oder YAML-Schlüsseln dieses Dokument mitziehen.</footer>
+</div>
+</body>
+</html>
