@@ -78,6 +78,7 @@ svg .show{stroke:var(--show)} svg .ir{stroke:var(--ir)} svg .acc{stroke:var(--ac
     <b>Testsong</b><span>Maniac (keine eigenen PixMob-Einträge mehr, alles über die Automatik)</span>
     <b>Weitere Dokumente</b><span><a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Konzept, Rechnungen, Schaltung, Stückliste, Platinenlayout) ·
       <a href="PixMob-IR-Inbetriebnahme.html">PixMob-IR-Inbetriebnahme.html</a> (Platinentest Schritt für Schritt) ·
+      <a href="PixMob-Band.html">PixMob-Band.html</a> (das Armband: Platine, Schaltplan, Nachbau-Empfänger) ·
       <a href="Song-Workflow.html">Song-Workflow.html</a> (YAML-Schlüssel)</span>
   </div>
 </header>
@@ -323,6 +324,7 @@ sections:
     <tr><td><code>src/scenes.cpp</code>, <code>src/FXprograms.cpp</code></td><td>Lampen-Blitze, Strobo, FastBling → Bänder</td><td><code>progBeatFlash</code>, <code>progCallResponse</code>, <code>progPingPong</code>, <code>progStrobo</code>, <code>progFastBlingBling</code></td></tr>
     <tr><td><code>src/main.cpp</code>, <code>src/showEngine.cpp</code></td><td>Sender starten statt Strip 2; Wächter in <code>loop()</code>; <code>pixmobShow_step()</code> je Bild</td><td></td></tr>
     <tr><td><code>src/pixmobTest.cpp</code></td><td>Eigenständiges Testprogramm für die Platine (Env <code>pixmobtest</code>)</td><td></td></tr>
+    <tr><td><code>src/pixmobRx.cpp</code></td><td>Selbstgebauter Empfänger auf einem Teensy 4.0 + TSOP38238 (Env <code>pixmobrx</code>): liest die Befehle mit, zeigt sie im Serial Monitor, spielt sie auf einer WS2812 ab. Doku: <a href="PixMob-Band.html">PixMob-Band.html</a></td><td><code>pixmobDecode</code></td></tr>
     <tr><td><code>test/test_pixmobFrame/</code></td><td>7 Unit-Tests (Beispiel der Quelle, Prüfsumme, Reset, Bitfolge, Dauer, Bandzeiten, Zurücklesen)</td><td><code>pio test -e native</code></td></tr>
     <tr><td><code>tools/songgen.py</code></td><td>YAML <code>pixmob:</code> / <code>pixmob_auto:</code>; Blinder auf der 1 vorab anmelden</td><td><code>pixmob_specs</code>, <code>pixmob_calls</code>, <code>pipeline_calls</code></td></tr>
     <tr><td><code>tools/build_sim.py</code></td><td>lässt <code>pixmobIr.cpp</code> und <code>pixmobTest.cpp</code> im Simulator weg, nimmt dafür <code>sim/simPixmob.cpp</code></td><td></td></tr>
@@ -420,6 +422,7 @@ pio device monitor -e pixmobtest --port COM10</code></pre>
     <tr><td>10.12.2026</td><td>Entscheidung des Users: Bänder an die <b>Effekte</b> koppeln, nicht an den Song. Automatik gebaut; alle Blinder (auch Matrix/Gitarre); FastBling schnell in seiner Farbe. Maniac-Einträge entfernt.</td></tr>
     <tr><td>10.12.2026</td><td>Billie Jean: <code>progStrobo</code> kam nicht auf die Bänder → angebunden. FastBling-Raster (180 ms) wirkte unrhythmisch → ohne Raster, so schnell wie möglich.</td></tr>
     <tr><td>10.12.2026</td><td>User: „sieht alles top aus“. <code>debug_pixmob</code> aus, Lampe 2 geflasht, committet.</td></tr>
+    <tr><td>10.12.2026</td><td>Band ausgemessen (X2 Gen 3, PALM v2.6r1): Schaltplan in <a href="PixMob-Band.html">PixMob-Band.html</a>. Nachbau-Empfänger <code>pixmobrx</code> (Teensy 4.0 + TSOP38238).</td></tr>
   </table>
 </section>
 

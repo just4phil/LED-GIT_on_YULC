@@ -100,6 +100,7 @@ LED-GIT_on_YULC/
 │   ├── pixmobIr.h/cpp            # PixMob IR sender on output 2 of a lamp (LEDC 38 kHz carrier + 700 us bit timer, non-blocking)
 │   ├── pixmobShow.h/cpp          # automatic cues from blinders/strobe/lamp flashes + fxPixmob() of a part, sent so the wristbands light up on the beat
 │   ├── pixmobTest.cpp            # stand-alone bring-up test of the PixMob IR sender board on a lamp, env pixmobtest only
+│   ├── pixmobRx.cpp              # stand-alone PixMob receiver (Teensy 4.0 + TSOP38238 + WS2812) that decodes and plays the lamp's commands, env pixmobrx only
 │   └── AiEsp32RotaryEncoder*     # third-party encoder library
 ├── test/test_ledSync/            # unit tests for the sync protocol (pio test -e native)
 ├── test/test_espNowFrame/        # unit tests for the ESP-NOW frame (pio test -e native)
@@ -147,6 +148,10 @@ PixMob IR test: `pio run -e pixmobtest -t upload --upload-port COM10` flashes a 
 change `-D LAMPE2` in `platformio.ini` for LAMPE1) that brings up the IR sender board on channel 2 step by step from
 the serial monitor (power on, static-high safety test, carrier burst, endless loop of PixMob commands). USB only;
 back to the show with `-e lampe2`. Overview: `docs/PixMob.html`; hardware: `docs/PixMob-IR-Sender.html`; step-by-step board test: `docs/PixMob-IR-Inbetriebnahme.html`.
+
+PixMob receiver: `pio run -e pixmobrx -t upload` flashes a Teensy 4.0 with a TSOP38238 IR receiver (pin 2) and a WS2812
+(pin 6). It decodes the commands the lamp sends, prints them in the serial monitor and plays them like a wristband
+(colour, envelope, chance). Circuit and the measured schematic of the real wristband: `docs/PixMob-Band.html`.
 
 The legacy environment `esp32-s3-devkitc-1` takes the device from `src/definitions.h`, where exactly one device
 must be uncommented.
@@ -384,6 +389,7 @@ The guides in `docs/` are written in German, as are the inline comments in the s
 | `docs/ESP-NOW-Plan.html` | Plan and working state of moving the LED sync of all devices from BLE to ESP-NOW (tighter common start, any number of lamps), with measurements |
 | `docs/PixMob.html` | PixMob wristbands: overview of everything (signal path, protocol, timing, automatic cues, YAML keys, settings, testing, safety, status) |
 | `docs/PixMob-IR-Sender.html` | PixMob IR sender for the lamps: protocol, circuit, layout, parts, firmware, test plan |
+| `docs/PixMob-Band.html` | The PixMob X2 Gen 3 wristband: board, measured schematic, home-made receiver (Teensy 4.0 + TSOP38238) |
 | `docs/PixMob-IR-Inbetriebnahme.html` | Beginner's step-by-step bring-up test of the IR sender board (multimeter, lab supply, test firmware) |
 | `CLAUDE.md` | Architecture overview and working rules for AI-assisted development |
 

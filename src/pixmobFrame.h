@@ -100,7 +100,8 @@ void pixmobToBits(const uint8_t* bytes, uint8_t n, PixmobBits& out);
 /**
  * @brief Ein gesendeter Befehl, aus seinen Bits zurückgelesen (pixmobDecode)
  *
- * Für den PC-Simulator: dort "empfangen" nachgebildete Armbänder genau die Bits, die die Lampe senden würde.
+ * Für den PC-Simulator (dort "empfangen" nachgebildete Armbänder genau die Bits, die die Lampe senden würde) und für
+ * den selbstgebauten Empfänger pixmobRx.cpp (Teensy + TSOP, liest die echten Bits aus der Luft).
  * Zeiten in ms und chance in Prozent sind schon aus den 3-Bit-Codes umgerechnet.
  */
 struct PixmobDecoded {

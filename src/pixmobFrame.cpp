@@ -100,7 +100,7 @@ bool pixmobDecode(const PixmobBits& bits, PixmobDecoded& out) {
 	for (uint16_t i = 0; i < bits.count; i++)
 		if (bits.bits[i]) bytes[(i + 7) / 8] |= (uint8_t)(1 << ((i + 7) % 8));
 	if (bytes[0] != 0x80) return false;
-	// 2. Kodiertabelle rückwärts: welcher 6-Bit-Wert hat dieses Muster? (64 Vergleiche je Byte, nur im Simulator)
+	// 2. Kodiertabelle rückwärts: welcher 6-Bit-Wert hat dieses Muster? (64 Vergleiche je Byte; nur Simulator und Empfänger-Testprogramm)
 	uint8_t raw[PIXMOB_MAX_BYTES] = {0};
 	uint16_t sum = 0;
 	for (uint8_t i = 2; i < n; i++) {

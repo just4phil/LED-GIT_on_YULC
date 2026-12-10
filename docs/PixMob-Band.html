@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixMob-Armband X2 Gen 3: Platine, Schaltplan, Nachbau-Empfänger</title>
+<style>
+/* Self-contained: keine externen Schriften, Skripte oder Bilder. Gleicher Stil wie PixMob.html. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --fg:#1c2220; --muted:#57625d; --line:#d3dad5; --accent:#a8571f; --accent-bg:#f6ebe2;
+  --ok:#2c8a46; --warn:#b07400; --crit:#c8204f;
+  --f-body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141816; --surface:#1c211f; --fg:#e4e9e6; --muted:#9aa6a0; --line:#2e3633; --accent:#e08a4c; --accent-bg:#2c221a;
+  --ok:#4cc46c; --warn:#e0a83a; --crit:#ff5c8a; color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:1.9rem}
+h2{font-size:1.35rem;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:1.06rem;margin-top:6px}
+p,ul,ol{margin:0;max-width:80ch}
+ul,ol{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.9em;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0;line-height:1.45}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+.box{border-left:3px solid var(--accent);background:var(--accent-bg);padding:10px 14px;border-radius:0 8px 8px 0;max-width:86ch}
+.box.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.box.crit{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,var(--surface))}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pill.info{background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--muted)}
+nav.toc{columns:2 260px;column-gap:32px;font-size:.92rem}
+nav.toc a{display:block;padding:2px 0;text-decoration:none;color:var(--fg)}
+nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-block;min-width:2.4em}
+.note{font-size:.88rem;color:var(--muted)}
+@media print{body{background:#fff;color:#000;font-size:11pt}.panel{break-inside:avoid}nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">LED-GIT on YULC · PixMob · Empfängerseite</div>
+  <h1>PixMob-Armband X2 Gen 3: Platine, Schaltplan, Nachbau-Empfänger</h1>
+  <p>Was im Armband des Publikums steckt, wie es geschaltet ist (am 10.12.2026 mit Labornetzteil und Multimeter
+  ausgemessen) und wie wir mit einem Teensy 4.0 und einem TSOP38238 einen eigenen Empfänger bauen, der die Befehle
+  unserer Lampe mitliest und wie ein Band auf einer WS2812-LED abspielt.</p>
+  <div class="meta">
+    <b>Stand</b><span>10.12.2026</span>
+    <b>Band</b><span>PixMob X2 Gen 3, Platine PALM v2.6r1 (c) 20230629, Lot CN12-2606-5664</span>
+    <b>Status</b><span><span class="pill ok">Schaltplan weitgehend geklärt</span> <span class="pill warn">Farbzuordnung offen</span></span>
+    <b>Weitere Dokumente</b><span><a href="PixMob.html">PixMob.html</a> (Gesamtübersicht, Protokoll) ·
+      <a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Sendeplatine der Lampe)</span>
+  </div>
+</header>
+
+<nav class="toc panel" aria-label="Inhalt">
+  <a href="#kennung"><span>1</span>Kennung des Bands</a>
+  <a href="#bauteile"><span>2</span>Bauteile auf der Platine</a>
+  <a href="#schaltplan"><span>3</span>Schaltplan</a>
+  <a href="#messwerte"><span>4</span>Messwerte</a>
+  <a href="#erkenntnisse"><span>5</span>Was die Schaltung verrät</a>
+  <a href="#offen"><span>6</span>Offene Punkte</a>
+  <a href="#nachbau"><span>7</span>Nachbau-Empfänger (Teensy 4.0 + TSOP38238)</a>
+  <a href="#programm"><span>8</span>Empfänger-Programm pixmobrx</a>
+  <a href="#verlauf"><span>9</span>Verlauf</a>
+</nav>
+
+<section id="kennung">
+  <h2>1 · Kennung des Bands</h2>
+  <table>
+    <tr><th>Quelle</th><th>Angabe</th></tr>
+    <tr><td>Etikett Gehäuse</td><td>Product#: <b>X2 Gen 3</b> · Lot#: CN12-2606-5664 · <b>6 V</b> (Lithium Cell CR2032: 3 V × 2) · CAN ICES-003(B)</td></tr>
+    <tr><td>Platine Vorderseite</td><td><b>PALM V2.6r1</b> (C) 20230629, „Designed with ♥ in Montréal“</td></tr>
+    <tr><td>Platine Rückseite</td><td>beklebt, nur zwei Batteriepads + und −</td></tr>
+    <tr><td>Quelle des Protokolls</td><td>Das Modell steht in der Liste der getesteten Modelle von <code>jamesw343/PixMob_IR</code> (X2, PALM v2.6r1). Mit unserer Lampe am 10.12.2026 geprüft: Farbe, Blitz/Ausblenden, Zufall.</td></tr>
+  </table>
+</section>
+
+<section id="bauteile">
+  <h2>2 · Bauteile auf der Platine</h2>
+  <div class="scroll"><table>
+    <tr><th>Bauteil</th><th>Aufdruck / Gehäuse</th><th>Was es ist</th><th>Sicherheit</th></tr>
+    <tr><td>U1</td><td>SO-8</td><td>Controller, laut User NY8A054ES8 (8-Bit-OTP von Nyquest, 6 I/O)</td><td><span class="pill info">Typ vom User</span></td></tr>
+    <tr><td>U2</td><td>„AKI3s“, SOT-23-5 (5 Beine)</td><td>Belegung passt genau zu einem I²C-EEPROM der Reihe 24Cxx (1 SCL, 2 GND, 3 SDA, 4 VCC, 5 WP). Speichert vermutlich Gruppe und Einstellungen.</td><td><span class="pill ok">Belegung gemessen</span>, Typ vermutet</td></tr>
+    <tr><td>IR1</td><td>3-Bein-IR-Empfängermodul mit Kuppel</td><td>fertiger IR-Empfänger (TSOP-Bauart): Träger raus, Bits als Pegel, Low = Träger da</td><td><span class="pill ok">gemessen</span></td></tr>
+    <tr><td>R1</td><td>„122“ (auf dem Kopf) = 1,2 kΩ</td><td>Vorwiderstand für IR1 VS, mit C2 Filter gegen Störungen aus der Batterie</td><td><span class="pill ok">gemessen 1,2 kΩ</span></td></tr>
+    <tr><td>C2</td><td>ohne Aufdruck</td><td>Pufferkondensator VS → GND</td><td><span class="pill ok">gemessen</span></td></tr>
+    <tr><td>D1</td><td>„A7“</td><td>Silizium-Diode in Reihe zur Batterie: Verpolschutz und ≈ 0,5–0,8 V weniger für den Controller</td><td><span class="pill ok">gemessen</span></td></tr>
+    <tr><td>LED1, LED2</td><td>5050, 6 Pads</td><td>einfache RGB-LEDs (keine WS2812)</td><td><span class="pill ok">sicher</span></td></tr>
+    <tr><td>R2, R3</td><td>„270“ = 27 Ω</td><td>je einer an LED1 bzw. LED2, vermutlich Vorwiderstand einer Farbe</td><td><span class="pill warn">Einbindung offen</span></td></tr>
+    <tr><td>R4, R5</td><td>0402 ohne Aufdruck</td><td>beide Enden auf VDD-Pegel, also stromlos: vermutlich Pull-ups (I²C) oder Vorwiderstände</td><td><span class="pill warn">offen</span></td></tr>
+    <tr><td>C1</td><td>ohne Aufdruck, neben U2</td><td>beide Enden 0 V in Ruhe</td><td><span class="pill warn">offen</span></td></tr>
+  </table></div>
+  <p class="note">SMD-Widerstands-Code: zwei Ziffern Wert, die dritte = Anzahl Nullen. „270“ = 27 Ω, „271“ = 270 Ω, „122“ = 1,2 kΩ.
+  R1 und R2 stehen auf der Platine auf dem Kopf („122“ liest sich gedreht wie „221“).</p>
+</section>
+
+<section id="schaltplan">
+  <h2>3 · Schaltplan</h2>
+  <p>Aus Durchgangs- und Spannungsmessungen erschlossen. U1 liegt mit dem Punkt unten links: Pin 1 unten links, unten
+  Pin 1–4 von links, oben Pin 5–8 von rechts. IR1 aus Sicht beim Messen: links, Mitte, rechts.</p>
+<pre>
+ Batterie + (6 V, 2 × CR2032) ──┬──►|── D1 (Si) ──── VDD 5,43 V ──┬── U1 Pin 1 (VDD)
+                                │                                 ├── U2 Pin 4 (VCC)
+                                │                                 ├── R4, R5 (?)
+                                │                                 └── LEDs (R2/R3 27 Ω, Einbindung offen)
+                                R1 1,2 kΩ
+                                │
+                                ├────────── IR1 links  = VS   (5,33 V)
+                                C2
+                                │
+ Batterie − ────────────────────┴────────── IR1 Mitte  = GND ── U1 Pin 8 ── U2 Pin 2 ── U2 Pin 5 (WP)
+
+ IR1 rechts = OUT (5,10 V) ──────────────── U1 Pin 4   IR-Eingang
+
+ U1 Pin 2 ── U2 Pin 3 (SDA) ┐
+ U1 Pin 3 ── U2 Pin 1 (SCL) ┘  I²C zum EEPROM
+ U1 Pin 5, 6, 7 ── LEDs: R / G / B (vermutet, in Ruhe High = aus)
+</pre>
+</section>
+
+<section id="messwerte">
+  <h2>4 · Messwerte</h2>
+  <p>Labornetzteil 6 V statt Batterien, Strombegrenzung 50 mA, schwarze Messspitze an −, Band in Ruhe (keine Sendung).</p>
+  <div class="scroll"><table>
+    <tr><th>Punkt</th><th>Spannung</th><th>Deutung</th></tr>
+    <tr><td>Ruhestrom</td><td class="num">nicht messbar</td><td>unter der Anzeige des Netzteils (≪ 1 mA)</td></tr>
+    <tr><td>D1 Eingang → Ausgang</td><td class="num">5,96 → 5,43 V</td><td>0,53 V bei kleinem Strom: Silizium-Diode</td></tr>
+    <tr><td>U1 Pin 1</td><td class="num">5,43 V</td><td>VDD</td></tr>
+    <tr><td>U1 Pin 2, 3</td><td class="num">5,30 V</td><td>I²C SDA/SCL mit Pull-up, gehen zu U2</td></tr>
+    <tr><td>U1 Pin 4</td><td class="num">5,09 V</td><td>IR-Eingang = IR1 OUT</td></tr>
+    <tr><td>U1 Pin 5, 6, 7</td><td class="num">5,43 V</td><td>Ausgänge auf High (LEDs aus)</td></tr>
+    <tr><td>U1 Pin 8</td><td class="num">0 V</td><td>GND</td></tr>
+    <tr><td>IR1 links / rechts</td><td class="num">5,33 / 5,10 V</td><td>VS / OUT</td></tr>
+    <tr><td>R1 Ende 1 / Ende 2</td><td class="num">5,96 / 5,33 V</td><td>R1 hängt an Batterie-Plus <b>vor</b> D1. 0,63 V an 1,2 kΩ ≈ 0,5 mA für IR1.</td></tr>
+    <tr><td>C2</td><td class="num">5,33 / 0 V</td><td>zwischen VS und GND</td></tr>
+    <tr><td>C1</td><td class="num">0 / 0 V</td><td>offen</td></tr>
+    <tr><td>U2 Pin 5 (WP)</td><td class="num">0 V</td><td>Schreibschutz aus</td></tr>
+    <tr><td>R4, R5</td><td class="num">je beide Enden VDD-Pegel</td><td>stromlos</td></tr>
+  </table></div>
+  <p class="note">Durchgang (Netzteil aus): IR1 Mitte ↔ U1 Pin 8 ↔ U2 Pin 2; IR1 rechts ↔ U1 Pin 4; U2 Pin 1 ↔ U1 Pin 3; U2 Pin 3 ↔ U1 Pin 2;
+  U2 Pin 4 ↔ U1 Pin 1. Vorsicht beim Deuten: Kondensatoren piepen beim Aufladen kurz, und zwischen einem Controller-Pin und VDD
+  zeigt der Diodenbereich die eingebaute Schutzdiode (≈ 0,6–0,7 V). Spannungsmessungen waren hier zuverlässiger.</p>
+</section>
+
+<section id="erkenntnisse">
+  <h2>5 · Was die Schaltung verrät</h2>
+  <ul>
+    <li><b>Der Empfänger ist ein Standardbauteil.</b> Ein fertiges 38-kHz-IR-Modul liefert die Bits. Unser TSOP38238 macht dasselbe; ein Nachbau braucht kein eigenes Analogteil.</li>
+    <li><b>Der Empfänger hängt am Controller vorbei direkt an der Batterie</b>, gefiltert durch R1 1,2 kΩ und C2. Schalten die LEDs ein, bricht die Batteriespannung ein (Knopfzellen haben 10–30 Ω Innenwiderstand); der Filter hält den Empfänger davon frei.</li>
+    <li><b>D1</b> schützt vor falsch eingelegten Batterien und senkt die 6 V (neu bis ≈ 6,4 V) auf den Bereich, den der Controller verträgt.</li>
+    <li><b>Ein EEPROM (U2)</b> erklärt die Protokollbefehle, die Einstellungen dauerhaft im Band speichern. Unsere Show sendet solche Befehle bewusst nie (<code>pixmobFrame.h</code>).</li>
+    <li><b>Alle 6 I/O des Controllers sind belegt:</b> 1 IR-Eingang, 2 für das EEPROM, 3 für die Farben. LED1 und LED2 zeigen deshalb immer dieselbe Farbe.</li>
+  </ul>
+</section>
+
+<section id="offen">
+  <h2>6 · Offene Punkte</h2>
+  <ul>
+    <li><b>Farbzuordnung U1 Pin 5/6/7</b> und Einbindung von R2/R3. Weg: Lampe sendet eine lange Farbe (z. B. Rot, sustain 3840 ms), dabei messen, welcher Pin auf ≈ 0 V fällt.</li>
+    <li><b>R4, R5, C1</b>: genaue Lage. Für den Nachbau nicht nötig.</li>
+    <li><b>Typ von U2</b> („AKI3s“): nur die Belegung ist gemessen.</li>
+  </ul>
+</section>
+
+<section id="nachbau">
+  <h2>7 · Nachbau-Empfänger (Teensy 4.0 + TSOP38238)</h2>
+  <p>Steckbrettaufbau, der wie ein Band die Befehle der Lampe empfängt. Der Filter vor dem TSOP folgt dem Original (R1/C2).</p>
+<pre>
+                 Teensy 4.0 (USB vom PC)
+              ┌───────────────────────────┐
+              │ VIN (5 V vom USB) ●───────┼──────────────┬──────────── +5V  WS2812
+              │                           │            [C2] 100 µF (optional)
+              │ 3.3V ●─── R1 1 kΩ ──┬─────┼─ VS  (Pin 3) │
+              │                     C1 10 µF   TSOP38238 │
+              │ GND ●───────────────┴─────┼─ GND (Pin 2) │
+              │ Pin 2 ●───────────────────┼─ OUT (Pin 1) │
+              │ Pin 6 ●──── R2 330 Ω ─────┼──────────────┼──── DIN  WS2812
+              │ GND ●─────────────────────┼──────────────┴──── GND  WS2812
+              │ LED 13 (auf dem Board): blinkt bei jedem gültigen Rahmen
+              └───────────────────────────┘
+</pre>
+  <div class="scroll"><table>
+    <tr><th>Teil</th><th>Wert</th><th>Wozu</th></tr>
+    <tr><td>TSOP38238</td><td>38 kHz, 2,5–5,5 V</td><td>Pins mit Kuppel zu dir, Beine unten: 1 OUT (links), 2 GND, 3 VS (rechts)</td></tr>
+    <tr><td>R1 + C1</td><td>1 kΩ + 10 µF</td><td>Filter wie im Band. An 3,3 V bleiben bei ≈ 0,35 mA noch ≈ 2,95 V für den TSOP. Mit 100 Ω geht es auch.</td></tr>
+    <tr><td>R2</td><td>330 Ω</td><td>schützt den Dateneingang der WS2812</td></tr>
+    <tr><td>WS2812</td><td>1 Stück (bis 8)</td><td>zeigt Farbe und Hüllkurve wie ein Band</td></tr>
+  </table></div>
+  <div class="box crit"><b>TSOP an 3,3 V, nie an 5 V:</b> Die Pins des Teensy 4.0 vertragen keine 5 V, und der TSOP-Ausgang zieht sich auf seine Versorgung hoch.</div>
+  <p>Ein PixMob-Bit sind 700 µs Träger (≈ 27 Schwingungen). Die Kodiertabelle lässt höchstens 2–3 Einsen hintereinander zu, die Pulse
+  bleiben also unter ≈ 2 ms. Das liegt sicher im Bereich des TSOP38238. Er verlängert oder verkürzt jeden Puls um bis zu ±160 µs;
+  das Programm rundet deshalb auf ganze Bits.</p>
+</section>
+
+<section id="programm">
+  <h2>8 · Empfänger-Programm <code>pixmobrx</code></h2>
+<pre>
+pio run -e pixmobrx -t upload        # Teensy 4.0 per USB (Teensy Loader startet selbst)
+pio device monitor -e pixmobrx       # Ausgabe der empfangenen Befehle, Tasten siehe unten
+</pre>
+  <p><code>src/pixmobRx.cpp</code> misst per Interrupt jede Flanke am TSOP, rechnet Puls- und Pausenlängen in 700-µs-Bits um und
+  übergibt den fertigen Rahmen (Pause &gt; 5 ms = Ende) an <code>pixmobDecode()</code> aus <code>src/pixmobFrame.cpp</code> &ndash;
+  dieselbe Funktion, mit der der Simulator die Bänder spielt. Gültige Befehle erscheinen im Serial Monitor und laufen wie bei
+  einem Band auf der WS2812: Zufall würfeln (chance), einblenden, halten, ausblenden; „Do Reset“ schaltet aus.</p>
+  <table>
+    <tr><th>Taste</th><th>Wirkung</th></tr>
+    <tr><td><code>r</code></td><td>Rohdaten an/aus: jede Puls- und Pausenlänge in µs (Fehlersuche, z. B. TSOP-Verzerrung)</td></tr>
+    <tr><td><code>z</code></td><td>Zufall an/aus: aus = jeder Befehl wird gespielt, auch bei chance &lt; 100 %</td></tr>
+    <tr><td><code>?</code></td><td>Zähler: gültige / ungültige Rahmen, verlorene Flanken</td></tr>
+  </table>
+  <p class="note">Senden zum Testen: LAMPE2 mit der Show (z. B. Maniac) oder kurz das Env <code>pixmobtest</code>, dort Taste <code>4</code> (Testschleife).</p>
+</section>
+
+<section id="verlauf">
+  <h2>9 · Verlauf</h2>
+  <table>
+    <tr><th>Datum</th><th>Was</th></tr>
+    <tr><td>10.12.2026</td><td>Band identifiziert (Etikett, Platinenfoto). Ausgemessen mit Labornetzteil: Versorgung, IR-Empfänger, Controller-Pins, EEPROM. R1 zuerst als 220 Ω gelesen, steht aber auf dem Kopf: 1,2 kΩ. Nachbau-Empfänger mit Teensy 4.0 und TSOP38238 entworfen, Programm <code>pixmobrx</code>.</td></tr>
+  </table>
+</section>
+
+<footer class="note">Generiert für das Repository LED-GIT_on_YULC. Bei neuen Messungen oder Änderungen am Empfänger-Programm dieses Dokument mitziehen.</footer>
+</div>
+</body>
+</html>
