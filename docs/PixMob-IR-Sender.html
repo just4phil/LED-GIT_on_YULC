@@ -186,7 +186,7 @@ Byte 3… Rumpf, 3 oder 6 Bytes, je nur die unteren 6 Bit genutzt</pre>
     <li>Ein Befehl ist ein <b>einzelner Leuchtimpuls</b> mit Hüllkurve, kein Dauerzustand. Dauerlicht entsteht nur durch Wiederholen.</li>
     <li>Ein Band reagiert erst, wenn der ganze Rahmen empfangen ist. Damit der Blitz auf den Beat fällt, muss das Senden <b>um die Rahmendauer früher</b> beginnen (34 bzw. 50 ms).</li>
     <li>Maximal etwa 10–20 Befehle pro Sekunde. Das reicht für Beat-Akzente.</li>
-    <li>Getestete Modelle laut Quelle: X2 (PALM v2.1, VIC v2.3r1, PALM v2.6r1), X4 (AURORA v1.7), NOVA (FRENCH VANILLA v3.1), Firmware 0x01–0x08. Nicht jedes Modell kann jede Funktion. <b>Die tatsächlich eingesetzten Bänder müssen getestet werden.</b></li>
+    <li>Getestete Modelle laut Quelle: X2 (PALM v2.1, VIC v2.3r1, PALM v2.6r1), X4 (AURORA v1.7), NOVA (FRENCH VANILLA v3.1), Firmware 0x01–0x08. Nicht jedes Modell kann jede Funktion. <b>Die tatsächlich eingesetzten Bänder müssen getestet werden.</b> Unsere Bänder: X2 Gen3, PALM v2.6r1 (c) 20230629, getestet 10.12.2026.</li>
   </ul>
 </section>
 
@@ -567,7 +567,7 @@ Byte 3… Rumpf, 3 oder 6 Bytes, je nur die unteren 6 Bit genutzt</pre>
   <div class="panel scroll"><table>
     <tr><th>#</th><th>Punkt</th><th>Art</th><th>Umgang</th></tr>
     <tr><td>R1</td><td>Protokoll stammt aus Reverse Engineering, nicht offiziell. Bitzeit „ca. 700 µs“ nicht genau spezifiziert.</td><td><span class="pill warn">Annahme</span></td><td>Bitzeit aus dem Arduino-Sender der Quelle übernehmen, mit T4/T5 verifizieren</td></tr>
-    <tr><td>R2</td><td>Modell und Firmware der eingesetzten Bänder unbekannt</td><td><span class="pill warn">offen</span></td><td>Bänder beschaffen, T5</td></tr>
+    <tr><td>R2</td><td>Modell der eingesetzten Bänder: <b>PixMob X2 Gen3, Platine PALM v2.6r1 (c) 20230629</b> (in der Liste der getesteten Modelle der Quelle)</td><td><span class="pill ok">geklärt</span></td><td>10.12.2026 mit echten Bändern getestet: Farbe, Blitz/Ausblenden, Zufall</td></tr>
     <tr><td>R3</td><td>Empfindlichkeit des Band-Empfängers unbekannt (0,1–0,3 mW/m² angenommen)</td><td><span class="pill warn">Annahme</span></td><td>T6. Reserve in 6 m Faktor 9–28 mit TSAL6100 (3.1). Bei Bedarf Strahlrichtungen nachjustieren.</td></tr>
     <tr><td>R4</td><td>Datenblattwerte TSAL6100 / TSAL6200 / IRLB8748 / BAT 85 aus dem Gedächtnis</td><td><span class="pill warn">gegenprüfen</span></td><td>Prüfpunkte Q1–Q3</td></tr>
     <tr><td>R5</td><td>Doppelte Ausführung eines Befehls in der Überlappungszone</td><td><span class="pill info">zu testen</span></td><td>T7. Ggf. nur eine Lampe für Effekte mit kurzer Hüllkurve.</td></tr>
