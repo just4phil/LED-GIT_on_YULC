@@ -98,6 +98,30 @@ uint16_t pixmobTimeMs(PixmobTime t);
 void pixmobToBits(const uint8_t* bytes, uint8_t n, PixmobBits& out);
 
 /**
+ * @brief Ein gesendeter Befehl, aus seinen Bits zurückgelesen (pixmobDecode)
+ *
+ * Für den PC-Simulator: dort "empfangen" nachgebildete Armbänder genau die Bits, die die Lampe senden würde.
+ * Zeiten in ms und chance in Prozent sind schon aus den 3-Bit-Codes umgerechnet.
+ */
+struct PixmobDecoded {
+	bool valid;			// Rahmen lesbar und Prüfsumme stimmt
+	bool reset;			// "Do Reset": alle Band-LEDs aus (die übrigen Felder sind dann 0)
+	bool shortCmd;		// kurzer 6-Byte-Befehl (die Bänder nehmen ihre feste Hüllkurve, siehe pixmobBuildShort)
+	uint8_t r, g, b;	// Farbe (nur die oberen 6 Bit kommen an: 0..252)
+	uint16_t attackMs, sustainMs, releaseMs;
+	uint8_t chance;		// Prozent der Bänder, die mitmachen (100, 88, 67, 50, 32, 16, 10, 4)
+};
+
+/**
+ * @brief Bitfolge zurück in einen Befehl lesen (Gegenstück zu pixmobToBits + pixmobBuild...)
+ *
+ * Fügt die weggelassenen Nullen wieder an (Byte 0 ist immer 0x80, also fehlen vorne genau 7 Nullen), dekodiert
+ * die 6-Bit-Werte über die Kodiertabelle rückwärts und prüft die Prüfsumme.
+ * @return out.valid (false bei unbekanntem Muster, falscher Länge oder falscher Prüfsumme)
+ */
+bool pixmobDecode(const PixmobBits& bits, PixmobDecoded& out);
+
+/**
  * @brief So lange dauert das Senden einer Bitfolge, auf ganze Millisekunden aufgerundet
  *
  * Das Band reagiert am Ende des Rahmens - um diese Zeit muss das Senden früher beginnen, damit der Befehl

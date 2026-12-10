@@ -17,6 +17,7 @@
 //
 // Version 2 (sim_api_version()): Version 1 + die Kontur-Angaben am Ende von SimInfo (Issue #22).
 // Version 3: + lampIdx0AtBottom am Ende von SimInfo (Issue #23, Lampen: welches Ende des Streifens ist unten).
+// Version 4: + sim_pixmob() (PixMob-Armbänder: die Befehle, die eine Lampe mit IR-Sender gesendet hätte; sim/simPixmob.cpp).
 // Zusätzlich (ohne neue Versionsnummer, nur für Tests): int sim_selftest_transitions(void) aus src/fxPipeline.cpp -
 // prüft die Endpunkte der Übergänge, Rückgabe = Anzahl Fehler. showview braucht sie nicht; sim_smoke.cpp sucht sie optional.
 //=====================================================================
@@ -52,7 +53,18 @@ typedef struct {
 	int  lampIdx0AtBottom;	// LAMP_IDX0_AT_BOTTOM aus definitions.h: 1 = LED 0 sitzt unten am Streifen, 0 = oben (nur Lampen sinnvoll)
 } SimInfo;
 
-// Versionsnummer der Schnittstelle (damit das Programm merkt, wenn eine DLL zu alt/neu ist). Hier: 3
+// Ein PixMob-Befehl, so wie die Armbänder ihn empfangen hätten (sim_pixmob). Alle Felder int/unsigned, damit Rust ihn
+// ohne Überraschungen bei der Ausrichtung lesen kann.
+typedef struct {
+	unsigned int timeMs;	// Simulator-Zeit (ms seit sim_reset), in der der Rahmen fertig ist = die Bänder reagieren
+	int valid;				// 1 = Rahmen lesbar (Prüfsumme stimmt); 0 dürfte nie vorkommen
+	int reset;				// 1 = "Do Reset": alle Bänder sofort aus (die übrigen Felder sind dann 0)
+	int r, g, b;			// Farbe 0..252 (die Bänder bekommen nur die oberen 6 Bit)
+	int attackMs, sustainMs, releaseMs;	// Hüllkurve: einblenden, halten, ausblenden
+	int chance;				// Prozent der Bänder, die mitmachen (jedes würfelt selbst)
+} SimPixmobCmd;
+
+// Versionsnummer der Schnittstelle (damit das Programm merkt, wenn eine DLL zu alt/neu ist). Hier: 4
 SIM_API int  sim_api_version(void);
 
 // Gerätebeschreibung ausfüllen
@@ -83,6 +95,14 @@ SIM_API void sim_state(int* songID, int* prog, unsigned int* partMs);
 // LED-Nummer (Index in out1) zu einer Matrix-Koordinate (x = Spalte, y = Zeile, 0/0 = oben links) - aus
 // FastLED_NeoMatrix::XY(), also mit der echten Verdrahtung (Zickzack, Startecke). -1 bei Koordinate außerhalb.
 SIM_API int  sim_xy(int x, int y);
+
+// PixMob-Befehle abholen, die seit dem letzten Aufruf FERTIG gesendet wurden (ältester zuerst, höchstens max Stück in out).
+// Rückgabe = Anzahl. Nur eine DLL mit HAS_PIXMOB_IR (lampe2) liefert etwas; Sendezeit, Warteschlange und Pausen sind
+// wie auf dem Gerät nachgebildet (sim/simPixmob.cpp). Wer länger nicht abholt, verliert die ältesten (Puffer 256).
+SIM_API int  sim_pixmob(SimPixmobCmd* out, int max);
+
+// intern (nicht exportiert): Sender und Aufzeichnung leeren, aus sim_reset()
+void simPixmobReset(void);
 
 #ifdef __cplusplus
 }	// extern "C"

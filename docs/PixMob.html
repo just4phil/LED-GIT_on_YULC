@@ -126,7 +126,7 @@ svg .show{stroke:var(--show)} svg .ir{stroke:var(--ir)} svg .acc{stroke:var(--ac
 <section id="kette">
   <h2>2 · Der Weg eines Befehls</h2>
   <p>Alle Geräte führen denselben Show-Code aus und rechnen dieselben Befehle aus. Senden tut nur ein Gerät mit
-  <code>HAS_PIXMOB_IR</code>. Auf allen anderen Geräten und im PC-Simulator sind die PixMob-Funktionen leer.</p>
+  <code>HAS_PIXMOB_IR</code>. Auf allen anderen Geräten sind die PixMob-Funktionen leer. Im PC-Simulator sendet die DLL von Lampe 2 an einen nachgebildeten Sender, und showview zeigt die Bänder als Publikum (Kapitel 10).</p>
   <div class="panel scroll">
   <svg viewBox="0 0 1000 250" role="img" aria-label="Signalkette von der Show bis zum Armband">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
@@ -150,7 +150,7 @@ svg .show{stroke:var(--show)} svg .ir{stroke:var(--ir)} svg .acc{stroke:var(--ac
     <text x="662" y="84">IR-Platine</text><text x="662" y="108" class="muted">Kanal 2 (GPIO 2)</text><text x="662" y="126" class="muted">MOSFET, 8 IR-LEDs</text><text x="662" y="144" class="muted">940 nm</text>
     <rect class="box ir" x="850" y="60" width="140" height="110" rx="8"/>
     <text x="862" y="84">Armbänder</text><text x="862" y="108" class="muted">reagieren am</text><text x="862" y="126" class="muted">Rahmenende</text><text x="862" y="144" class="muted">(30–51 ms)</text>
-    <text x="230" y="238" class="muted">alle Geräte rechnen mit</text><text x="450" y="238" class="muted">nur HAS_PIXMOB_IR, nicht im Simulator</text>
+    <text x="230" y="238" class="muted">alle Geräte rechnen mit</text><text x="450" y="238" class="muted">nur HAS_PIXMOB_IR (Simulator: simPixmob.cpp)</text>
   </svg>
   </div>
   <ol>
@@ -316,16 +316,18 @@ sections:
   <h2>8 · Dateien und Funktionen</h2>
   <div class="scroll"><table>
     <tr><th>Datei</th><th>Aufgabe</th><th>Wichtige Funktionen</th></tr>
-    <tr><td><code>src/pixmobFrame.h/.cpp</code></td><td>Rahmen bauen und in Bits zerlegen. Ohne Arduino, auf dem PC getestet.</td><td><code>pixmobBuildColor</code>, <code>pixmobBuildShort</code>, <code>pixmobBuildReset</code>, <code>pixmobToBits</code>, <code>pixmobDurationMs</code>, <code>pixmobTimeNearest</code>, <code>pixmobTimeMs</code></td></tr>
-    <tr><td><code>src/pixmobIr.h/.cpp</code></td><td>IR-Sender: Warteschlange, Bit-Timer-ISR, Wächter, Diagnose. Nur <code>HAS_PIXMOB_IR</code>, nicht im Simulator.</td><td><code>pixmobIr_begin</code>, <code>pixmobIr_send</code>, <code>pixmobIr_busy</code>, <code>pixmobIr_loop</code></td></tr>
-    <tr><td><code>src/pixmobShow.h/.cpp</code></td><td>Anbindung an die Show: Automatik und Befehle aus dem Song, Reset in Song 0. Ohne Sender leer.</td><td><code>pixmobCue</code>, <code>pixmobNextHit</code>, <code>pixmobBurst</code>, <code>pixmobAutoOn</code>, <code>fxPixmobAuto</code>, <code>fxPixmob</code>, <code>fxPixmobReset</code>, <code>pixmobShow_partReset</code>, <code>pixmobShow_step</code></td></tr>
+    <tr><td><code>src/pixmobFrame.h/.cpp</code></td><td>Rahmen bauen und in Bits zerlegen. Ohne Arduino, auf dem PC getestet.</td><td><code>pixmobBuildColor</code>, <code>pixmobBuildShort</code>, <code>pixmobBuildReset</code>, <code>pixmobToBits</code>, <code>pixmobDecode</code>, <code>pixmobDurationMs</code>, <code>pixmobTimeNearest</code>, <code>pixmobTimeMs</code></td></tr>
+    <tr><td><code>src/pixmobIr.h/.cpp</code></td><td>IR-Sender: Warteschlange, Bit-Timer-ISR, Wächter, Diagnose. Nur <code>HAS_PIXMOB_IR</code>; im Simulator ersetzt durch <code>sim/simPixmob.cpp</code>.</td><td><code>pixmobIr_begin</code>, <code>pixmobIr_send</code>, <code>pixmobIr_busy</code>, <code>pixmobIr_loop</code></td></tr>
+    <tr><td><code>src/pixmobShow.h/.cpp</code></td><td>Anbindung an die Show: Automatik und Befehle aus dem Song, Reset in Song 0. Ohne <code>HAS_PIXMOB_IR</code> leer (auch im Simulator, außer lampe2).</td><td><code>pixmobCue</code>, <code>pixmobNextHit</code>, <code>pixmobBurst</code>, <code>pixmobAutoOn</code>, <code>fxPixmobAuto</code>, <code>fxPixmob</code>, <code>fxPixmobReset</code>, <code>pixmobShow_partReset</code>, <code>pixmobShow_step</code></td></tr>
     <tr><td><code>src/fxPipeline.cpp</code></td><td>Blinder und Strobo-Tor → Bänder; <code>fxPartReset()</code> setzt PixMob mit zurück</td><td><code>pixmobAutoPipeline</code>, <code>fxPixmobSource</code></td></tr>
     <tr><td><code>src/scenes.cpp</code>, <code>src/FXprograms.cpp</code></td><td>Lampen-Blitze, Strobo, FastBling → Bänder</td><td><code>progBeatFlash</code>, <code>progCallResponse</code>, <code>progPingPong</code>, <code>progStrobo</code>, <code>progFastBlingBling</code></td></tr>
     <tr><td><code>src/main.cpp</code>, <code>src/showEngine.cpp</code></td><td>Sender starten statt Strip 2; Wächter in <code>loop()</code>; <code>pixmobShow_step()</code> je Bild</td><td></td></tr>
     <tr><td><code>src/pixmobTest.cpp</code></td><td>Eigenständiges Testprogramm für die Platine (Env <code>pixmobtest</code>)</td><td></td></tr>
-    <tr><td><code>test/test_pixmobFrame/</code></td><td>6 Unit-Tests (Beispiel der Quelle, Prüfsumme, Reset, Bitfolge, Dauer, Bandzeiten)</td><td><code>pio test -e native</code></td></tr>
+    <tr><td><code>test/test_pixmobFrame/</code></td><td>7 Unit-Tests (Beispiel der Quelle, Prüfsumme, Reset, Bitfolge, Dauer, Bandzeiten, Zurücklesen)</td><td><code>pio test -e native</code></td></tr>
     <tr><td><code>tools/songgen.py</code></td><td>YAML <code>pixmob:</code> / <code>pixmob_auto:</code>; Blinder auf der 1 vorab anmelden</td><td><code>pixmob_specs</code>, <code>pixmob_calls</code>, <code>pipeline_calls</code></td></tr>
-    <tr><td><code>tools/build_sim.py</code></td><td>lässt <code>pixmobIr.cpp</code> und <code>pixmobTest.cpp</code> im Simulator weg</td><td></td></tr>
+    <tr><td><code>tools/build_sim.py</code></td><td>lässt <code>pixmobIr.cpp</code> und <code>pixmobTest.cpp</code> im Simulator weg, nimmt dafür <code>sim/simPixmob.cpp</code></td><td></td></tr>
+    <tr><td><code>sim/simPixmob.cpp</code></td><td>Sender im PC-Simulator: Warteschlange, Sendezeit und Pause wie auf dem Gerät; zeichnet jeden fertigen Rahmen zurückgelesen auf</td><td><code>sim_pixmob()</code> (Schnittstelle Version 4)</td></tr>
+    <tr><td><code>tools/showview/src/crowd.rs</code></td><td>Publikum im Reiter „Bühne“: Bänder würfeln chance, spielen Farbe und Hüllkurve ab</td><td><code>cargo test</code></td></tr>
   </table></div>
 </section>
 
@@ -347,7 +349,13 @@ sections:
   <pre><code>pio run -e lampe2 -t upload --upload-port COM10      # Lampe 2 mit IR-Sender
 pio test -e native                                   # Unit-Tests (u. a. PixMob-Rahmen), auf dem PC
 python tools/songgen.py &lt;Song&gt;                       # nach Änderungen an pixmob: / pixmob_auto:
-python tools/build_sim.py --test                     # Simulator (PixMob dort leer, Timing unverändert)</code></pre>
+python tools/build_sim.py --test                     # Simulator; der Schnelltest prüft: lampe2 sendet in Maniac, alle anderen nicht</code></pre>
+  <h3>Im Simulator ansehen</h3>
+  <p>showview, Reiter „Bühne“: unter den Geräten liegt ein Streifen <b>Publikum</b> mit 54 Armbändern (Schalter „Publikum“ unter „Einstellungen“, Standard an).
+  Die Simulator-DLL von Lampe 2 rechnet dieselben Befehle wie die echte Lampe; ein nachgebildeter Sender (<code>sim/simPixmob.cpp</code>) hält Warteschlange,
+  Sendezeit und Pause ein und liest jeden Rahmen aus seinen Bits zurück (<code>pixmobDecode()</code>). Die Bänder reagieren am Rahmenende, würfeln
+  <code>chance</code> selbst und spielen die Hüllkurve linear ab; <code>Do Reset</code> schaltet alle aus. So lassen sich neue Songs mit Bändern am PC prüfen.
+  Vereinfacht: alle Bänder empfangen alles (keine Reichweite, keine Abschattung).</p>
   <p>Die Lampen bekommen die Firmware auch per OTA mit allen anderen Geräten (<code>docs/OTA-Update.html</code>).</p>
   <h3>Diagnose in der Show-Firmware</h3>
   <p>In <code>definitions.h</code> <code>#define debug_pixmob</code> einkommentieren und neu flashen. Dann im Serial Monitor (115200 Baud):</p>

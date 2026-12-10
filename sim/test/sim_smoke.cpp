@@ -6,12 +6,14 @@
 // Das Programm lädt die DLL zur Laufzeit (LoadLibrary / GetProcAddress - so macht es später auch das
 // Rust-Programm showview), startet Song 30 (Maniac) per MIDI (Kanal 10, CC 22 = 30), lässt 60 Sekunden
 // Simulator-Zeit vergehen (in Schritten von 16 ms, wie die Bilder eines Fensters) und prüft:
-//   1. die Schnittstellen-Version ist 1 und die Gerätebeschreibung ist plausibel
+//   1. die Schnittstellen-Version ist 4 und die Gerätebeschreibung ist plausibel
 //   2. der Song ist wirklich gestartet (sim_state meldet Song 30)
 //   3. der Part (prog) hat sich im Lauf der 60 s mindestens einmal geändert
 //   4. es wurden Bilder gesendet, und mindestens eins davon hat nicht-schwarze LEDs
 //   5. sim_xy() liefert für alle Koordinaten verschiedene, gültige LED-Nummern (Matrix)
 //   6. zweimal mit demselben Startwert gelaufen ergibt dieselbe Bildfolge (die Show ist wiederholbar)
+//   8. PixMob (ab Version 4, sim_pixmob): lampe2 (HAS_PIXMOB_IR) sendet in Maniac Befehle, alle lesbar, zeitlich
+//      aufsteigend und mindestens eine Rahmenlänge auseinander; jedes andere Gerät sendet nichts
 //   7. Selbsttest der Übergänge (sim_selftest_transitions in src/fxPipeline.cpp, falls vorhanden): beim Start des
 //      Übergangs genau das alte Bild, am Ende genau das neue, in der Mitte beide
 // Rückgabewert 0 = alles bestanden, sonst 1.
@@ -32,16 +34,19 @@ typedef void (*FnAdvance)(unsigned int);
 typedef int  (*FnFrame)(unsigned char*, unsigned char*, int*);
 typedef void (*FnState)(int*, int*, unsigned int*);
 typedef int  (*FnXY)(int, int);
+typedef int  (*FnPixmob)(SimPixmobCmd*, int);
 
 static int g_fail = 0;
 #define CHECK(cond, ...) do { if (!(cond)) { printf("FEHLER: " __VA_ARGS__); printf("\n"); g_fail = 1; } } while (0)
 
-struct Lauf { int parts; int frames; int litFrames; unsigned long long checksum; int lastSong; int lastProg; };
+struct Lauf { int parts; int frames; int litFrames; unsigned long long checksum; int lastSong; int lastProg;
+			  int pixCmds, pixBad; unsigned int pixLastMs; };
 
 int main(int argc, char** argv) {
 	if (argc < 2) { printf("Aufruf: sim_smoke <dll>\n"); return 2; }
 	HMODULE dll = nullptr;
 	FnVersion version; FnInfo info; FnReset reset; FnMidi midi; FnAdvance advance; FnFrame frame; FnState state; FnXY xy;
+	FnPixmob pixmob;
 	// DLL laden und die Funktionen heraussuchen. Wird für jeden Lauf neu gemacht: FreeLibrary + LoadLibrary gibt der
 	// DLL ein frisches Gedächtnis (auch die "static"-Variablen mitten in den Effekten), so wie nach dem Einschalten.
 	auto loadAll = [&]() -> bool {
@@ -55,12 +60,13 @@ int main(int argc, char** argv) {
 		frame   = (FnFrame)  GetProcAddress(dll, "sim_frame");
 		state   = (FnState)  GetProcAddress(dll, "sim_state");
 		xy      = (FnXY)     GetProcAddress(dll, "sim_xy");
-		if (!version || !info || !reset || !midi || !advance || !frame || !state || !xy) { printf("FEHLER: eine Funktion fehlt in der DLL\n"); return false; }
+		pixmob  = (FnPixmob) GetProcAddress(dll, "sim_pixmob");
+		if (!version || !info || !reset || !midi || !advance || !frame || !state || !xy || !pixmob) { printf("FEHLER: eine Funktion fehlt in der DLL\n"); return false; }
 		return true;
 	};
 	if (!loadAll()) return 1;
 
-	CHECK(version() == 3, "sim_api_version = %d, erwartet 3", version());
+	CHECK(version() == 4, "sim_api_version = %d, erwartet 4", version());
 	SimInfo si; info(&si);
 	printf("Gerät %s: Klasse %d, %d LEDs (%d gesendet), Matrix %d x %d, Marker %d, Gurt %d\n", si.name, si.deviceClass, si.numLeds, si.ledsOut, si.matrixW, si.matrixH, si.hasMarkers, si.strapLeds);
 	CHECK(si.ledsOut > 0 && si.numLeds > 0, "LED-Zahlen unplausibel");
@@ -101,12 +107,26 @@ int main(int argc, char** argv) {
 				for (int i = 0; i < si.ledsOut * 3; i++) L.checksum = L.checksum * 1099511628211ULL + buf1[i];	// FNV-artige Prüfsumme
 			}
 			L.lastSong = sg; L.lastProg = pg;
+			// PixMob-Befehle abholen (wie showview bei jedem Bild): lesbar, aufsteigend, mindestens 30 ms auseinander
+			SimPixmobCmd cmds[32];
+			int nc = pixmob(cmds, 32);
+			for (int i = 0; i < nc; i++) {
+				if (!cmds[i].valid || (L.pixCmds > 0 && cmds[i].timeMs < L.pixLastMs + 30)) L.pixBad++;
+				L.pixLastMs = cmds[i].timeMs;
+				L.pixCmds++;
+			}
 		}
 		printf("Lauf %d: %d Part-Wechsel, %d Bilder gesendet, davon %d mit leuchtenden LEDs, Song %d Part %d am Ende\n", run + 1, L.parts, L.frames, L.litFrames, L.lastSong, L.lastProg);
 	}
 	CHECK(lauf[0].parts >= 1, "prog hat sich in 60 s nicht geändert");
 	CHECK(lauf[0].frames > 0, "kein Bild gesendet");
 	CHECK(lauf[0].litFrames > 0, "alle Bilder schwarz");
+	bool sender = strcmp(si.name, "lampe2") == 0;	// heute die einzige Lampe mit HAS_PIXMOB_IR (definitions.h)
+	printf("PixMob: %d Befehle in 60 s%s\n", lauf[0].pixCmds, sender ? "" : " (Gerät ohne IR-Sender)");
+	if (sender) CHECK(lauf[0].pixCmds > 0, "lampe2 hat in Maniac keinen PixMob-Befehl gesendet");
+	else CHECK(lauf[0].pixCmds == 0, "Gerät ohne IR-Sender hat %d PixMob-Befehle gesendet", lauf[0].pixCmds);
+	CHECK(lauf[0].pixBad == 0, "%d PixMob-Befehle unlesbar oder zu dicht hintereinander", lauf[0].pixBad);
+	CHECK(lauf[0].pixCmds == lauf[1].pixCmds, "PixMob: zwei Läufe mit gleichem Startwert unterscheiden sich");
 	CHECK(lauf[0].checksum == lauf[1].checksum && lauf[0].frames == lauf[1].frames, "zwei Läufe mit gleichem Startwert unterscheiden sich");
 
 	// 7. Selbsttest der Übergänge (src/fxPipeline.cpp, nur im Simulator): Endpunkte exakt, in der Mitte beide Bilder.

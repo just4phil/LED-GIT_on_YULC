@@ -135,7 +135,8 @@ def sources_for(env):
     libs = ROOT / ".pio" / "libdeps" / env
     files = [(p, False) for p in sorted(SRC.glob("*.cpp")) if p.name not in SRC_EXCLUDE]
     # simApi/simShim: Schnittstelle + Ersatz-Objekte; simPalettes: Umweg für FastLEDs colorpalettes.cpp (Erklärung dort)
-    files += [(SIM / "simApi.cpp", False), (SIM / "simShim.cpp", False), (SIM / "simPalettes.cpp", True)]
+    # simPixmob: der PixMob-IR-Sender ohne Hardware (Ersatz für src/pixmobIr.cpp, das oben ausgeschlossen ist)
+    files += [(SIM / "simApi.cpp", False), (SIM / "simShim.cpp", False), (SIM / "simPalettes.cpp", True), (SIM / "simPixmob.cpp", False)]
     files += [(libs / rel, True) for rel in LIB_SOURCES]
     return files
 

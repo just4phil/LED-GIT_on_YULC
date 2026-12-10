@@ -21,8 +21,9 @@
 //      (show.yaml: pixmob_auto: false). In Song 0 (Songpause) bleibt die Automatik aus.
 //   2. VON HAND im Song: fxPixmob() / fxPixmobReset() aus show.yaml (Schlüssel pixmob:, tools/songgen.py) - für
 //      Sonderfälle wie eigene Farben, Funkeln mit chance oder "Bänder aus".
-// Alle Geräte rufen die Funktionen auf; senden tun nur Lampen mit HAS_PIXMOB_IR (definitions.h). Auf allen anderen
-// Geräten und im PC-Simulator kosten sie praktisch nichts.
+// Alle Geräte rufen die Funktionen auf; senden tun nur Lampen mit HAS_PIXMOB_IR (definitions.h) - im PC-Simulator an
+// den nachgebildeten Sender sim/simPixmob.cpp (showview zeigt damit das Publikum). Auf allen anderen Geräten kosten sie
+// praktisch nichts.
 
 #include <stdint.h>
 #include <FastLED.h>		// CRGB

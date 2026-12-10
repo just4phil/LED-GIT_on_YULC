@@ -1,7 +1,8 @@
 #pragma once	// Include-Schutz: der Inhalt wird pro .cpp-Datei nur einmal gelesen
 
 //=====================================================================
-// pixmobIr.h - IR-Sender für PixMob-Armbänder (nur Lampen mit HAS_PIXMOB_IR, nicht im Simulator)
+// pixmobIr.h - IR-Sender für PixMob-Armbänder (nur Lampen mit HAS_PIXMOB_IR; im PC-Simulator ersetzt durch
+// sim/simPixmob.cpp, das dieselben Funktionen mit nachgebildeter Sendezeit bereitstellt)
 //=====================================================================
 // WORUM ES GEHT
 // An Kanal 2 (GPIO 2) der Lampe hängt statt eines LED-Strips die IR-Sendeplatine (docs/PixMob-IR-Sender.html).

@@ -59,6 +59,7 @@
 // Rust-Idiome: Option<T> = Wert oder None; `if let Some(x) = ...` packt ihn aus; `&mut self` = die Funktion darf den
 // Zustand der Struktur verändern; `Vec<T>` = wachsende Liste; `|a| ...` = kleine namenlose Funktion (Closure).
 
+use crate::crowd::Crowd;
 use crate::shape::{Pt, Shape};
 use crate::model::SongData;
 use crate::settings::Settings;
@@ -163,7 +164,11 @@ pub struct Stage {
     status_open: bool,      // Statusliste als Tabelle aufgeklappt? (Standard: nur eine Zusammenfassungszeile)
     free_song: i64,         // Feld "Nr.": Songnummer zum direkten Start (auch Songs ohne show.yaml, z. B. Demo 92)
     free_part: i64,         // Feld "Part": nach dem Start dorthin springen (CC 23); 0 = am Songanfang bleiben
+    crowd: Crowd,           // PixMob-Armbänder des Publikums (crowd.rs), gefüttert von den Lampen mit IR-Sender
 }
+
+/// So viele Armbänder zeigt die Publikumsreihe.
+const CROWD_BANDS: usize = 54;
 
 /// Alle Geräte als Ziel für midi_in::run_to(): jeder Aufruf geht an jede DLL (gemeinsame Uhr, gleiche Befehle).
 impl Devices for Vec<Device> {
@@ -250,6 +255,7 @@ impl Stage {
                 Err(e) => self.error = Some(format!("{}: {e}", spec.label)),
             }
         }
+        self.crowd = Crowd::new(CROWD_BANDS, seed); // frisches Publikum, alle Bänder aus
         self.running = !self.devices.is_empty();
         self.t0_us = midi_in::epoch().elapsed().as_micros() as i64; // Simulator-Zeit 0 = jetzt
         self.last_us = self.t0_us;
@@ -328,7 +334,13 @@ impl Stage {
             d.frame_no = n;
             d.brightness = b;
             d.state = d.sim.state();
+            // PixMob: was die Lampe mit IR-Sender inzwischen gesendet hat (bei allen anderen Geräten leer)
+            let cmds = d.sim.pixmob();
+            if !cmds.is_empty() {
+                self.crowd.push(cmds);
+            }
         }
+        self.crowd.advance(self.done_ms); // die Bänder auf denselben Stand wie die Geräte bringen
     }
 
     /// Farbe einer LED auf dem Bildschirm: Rohwert aus dem Puffer, Farbkorrektur, Helligkeit des Geräts.
@@ -434,9 +446,9 @@ impl Stage {
             .filter(|d| song.as_ref().is_some_and(|(_, dir)| &d.song.dir == dir))
             .and_then(|d| d.scroll.values().flatten().map(|p| p.join_start).fold(None, |m: Option<f64>, v| Some(m.map_or(v, |x| x.max(v)))));
         self.scroll_parts = parts.iter().map(|p| (p.0, p.2)).collect();
-        let before = (self.settings.bright_view, self.settings.correction, self.settings.glow);
+        let before = (self.settings.bright_view, self.settings.correction, self.settings.glow, self.settings.crowd);
         self.controls(ui, root, &song, &parts, any_dll);
-        if before != (self.settings.bright_view, self.settings.correction, self.settings.glow) {
+        if before != (self.settings.bright_view, self.settings.correction, self.settings.glow, self.settings.crowd) {
             self.settings.save(); // Schalter merken
         }
         if !missing.is_empty() {
@@ -477,7 +489,15 @@ impl Stage {
             }
             return;
         }
-        self.draw_stage(&painter, rect);
+        // Publikum (PixMob-Armbänder) als Streifen unten in der Bühnenfläche, die Geräte darüber
+        if self.settings.crowd {
+            let h = (rect.height() * 0.18).clamp(36.0, 120.0);
+            let split = rect.max.y - h;
+            self.draw_stage(&painter, Rect::from_min_max(rect.min, Pos2::new(rect.max.x, split)));
+            self.draw_crowd(&painter, Rect::from_min_max(Pos2::new(rect.min.x, split), rect.max));
+        } else {
+            self.draw_stage(&painter, rect);
+        }
         egui::ScrollArea::vertical().max_height(status_h).auto_shrink([false, false]).show(ui, |ui| self.status(ui, &parts));
     }
 
@@ -572,6 +592,9 @@ impl Stage {
                 );
                 ui.checkbox(&mut self.settings.glow, "Glow").on_hover_text(
                     "an = weicher Leuchthof um die LEDs von Lampen, Bass und Gitarre (die LEDs strahlen ja); aus = scharfe Punkte",
+                );
+                ui.checkbox(&mut self.settings.crowd, "Publikum").on_hover_text(
+                    "an = unter der Bühne eine Reihe PixMob-Armbänder, die die Befehle der Lampe mit IR-Sender (lampe2) abspielen: Farbe, Hüllkurve, jedes Band würfelt selbst (chance)",
                 );
                 ui.checkbox(&mut self.settings.correction, "Farbkorrektur").on_hover_text(
                     "an = die Farbkorrektur der LED-Streifen (TypicalLEDStrip: Rot 255, Grün 176, Blau 240) wie auf dem Gerät nachrechnen",
@@ -869,6 +892,47 @@ impl Stage {
                 None => self.draw_matrix(painter, d, gain, matrix_pitch * scale, &to_screen, PAD),
             }
             x_off += slot.w + GAP;
+        }
+    }
+
+    /// Publikum: die PixMob-Armbänder (crowd.rs) als Punkte in drei versetzten Reihen. Ein Band ohne Licht ist ein dunkler
+    /// Punkt; ein leuchtendes bekommt die Farbe seines Befehls mal seiner Hüllkurve, mit Hof (Schalter "Glow").
+    /// Die Bänder haben keine Farbkorrektur der LED-Streifen - ihre Farbe wird so gezeigt, wie sie gesendet wurde.
+    fn draw_crowd(&self, painter: &Painter, rect: Rect) {
+        painter.rect_filled(rect, 0.0, Color32::from_rgb(13, 13, 17)); // Zuschauerraum etwas heller als die Bühne
+        painter.line_segment([rect.left_top(), rect.right_top()], Stroke::new(1.0, Color32::from_gray(40))); // Bühnenkante
+        let label = if self.crowd.received == 0 {
+            "Publikum · PixMob: noch kein Befehl (nur lampe2 sendet)".to_string()
+        } else {
+            format!("Publikum · PixMob: {} Befehle", self.crowd.received)
+        };
+        painter.text(rect.left_top() + Vec2::new(6.0, 3.0), egui::Align2::LEFT_TOP, label, egui::FontId::proportional(11.0), Color32::from_gray(110));
+        // Fläche der Bänder: unter der Beschriftung, mit Rand
+        let area = Rect::from_min_max(rect.min + Vec2::new(16.0, 18.0), rect.max - Vec2::new(16.0, 6.0));
+        if area.width() < 10.0 || area.height() < 6.0 {
+            return;
+        }
+        let per_row = CROWD_BANDS.div_ceil(3) as f32;
+        let radius = (area.width() / per_row * 0.22).min(area.height() / 3.0 * 0.32).max(1.5);
+        let now = self.done_ms;
+        let lift = |v: f32| if self.settings.bright_view { 255.0 * (v / 255.0).powf(0.7) } else { v };
+        for b in &self.crowd.bands {
+            let c = Pos2::new(area.min.x + b.x * area.width(), area.min.y + b.y * area.height());
+            let [r, g, bl] = Crowd::color(b, now);
+            let (r, g, bl) = (lift(r.min(255.0)), lift(g.min(255.0)), lift(bl.min(255.0)));
+            let luma = r.max(g).max(bl);
+            if luma < 12.0 {
+                painter.circle_filled(c, radius, Color32::from_rgb(30, 30, 36)); // Band aus
+                continue;
+            }
+            let col = Color32::from_rgb(r as u8, g as u8, bl as u8);
+            if self.settings.glow {
+                let s = luma / 255.0;
+                for (k, a) in [(1.8f32, 60.0f32), (2.8, 30.0), (4.0, 14.0)] {
+                    painter.circle_filled(c, radius * k, Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), (a * s) as u8));
+                }
+            }
+            painter.circle_filled(c, radius, col);
         }
     }
 

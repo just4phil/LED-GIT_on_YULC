@@ -1,9 +1,10 @@
 //=====================================================================
 // pixmobShow.cpp - PixMob-Armbänder des Publikums als Teil der Show
 //=====================================================================
-// Beschreibung: pixmobShow.h. Gehört zum Show-Teil (wird auch im PC-Simulator übersetzt); den IR-Sender selbst
-// (pixmobIr.cpp) gibt es nur auf Lampen mit HAS_PIXMOB_IR und nicht im Simulator. Auf allen anderen Geräten sind
-// die Funktionen hier leer.
+// Beschreibung: pixmobShow.h. Gehört zum Show-Teil (wird auch im PC-Simulator übersetzt). Gesendet wird nur auf
+// Lampen mit HAS_PIXMOB_IR: auf dem Gerät über pixmobIr.cpp, im Simulator über den nachgebildeten Sender
+// sim/simPixmob.cpp (dieselben Funktionen, nur die Zeit wird nachgebildet; showview zeigt damit das Publikum).
+// Auf allen anderen Geräten sind die Funktionen hier leer.
 // Automatik (pixmobCue / pixmobNextHit) und Befehle von Hand (fxPixmob) teilen sich nur den Sender: beide haben
 // eigenen Zustand, beide werden bei jedem Part-Wechsel zurückgesetzt (pixmobShow_partReset).
 
@@ -11,8 +12,8 @@
 #include "definitions.h"
 #include "pixmobShow.h"
 
-#if defined(HAS_PIXMOB_IR) && !defined(SIMULATOR)
-	#define PIXMOB_SENDS	// dieses Gerät sendet wirklich
+#if defined(HAS_PIXMOB_IR)
+	#define PIXMOB_SENDS	// dieses Gerät sendet (im PC-Simulator: an den nachgebildeten Sender sim/simPixmob.cpp)
 	#include "pixmobIr.h"
 #endif
 
@@ -104,7 +105,7 @@ void pixmobCue(uint8_t src, int32_t targetMs, CRGB col, PixmobTime sustain, Pixm
 	// Liegt der Treffer hinter dem Ende dieses Parts, merken: der nächste Part sendet ihn dann nicht noch einmal
 	if (ok && targetMs >= (int32_t)nextChangeMillis && carryNextN < PIX_CARRY)
 		carryNext[carryNextN++] = targetMs - (int32_t)nextChangeMillis;
-	#ifdef debug_pixmob
+	#if defined(debug_pixmob) && !defined(SIMULATOR)
 		Serial.printf("PixMob auto: Song %u Part %u Quelle %u bei %ld ms (Ziel %ld) %02X%02X%02X %s\n", (unsigned)songID,
 					  (unsigned)prog, (unsigned)src, (long)now, (long)targetMs, col.r, col.g, col.b, ok ? "gesendet" : "Schlange voll");
 	#endif
@@ -132,7 +133,7 @@ static void schedule(uint8_t slot, unsigned int atMs, unsigned int everyMs, cons
 		bool fromPrev = prevSent && s.hit == 0 && sendAt < 0;	// hat der Part davor schon gesendet
 		if (!late && !fromPrev) {
 			bool ok = pixmobIr_send(s.bits);
-			#ifdef debug_pixmob
+			#if defined(debug_pixmob) && !defined(SIMULATOR)
 				Serial.printf("PixMob: Song %u Part %u Platz %u Treffer %u bei %ld ms (Ziel %ld) %s\n", (unsigned)songID,
 							  (unsigned)prog, (unsigned)slot, (unsigned)s.hit, (long)now, (long)target, ok ? "gesendet" : "Schlange voll");
 			#endif
@@ -172,7 +173,7 @@ void pixmobShow_step() {
 	lastSong = songID;
 }
 
-#else	// Gerät ohne IR-Sender oder PC-Simulator: alles leer
+#else	// Gerät ohne IR-Sender: alles leer
 
 void fxPixmob(uint8_t, unsigned int, unsigned int, CRGB, PixmobTime, PixmobTime, PixmobTime, PixmobChance, bool) {}
 void fxPixmobReset(uint8_t, unsigned int, bool) {}

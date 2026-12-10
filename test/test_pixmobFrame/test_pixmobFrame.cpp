@@ -72,6 +72,41 @@ void test_naechste_bandzeit() {
 	TEST_ASSERT_EQUAL_UINT16(960, pixmobTimeMs(PIX_T960));
 }
 
+// Zurücklesen: was gebaut und in Bits zerlegt wurde, kommt genauso wieder heraus (Grundlage des PC-Simulators)
+void test_dekodieren() {
+	uint8_t bytes[PIXMOB_MAX_BYTES];
+	PixmobBits bits;
+	PixmobDecoded d;
+	pixmobToBits(bytes, pixmobBuildColor(255, 128, 4, PIX_T96, PIX_T480, PIX_T3840, PIX_C32, bytes), bits);
+	TEST_ASSERT_TRUE(pixmobDecode(bits, d));
+	TEST_ASSERT_FALSE(d.reset);
+	TEST_ASSERT_FALSE(d.shortCmd);
+	TEST_ASSERT_EQUAL_UINT8(252, d.r);		// nur die oberen 6 Bit kommen an
+	TEST_ASSERT_EQUAL_UINT8(128, d.g);
+	TEST_ASSERT_EQUAL_UINT8(4, d.b);
+	TEST_ASSERT_EQUAL_UINT16(96, d.attackMs);
+	TEST_ASSERT_EQUAL_UINT16(480, d.sustainMs);
+	TEST_ASSERT_EQUAL_UINT16(3840, d.releaseMs);
+	TEST_ASSERT_EQUAL_UINT8(32, d.chance);
+	// alle Farben 0 (die meisten Nullen am Ende) und alle Zeiten
+	for (uint8_t t = 0; t < 8; t++) {
+		pixmobToBits(bytes, pixmobBuildColor(0, 0, 0, PIX_T0, (PixmobTime)t, (PixmobTime)(7 - t), (PixmobChance)t, bytes), bits);
+		TEST_ASSERT_TRUE(pixmobDecode(bits, d));
+		TEST_ASSERT_EQUAL_UINT16(pixmobTimeMs((PixmobTime)t), d.sustainMs);
+	}
+	pixmobToBits(bytes, pixmobBuildReset(bytes), bits);
+	TEST_ASSERT_TRUE(pixmobDecode(bits, d));
+	TEST_ASSERT_TRUE(d.reset);
+	pixmobToBits(bytes, pixmobBuildShort(0, 252, 192, bytes), bits);
+	TEST_ASSERT_TRUE(pixmobDecode(bits, d));
+	TEST_ASSERT_TRUE(d.shortCmd);
+	TEST_ASSERT_EQUAL_UINT8(192, d.b);
+	// ein gekipptes Bit fällt durch die Prüfung
+	pixmobToBits(bytes, pixmobBuildColor(255, 0, 0, PIX_T0, PIX_T96, PIX_T480, PIX_C100, bytes), bits);
+	bits.bits[20] ^= 1;
+	TEST_ASSERT_FALSE(pixmobDecode(bits, d));
+}
+
 int main() {
 	UNITY_BEGIN();
 	RUN_TEST(test_kurzbefehl_wie_in_der_quelle);
@@ -80,5 +115,6 @@ int main() {
 	RUN_TEST(test_bitfolge_lsb_zuerst_ohne_nullen_am_rand);
 	RUN_TEST(test_sendedauer);
 	RUN_TEST(test_naechste_bandzeit);
+	RUN_TEST(test_dekodieren);
 	return UNITY_END();
 }

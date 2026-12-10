@@ -86,6 +86,50 @@ uint16_t pixmobTimeMs(PixmobTime t) {
 	return TIME_MS[t & 7];
 }
 
+// Prozent je chance-Code (PIX_C100 .. PIX_C4)
+static const uint8_t CHANCE_PERCENT[8] = {100, 88, 67, 50, 32, 16, 10, 4};
+
+bool pixmobDecode(const PixmobBits& bits, PixmobDecoded& out) {
+	out = PixmobDecoded();	// "= PixmobDecoded()": alle Felder auf 0 / false
+	// 1. Bytes wieder zusammensetzen: vorne fehlen die 7 Nullen von 0x80 (LSB zuerst gesendet: 0,0,0,0,0,0,0,1).
+	//    Ein 9-Byte-Rahmen endet immer jenseits von Bit 48 (das letzte kodierte Byte ist nie 0), ein 6-Byte-Rahmen davor.
+	uint16_t total = 7 + bits.count;
+	if (bits.count == 0 || total > PIXMOB_MAX_BITS) return false;
+	uint8_t n = total > 48 ? 9 : 6;
+	uint8_t bytes[PIXMOB_MAX_BYTES] = {0};
+	for (uint16_t i = 0; i < bits.count; i++)
+		if (bits.bits[i]) bytes[(i + 7) / 8] |= (uint8_t)(1 << ((i + 7) % 8));
+	if (bytes[0] != 0x80) return false;
+	// 2. Kodiertabelle rückwärts: welcher 6-Bit-Wert hat dieses Muster? (64 Vergleiche je Byte, nur im Simulator)
+	uint8_t raw[PIXMOB_MAX_BYTES] = {0};
+	uint16_t sum = 0;
+	for (uint8_t i = 2; i < n; i++) {
+		int v = -1;
+		for (uint8_t k = 0; k < 64; k++) if (ENCODE[k] == bytes[i]) { v = k; break; }
+		if (v < 0) return false;	// kein gültiges Muster
+		raw[i] = (uint8_t)v;
+		sum += bytes[i];
+	}
+	if (bytes[1] != ENCODE[(sum >> 2) & 0x3F]) return false;	// Prüfsumme wie in encode()
+	// 3. Felder lesen (Aufbau wie in pixmobBuildColor / pixmobBuildReset)
+	if (n == 9 && raw[2] == 0x0F && raw[7] == 15) { out.reset = true; out.valid = true; return true; }
+	out.g = (uint8_t)(raw[3] << 2);
+	out.r = (uint8_t)(raw[4] << 2);
+	out.b = (uint8_t)(raw[5] << 2);
+	if (n == 6) {
+		out.shortCmd = true;
+		out.sustainMs = 384;	// feste Hüllkurve der Bänder beim kurzen Befehl (laut Quelle, Kap. 2.4 der Anleitung)
+		out.chance = 100;
+	} else {
+		out.chance = CHANCE_PERCENT[raw[6] & 7];
+		out.attackMs = TIME_MS[(raw[6] >> 3) & 7];
+		out.sustainMs = TIME_MS[raw[7] & 7];
+		out.releaseMs = TIME_MS[(raw[7] >> 3) & 7];
+	}
+	out.valid = true;
+	return true;
+}
+
 void pixmobToBits(const uint8_t* bytes, uint8_t n, PixmobBits& out) {
 	uint8_t count = 0;
 	if (n > PIXMOB_MAX_BYTES) n = PIXMOB_MAX_BYTES;

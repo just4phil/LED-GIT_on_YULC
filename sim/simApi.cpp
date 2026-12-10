@@ -86,7 +86,7 @@ static void resetShowState() {
 
 extern "C" {
 
-SIM_API int sim_api_version(void) { return 3; }
+SIM_API int sim_api_version(void) { return 4; }
 
 SIM_API void sim_info(SimInfo* out) {
 	if (!out) return;
@@ -128,6 +128,7 @@ SIM_API void sim_reset(unsigned int seed) {
 	g_nowUs = 0; g_nextTickUs = SIM_TICK_MS * 1000ULL; g_busyUntilUs = 0;
 	// 2. Show-Variablen und FastLED-Objekt auf Anfang
 	resetShowState();
+	simPixmobReset();	// PixMob-Sender und seine Aufzeichnung leeren (sim/simPixmob.cpp)
 	FastLED.reset();
 	// 3. wie setup() in main.cpp: Matrix anlegen, Ausgänge anmelden, Matrix starten, Start-Song
 	if (matrix) { delete matrix; matrix = nullptr; }	// beim zweiten sim_reset() die alte Matrix freigeben

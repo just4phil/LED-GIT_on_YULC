@@ -22,6 +22,7 @@
 //   std::sync::mpsc      Kanal zwischen Threads: der Lade-Thread schickt das Ergebnis, die Oberfläche holt es ab.
 //                        So friert das Fenster nicht ein, während Python rechnet (ein Song dauert ~1 s).
 
+mod crowd;
 mod export;
 mod midi_in;
 mod model;

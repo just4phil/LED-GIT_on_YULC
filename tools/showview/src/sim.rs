@@ -14,6 +14,8 @@
 //                       sonst würden die Bytes der DLL falsch gelesen.
 //   Drop                Trait (Schnittstelle) mit der Funktion drop(), die Rust automatisch aufruft, wenn ein
 //                       Wert nicht mehr gebraucht wird - hier: DLL entladen und die Kopie löschen.
+//
+// Schnittstellen-Version 4 (sim/simApi.h): + sim_pixmob(), die PixMob-Befehle einer Lampe mit IR-Sender (crowd.rs).
 
 use libloading::Library;
 use std::path::{Path, PathBuf};
@@ -43,6 +45,38 @@ pub struct SimInfo {
     pub lamp_idx0_at_bottom: i32, // 1 = LED 0 sitzt unten am Lampenstreifen, 0 = oben
 }
 
+/// Ein PixMob-Befehl, wie ihn die DLL liefert; genau wie `SimPixmobCmd` in sim/simApi.h (Schnittstellen-Version 4).
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct RawPixmobCmd {
+    time_ms: u32,
+    valid: i32,
+    reset: i32,
+    r: i32,
+    g: i32,
+    b: i32,
+    attack_ms: i32,
+    sustain_ms: i32,
+    release_ms: i32,
+    chance: i32,
+}
+
+/// Ein PixMob-Befehl für das Publikum (crowd.rs): Zeitpunkt, in dem die Bänder reagieren (Simulator-ms seit dem
+/// Einschalten), Farbe 0..252, Hüllkurve in ms, chance in Prozent; `reset` = alle Bänder aus.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PixCmd {
+    pub time_ms: f64,
+    pub valid: bool,
+    pub reset: bool,
+    pub r: i32,
+    pub g: i32,
+    pub b: i32,
+    pub attack_ms: i32,
+    pub sustain_ms: i32,
+    pub release_ms: i32,
+    pub chance: i32,
+}
+
 impl SimInfo {
     /// Der Gerätename als normaler Rust-Text.
     pub fn name(&self) -> String {
@@ -60,6 +94,7 @@ type FnAdvance = unsafe extern "C" fn(u32);
 type FnFrame = unsafe extern "C" fn(*mut u8, *mut u8, *mut i32) -> i32;
 type FnState = unsafe extern "C" fn(*mut i32, *mut i32, *mut u32);
 type FnXY = unsafe extern "C" fn(i32, i32) -> i32;
+type FnPixmob = unsafe extern "C" fn(*mut RawPixmobCmd, i32) -> i32;
 
 /// Eine geladene Simulator-DLL mit ihren Funktionen.
 pub struct Sim {
@@ -73,6 +108,7 @@ pub struct Sim {
     frame: FnFrame,
     state: FnState,
     xy: FnXY,
+    pixmob: FnPixmob,
     pub info: SimInfo,
 }
 
@@ -98,8 +134,8 @@ impl Sim {
                 };
             }
             let version: FnVersion = sym!(b"sim_api_version", FnVersion);
-            if version() != 3 {
-                return Err(format!("DLL hat Schnittstellen-Version {}, erwartet 3 - neu bauen: python tools/build_sim.py", version()));
+            if version() != 4 {
+                return Err(format!("DLL hat Schnittstellen-Version {}, erwartet 4 - neu bauen: python tools/build_sim.py", version()));
             }
             let info_fn: FnInfo = sym!(b"sim_info", FnInfo);
             let mut info = SimInfo { name: [0; 16], device_class: 0, num_leds: 0, leds_out: 0, matrix_w: 0, matrix_h: 0, has_markers: 0, strap_leds: 0, head_tip_idx: 0, loop_dir: 0, strap_pin_pos: 0, zone_neck_up_start: 0, zone_head_up_start: 0, bund_min: 0, bund_max: 0, lamp_idx0_at_bottom: 0 };
@@ -111,6 +147,7 @@ impl Sim {
                 frame: sym!(b"sim_frame", FnFrame),
                 state: sym!(b"sim_state", FnState),
                 xy: sym!(b"sim_xy", FnXY),
+                pixmob: sym!(b"sim_pixmob", FnPixmob),
                 info,
                 lib: Some(lib),
                 temp,
@@ -163,6 +200,32 @@ impl Sim {
     pub fn xy(&self, x: i32, y: i32) -> Option<usize> {
         let i = unsafe { (self.xy)(x, y) };
         if i < 0 { None } else { Some(i as usize) }
+    }
+}
+
+impl Sim {
+    /// Die PixMob-Befehle, die seit dem letzten Aufruf fertig gesendet wurden (leer bei Geräten ohne IR-Sender).
+    pub fn pixmob(&mut self) -> Vec<PixCmd> {
+        let mut out = Vec::new();
+        let mut buf = [RawPixmobCmd::default(); 64];
+        loop {
+            let n = unsafe { (self.pixmob)(buf.as_mut_ptr(), buf.len() as i32) }.max(0) as usize;
+            out.extend(buf[..n].iter().map(|c| PixCmd {
+                time_ms: c.time_ms as f64,
+                valid: c.valid != 0,
+                reset: c.reset != 0,
+                r: c.r,
+                g: c.g,
+                b: c.b,
+                attack_ms: c.attack_ms,
+                sustain_ms: c.sustain_ms,
+                release_ms: c.release_ms,
+                chance: c.chance,
+            }));
+            if n < buf.len() {
+                return out; // Puffer nicht voll geworden: alles abgeholt
+            }
+        }
     }
 }
 
