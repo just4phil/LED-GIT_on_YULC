@@ -547,7 +547,7 @@
 										// auskommentieren = nur noch die pixmob:-Befehle aus show.yaml
 #define PIXMOB_MIN_STEP_MS		150		// kürzester Abstand automatischer Befehle (Strobo 4/Beat -> Achtel): ein Rahmen
 										// dauert bis 50 ms, dazu Pause und der Zeitschlitz der zweiten Lampe
-#define debug_pixmob					// Diagnose: meldet jeden PixMob-Befehl im Serial Monitor, Testbefehle per Taste (pixmobIr_loop)
+//#define debug_pixmob					// Diagnose: meldet jeden PixMob-Befehl im Serial Monitor, Testbefehle per Taste (pixmobIr_loop)
 #define FX_LAYER_WINDOWS	4		// so viele Zeitfenster kann eine Ebene (Effekt- oder Text-Ebene) in einem Part haben (Plätze 0..3, fxLayerWindow / fxTextWindow)
 #define FX_OUTPUT_REAL_LENGTH		// nur anz_LEDs statt NUMMATRIX LEDs senden (show() auf Gitarre/Lampen 3-5x schneller).
 									// Bei Problemen auskommentieren und neu bauen -> wieder 506 LEDs je Bild wie früher.
