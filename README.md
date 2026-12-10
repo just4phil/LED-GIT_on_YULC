@@ -390,6 +390,7 @@ The guides in `docs/` are written in German, as are the inline comments in the s
 | `docs/PixMob.html` | PixMob wristbands: overview of everything (signal path, protocol, timing, automatic cues, YAML keys, settings, testing, safety, status) |
 | `docs/PixMob-IR-Sender.html` | PixMob IR sender for the lamps: protocol, circuit, layout, parts, firmware, test plan |
 | `docs/PixMob-Band.html` | The PixMob X2 Gen 3 wristband: board, measured schematic, home-made receiver (Teensy 4.0 + TSOP38238) |
+| `docs/PixMob-Eigenes-Band.html` | Concept for our own PixMob-compatible wristband (ATtiny412, plain RGB LED, LiPo + USB-C charging, parts list, firmware plan) - not built yet |
 | `docs/PixMob-IR-Inbetriebnahme.html` | Beginner's step-by-step bring-up test of the IR sender board (multimeter, lab supply, test firmware) |
 | `CLAUDE.md` | Architecture overview and working rules for AI-assisted development |
 

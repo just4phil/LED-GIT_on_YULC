@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenes PixMob-kompatibles Armband: Konzept, Controller, Stückliste</title>
+<style>
+/* Self-contained: keine externen Schriften, Skripte oder Bilder. Gleicher Stil wie PixMob.html. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --fg:#1c2220; --muted:#57625d; --line:#d3dad5; --accent:#a8571f; --accent-bg:#f6ebe2;
+  --ok:#2c8a46; --warn:#b07400; --crit:#c8204f;
+  --f-body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141816; --surface:#1c211f; --fg:#e4e9e6; --muted:#9aa6a0; --line:#2e3633; --accent:#e08a4c; --accent-bg:#2c221a;
+  --ok:#4cc46c; --warn:#e0a83a; --crit:#ff5c8a; color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:1.9rem}
+h2{font-size:1.35rem;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:1.06rem;margin-top:6px}
+p,ul,ol{margin:0;max-width:80ch}
+ul,ol{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.9em;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0;line-height:1.45}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+.box{border-left:3px solid var(--accent);background:var(--accent-bg);padding:10px 14px;border-radius:0 8px 8px 0;max-width:86ch}
+.box.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.box.crit{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,var(--surface))}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pill.info{background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--muted)}
+nav.toc{columns:2 260px;column-gap:32px;font-size:.92rem}
+nav.toc a{display:block;padding:2px 0;text-decoration:none;color:var(--fg)}
+nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-block;min-width:2.4em}
+.note{font-size:.88rem;color:var(--muted)}
+@media print{body{background:#fff;color:#000;font-size:11pt}.panel{break-inside:avoid}nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">LED-GIT on YULC · PixMob · Eigenes Band</div>
+  <h1>Eigenes PixMob-kompatibles Armband: Konzept, Controller, Stückliste</h1>
+  <p>Ergebnis der Überlegungen vom 10.12.2026: Wie ein eigenes Armband aussehen soll, das die Befehle unserer Lampe
+  versteht wie ein echtes PixMob-Band, aber mit Akku, USB-C-Ladung und Schalter. Noch nichts davon ist gebaut oder
+  programmiert. Dieses Dokument ist der Ausgangspunkt für die nächste Sitzung.</p>
+  <div class="meta">
+    <b>Stand</b><span>10.12.2026</span>
+    <b>Status</b><span><span class="pill warn">Konzept</span> Teile nicht bestellt, Firmware nicht geschrieben</span>
+    <b>Vorbild</b><span>PixMob X2 Gen 3 (PALM v2.6r1), ausgemessen in <a href="PixMob-Band.html">PixMob-Band.html</a></span>
+    <b>Testaufbau</b><span>Teensy 4.0 + TSOP38238 + WS2812, Programm <code>src/pixmobRx.cpp</code>, Env <code>pixmobrx</code> (<a href="PixMob-Band.html#nachbau">PixMob-Band.html, Kap. 7–8</a>)</span>
+    <b>Weitere Dokumente</b><span><a href="PixMob.html">PixMob.html</a> (Gesamtübersicht, Protokoll) ·
+      <a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Sendeplatine der Lampe)</span>
+  </div>
+</header>
+
+<nav class="toc panel" aria-label="Inhalt">
+  <a href="#kurz"><span>1</span>Auf einen Blick</a>
+  <a href="#original"><span>2</span>Warum das Original so gebaut ist</a>
+  <a href="#led"><span>3</span>WS2812B oder einfache RGB-LED</a>
+  <a href="#akku"><span>4</span>Akku, Laden, Schalter</a>
+  <a href="#controller"><span>5</span>Controller: ATtiny412</a>
+  <a href="#schaltung"><span>6</span>Schaltung</a>
+  <a href="#stueckliste"><span>7</span>Stückliste</a>
+  <a href="#laufzeit"><span>8</span>Laufzeit</a>
+  <a href="#firmware"><span>9</span>Firmware-Plan</a>
+  <a href="#naechste"><span>10</span>Nächste Schritte und offene Entscheidungen</a>
+</nav>
+
+<section id="kurz">
+  <h2>1 · Auf einen Blick</h2>
+  <div class="box ok">
+    <b>Entscheidungsstand:</b> einfache RGB-LED (gemeinsame Anode) an 3 Hardware-PWM-Pins statt WS2812B · Controller
+    <b>ATtiny412</b> direkt am LiPo, ohne Spannungsregler · IR-Empfänger <b>TSOP38238</b> mit RC-Filter wie im Original ·
+    LiPo ≈ 250 mAh mit Schutzplatine · TP4056-Lademodul mit USB-C · Schiebeschalter hinter dem Lademodul ·
+    Elektronik ≈ 4,50 € je Band ohne Platine und Gehäuse.
+  </div>
+  <ul>
+    <li>Die Dekodierung (<code>pixmobDecode()</code> in <code>src/pixmobFrame.cpp</code>) ist portables C++ ohne Arduino und läuft unverändert auch auf dem ATtiny.</li>
+    <li>Vorher den Teensy-Testaufbau (<code>pixmobrx</code>) mit der echten Lampe prüfen: Er zeigt, ob der TSOP38238 die Rahmen sauber liefert.</li>
+  </ul>
+</section>
+
+<section id="original">
+  <h2>2 · Warum das Original so gebaut ist</h2>
+  <p>Das PixMob-Band ist ein Wegwerf-Massenprodukt für Tausende Zuschauer mit 2 × CR2032 und ohne Schalter. Dafür ist seine
+  Bauweise nah am Kostenoptimum:</p>
+  <div class="scroll"><table>
+    <tr><th>Teil</th><th>ca. Preis (Großmenge)</th><th>Bemerkung</th></tr>
+    <tr><td>NY8A054E (OTP-Controller)</td><td class="num">0,03–0,06 $</td><td>einmal programmierbar, deshalb so billig</td></tr>
+    <tr><td>IR-Empfängermodul</td><td class="num">0,05–0,10 $</td><td>teuerstes Halbleiterteil, im Konzertlicht unverzichtbar (38-kHz-Filter, Regelung)</td></tr>
+    <tr><td>2 × RGB 5050 (einfach)</td><td class="num">2 × 0,01–0,02 $</td><td></td></tr>
+    <tr><td>24C02-EEPROM</td><td class="num">0,02–0,03 $</td><td>nötig, weil der OTP-Controller nichts dauerhaft speichern kann</td></tr>
+    <tr><td>Diode, Widerstände, Kondensatoren</td><td class="num">&lt; 0,02 $</td><td></td></tr>
+    <tr><td><b>Elektronik gesamt</b></td><td class="num"><b>≈ 0,15–0,25 $</b></td><td></td></tr>
+    <tr><td>2 × CR2032</td><td class="num">0,10–0,20 $</td><td>so teuer wie die ganze Elektronik</td></tr>
+  </table></div>
+  <p class="note">Preise sind Größenordnungen, keine Angebote. Den Großteil der Kosten machen Batterien, Gehäuse, Armband, Bestückung und Logistik aus.</p>
+  <ul>
+    <li><b>6 V (2 Zellen) statt 3 V:</b> Blau und Grün brauchen ≈ 3,0–3,2 V; an einer Knopfzelle mit Innenwiderstand blieben sie dunkel. Ein Spannungswandler wäre teurer als die zweite Zelle.</li>
+    <li><b>Fertiges IR-Modul statt Fotodiode:</b> billiger ginge es, aber im Bühnenlicht viel störanfälliger.</li>
+    <li><b>Diode D1 statt MOSFET</b> als Verpolschutz: billiger; bei 6 V ist genug Reserve.</li>
+  </ul>
+</section>
+
+<section id="led">
+  <h2>3 · WS2812B oder einfache RGB-LED</h2>
+  <p>Auch mit Akku und Schalter spricht das Gesamtbild gegen die WS2812B:</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>WS2812B</th><th>einfache RGB-LED + 3 PWM-Pins</th></tr>
+    <tr><td>Ruhestrom (an, dunkel)</td><td>≈ 0,5–1 mA je LED (eingebauter Controller läuft immer). Ohne Schalter wäre ein Knopfzellen-Band nach wenigen Tagen im Lager leer.</td><td>0</td></tr>
+    <tr><td><b>Störung des IR-Empfangs</b></td><td>Beim Senden an die LED sperrt der Controller die Interrupts (≈ 30 µs je LED). Flanken vom TSOP bekommen eine falsche Zeit, Bits gehen verloren. Im <code>pixmobRx</code> musste das umgangen werden: nie zeichnen, während ein Rahmen ankommt.</td><td>keine: Hardware-PWM läuft von selbst</td></tr>
+    <tr><td>Mindestspannung</td><td>≈ 3,5 V, darunter kippt die Farbe; empfindlich gegen Spannungseinbrüche (Knopfzellen!)</td><td>Rot bis ≈ 2,2 V; Blau/Grün werden unter ≈ 3,2 V schwächer</td></tr>
+    <tr><td>Kosten</td><td>2–4 × teurer</td><td>billiger</td></tr>
+    <tr><td>Aufwand</td><td>1 Pin, keine Widerstände, FastLED</td><td>3 Pins, 3 Widerstände</td></tr>
+  </table></div>
+  <div class="box"><b>Entscheidung:</b> einfache RGB-LED mit gemeinsamer Anode, Kathoden an 3 Hardware-PWM-Pins (low-aktiv, wie im Original).
+  WS2812B nur im Teensy-Testaufbau, wo sie bequemer ist.</div>
+</section>
+
+<section id="akku">
+  <h2>4 · Akku, Laden, Schalter</h2>
+  <h3>Akkugröße</h3>
+  <div class="scroll"><table>
+    <tr><th>Variante</th><th>Energie</th><th>Bemerkung</th></tr>
+    <tr><td>Original: 2 × CR2032 in Reihe</td><td class="num">≈ 220 mAh × 6 V ≈ 1,3 Wh</td><td>wegen des Innenwiderstands real weniger nutzbar</td></tr>
+    <tr><td>LIR2032 (wiederaufladbare Knopfzelle)</td><td class="num">≈ 40 mAh × 3,7 V ≈ 0,15 Wh</td><td>viel zu klein</td></tr>
+    <tr><td><b>LiPo 502030</b> (5 × 20 × 30 mm)</td><td class="num">≈ 250 mAh × 3,7 V ≈ 0,9 Wh</td><td>ähnlich wie das Original, flach, ca. 2–3 €</td></tr>
+    <tr><td>LiPo 602030 / 702030</td><td class="num">300–400 mAh ≈ 1,1–1,5 Wh</td><td>mehr Reserve, etwas dicker</td></tr>
+  </table></div>
+  <h3>Was das Laden braucht</h3>
+<pre>
+ USB-C ──► Laderegler ──► Schutz ──► LiPo 3,7 V
+ (5 V)     (TP4056 o.ä.)  (DW01A+8205, oft schon am Akku)
+                                │
+                                └──► Schiebeschalter ──► Controller, TSOP, LED
+</pre>
+  <ol>
+    <li><b>Laderegler</b> (TP4056, kleiner MCP73831/TP4054): Konstantstrom, dann Konstantspannung bis 4,20 V. Unverzichtbar.</li>
+    <li><b>Schutzschaltung</b> (DW01A + Doppel-MOSFET 8205): trennt bei Tiefentladung (≈ 2,5 V), Überladung, Kurzschluss. Sitzt meist am Akku oder auf dem Lademodul.</li>
+    <li><b>USB-C:</b> an CC1 und CC2 je 5,1 kΩ nach GND, sonst liefern C-zu-C-Ladegeräte keine 5 V (dann lädt nur ein A-zu-C-Kabel).</li>
+    <li><b>Schiebeschalter hinter dem Lademodul</b> zwischen Akku und Verbraucher: Der Akku lädt auch bei ausgeschaltetem Band.</li>
+  </ol>
+  <div class="box crit"><b>Zwei Fallen beim fertigen TP4056-USB-C-Modul:</b>
+  (1) Ab Werk meist 1 A Ladestrom (R_PROG = 1,2 kΩ) - für 250 mAh zu viel (höchstens 1 C). R_PROG tauschen: ≈ 5 kΩ → ≈ 250 mA, 10 kΩ → ≈ 130 mA.
+  (2) Manche Module haben die 5,1-kΩ-CC-Widerstände nicht. Beim Kauf auf „5.1k“ achten oder mit C-zu-C-Kabel testen.</div>
+  <h3>Was der LiPo für die Schaltung bedeutet</h3>
+  <p>Spannung 4,2 V (voll) bis ≈ 3,3 V (leer) statt 6 V.</p>
+  <table>
+    <tr><th>Teil</th><th>verträgt</th><th>Folge</th></tr>
+    <tr><td>TSOP38238</td><td>2,5–5,5 V</td><td>direkt am Akku, mit RC-Filter</td></tr>
+    <tr><td>ATtiny412</td><td>1,8–5,5 V</td><td>direkt am Akku, kein Spannungsregler</td></tr>
+    <tr><td>RGB-LED</td><td>-</td><td>Blau/Grün werden gegen Ende der Ladung schwächer; Akkuwächter schaltet vorher ab</td></tr>
+  </table>
+  <p><b>Akkuwächter:</b> Der Controller misst VDD und schaltet bei ≈ 3,3 V ab. Die Schutzplatine greift erst bei ≈ 2,5 V - das ist nur die Notbremse und für die Lebensdauer zu tief.</p>
+</section>
+
+<section id="controller">
+  <h2>5 · Controller: ATtiny412</h2>
+  <div class="scroll"><table>
+    <tr><th>Anforderung</th><th>ATtiny412 (tinyAVR 1-Serie)</th></tr>
+    <tr><td>läuft direkt am LiPo</td><td>1,8–5,5 V</td></tr>
+    <tr><td>3 Hardware-PWM für R/G/B</td><td>TCA0, 3 Kanäle (WO0 PA3, WO1 PA1, WO2 PA2 in der Standardbelegung - beim Platinenentwurf im Datenblatt prüfen)</td></tr>
+    <tr><td>IR-Pulse genau messen</td><td>TCB0 im Input-Capture-Modus misst Pulsbreiten in Hardware, unabhängig von anderen Interrupts</td></tr>
+    <tr><td>Akkuspannung messen</td><td>misst VDD intern gegen die eingebaute Referenz: kein Spannungsteiler, kein Ruhestrom</td></tr>
+    <tr><td>Speicher</td><td>4 KB Flash, 256 B RAM. Die Dekodierung braucht einen Bruchteil (Tabelle 64 Byte).</td></tr>
+    <tr><td>Bauform</td><td>SOIC-8 wie das Original</td></tr>
+    <tr><td>Programmieren</td><td><b>UPDI</b>: ein Pin; USB-Seriell-Adapter (CH340) + 4,7 kΩ reicht (SerialUPDI). PlatformIO-Plattform <code>atmelmegaavr</code> mit Arduino-Kern megaTinyCore.</td></tr>
+    <tr><td>Preis</td><td>≈ 0,50–0,70 €</td></tr>
+  </table></div>
+  <p><b>Pinbelegung (Vorschlag):</b> VDD, GND, PA0 = UPDI, PA1/PA2/PA3 = PWM Grün/Blau/Rot (Zuordnung frei), PA6 = IR-Eingang, PA7 = frei (Status-LED oder Taster).</p>
+  <h3>Verworfene Alternativen</h3>
+  <table>
+    <tr><th>Controller</th><th>Warum nicht (vorerst)</th></tr>
+    <tr><td>CH32V003 (RISC-V, ≈ 0,15 €)</td><td>billiger und stärker, braucht aber den Programmer WCH-LinkE (≈ 4 €), PlatformIO-Unterstützung weniger ausgereift. Erst bei größeren Stückzahlen interessant.</td></tr>
+    <tr><td>ATtiny85</td><td>bekannt, aber teurer, braucht einen ISP-Programmer</td></tr>
+    <tr><td>ESP32-C3 o. ä.</td><td>viel zu groß und zu stromhungrig für ein Band</td></tr>
+    <tr><td>Teensy 4.0</td><td>nur für den Testaufbau</td></tr>
+  </table>
+</section>
+
+<section id="schaltung">
+  <h2>6 · Schaltung (Entwurf)</h2>
+<pre>
+ USB-C ── Lademodul TP4056 (mit Schutz) ── LiPo 3,7 V
+                                │
+                         Schiebeschalter
+                                │
+              ┌──── VBAT (3,3–4,2 V) ───────┬────────────┬────────────┐
+              │                             │            │            │
+        R 470 Ω                       ATtiny412 VDD   10 µF      RGB-LED
+              │                        + 100 nF          │     (gemeinsame Anode)
+              ├─ TSOP VS                    │            │    K_R  K_G  K_B
+             4,7 µF                         │            │     │    │    │
+              │                             │            │    100Ω 33Ω  33Ω
+  GND ────────┴─ TSOP GND ───────── ATtiny GND ──────────┘     │    │    │
+               TSOP OUT ─────────── PA6 (IR, TCB0)            PA3  PA1  PA2  (PWM, low-aktiv)
+                                    PA0 = UPDI (Programmieren)
+</pre>
+  <ul>
+    <li><b>TSOP-Filter 470 Ω + 4,7 µF:</b> wie R1/C2 im Original (dort 1,2 kΩ an 6 V). Bei ≈ 0,35 mA fallen ≈ 0,16 V ab; auch bei 3,3 V Akku bleiben &gt; 3,1 V für den TSOP (braucht ≥ 2,5 V).</li>
+    <li><b>Vorwiderstände:</b> Richtwerte für ≈ 15–20 mA je Farbe bei 3,7 V (Rot V<sub>F</sub> ≈ 2,0 V → 100 Ω; Grün/Blau V<sub>F</sub> ≈ 3,0 V → 33 Ω). Gegen das Datenblatt der gewählten LED nachrechnen. Pro Pin ≤ 20 mA bleiben.</li>
+    <li><b>Low-aktiv:</b> Der Controller zieht die Kathode auf Low = Farbe an. Die PWM muss deshalb invertiert laufen (255 = aus).</li>
+    <li><b>Zwei LEDs</b> (wie im Original) gingen nur mit je eigenem Vorwiderstand pro LED und Farbe und dann ≈ 10 mA je LED, oder mit 3 kleinen N-MOSFETs (z. B. AO3400A) als Schalter. Für den ersten Prototyp: eine LED.</li>
+  </ul>
+</section>
+
+<section id="stueckliste">
+  <h2>7 · Stückliste für ein Band</h2>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Teil</th><th>Typ / Wert</th><th>ca. Preis</th></tr>
+    <tr><td>1</td><td>Controller</td><td>ATtiny412-SSN (SOIC-8)</td><td class="num">0,60 €</td></tr>
+    <tr><td>2</td><td>IR-Empfänger</td><td>TSOP38238 (Vishay). Billiger VS1838B (≈ 0,05 €) geht auch, ist im Bühnenlicht aber störanfälliger.</td><td class="num">0,80 €</td></tr>
+    <tr><td>3</td><td>RGB-LED</td><td>5050, gemeinsame Anode, 6 Pads</td><td class="num">0,05 €</td></tr>
+    <tr><td>4</td><td>Vorwiderstände</td><td>100 Ω (Rot), 33 Ω (Grün), 33 Ω (Blau), 0805 - gegen LED-Datenblatt prüfen</td><td class="num">0,02 €</td></tr>
+    <tr><td>5</td><td>TSOP-Filter</td><td>470 Ω + 4,7 µF</td><td class="num">0,02 €</td></tr>
+    <tr><td>6</td><td>Abblockkondensatoren</td><td>100 nF am ATtiny, 10 µF an VBAT</td><td class="num">0,02 €</td></tr>
+    <tr><td>7</td><td>Lademodul</td><td>TP4056 mit USB-C und Schutz (DW01A + 8205), mit 5,1-kΩ-CC-Widerständen; R_PROG auf ≈ 5 kΩ (≈ 250 mA)</td><td class="num">0,50 €</td></tr>
+    <tr><td>8</td><td>Akku</td><td>LiPo 502030, ≈ 250 mAh, mit Schutzplatine</td><td class="num">2,50 €</td></tr>
+    <tr><td>9</td><td>Schalter</td><td>Schiebeschalter MSK-12C02 (SMD) oder SS12D00</td><td class="num">0,05 €</td></tr>
+    <tr><td>10</td><td>Programmier-Pads</td><td>3 Pads: VBAT, GND, UPDI</td><td class="num">-</td></tr>
+    <tr><td></td><td><b>Summe</b></td><td>ohne Platine und Gehäuse</td><td class="num"><b>≈ 4,50 €</b></td></tr>
+  </table></div>
+  <p>Einmalig: USB-Seriell-Adapter (CH340) + 4,7 kΩ als UPDI-Programmer, ≈ 2 €.</p>
+  <p class="note">Preise sind Richtwerte für Kleinmengen (LCSC, AliExpress), Stand Dezember 2026, ungeprüft.</p>
+</section>
+
+<section id="laufzeit">
+  <h2>8 · Laufzeit (Abschätzung)</h2>
+  <table>
+    <tr><th>Zustand</th><th>Strom</th><th>mit 250 mAh</th></tr>
+    <tr><td>an, dunkel (TSOP + schlafender Controller)</td><td class="num">≈ 0,4 mA</td><td class="num">&gt; 500 h</td></tr>
+    <tr><td>Leuchten (eine LED, alle Farben voll)</td><td class="num">≈ 50 mA</td><td class="num">≈ 5 h Dauerlicht</td></tr>
+    <tr><td>Show-Betrieb, 10–20 % Leuchtzeit</td><td class="num">≈ 5–10 mA</td><td class="num">≈ 25–50 h = mehrere Konzerte</td></tr>
+  </table>
+</section>
+
+<section id="firmware">
+  <h2>9 · Firmware-Plan (ATtiny412)</h2>
+  <ol>
+    <li><b>Wiederverwenden:</b> <code>src/pixmobFrame.cpp/.h</code> unverändert (Dekodierung, Prüfsumme, Zeiten). Die Rahmen-Zusammensetzung aus <code>src/pixmobRx.cpp</code> (Pulse in 700-µs-Bits runden, 5 ms Ruhe = Rahmenende) übernehmen.</li>
+    <li><b>Pulsmessung in Hardware:</b> TCB0 Input Capture am IR-Pin statt <code>micros()</code> im Pin-Interrupt.</li>
+    <li><b>PWM:</b> TCA0, 3 Kanäle, invertiert (low-aktiv); Hüllkurve (attack/sustain/release) und Zufall (chance) wie in <code>pixmobRx.cpp</code>.</li>
+    <li><b>Akkuwächter:</b> VDD regelmäßig messen; unter ≈ 3,3 V LED aus, kurzes rotes Warnblinken, dann Tiefschlaf.</li>
+    <li><b>Schlafen:</b> zwischen Rahmen in den Standby; die erste Flanke des TSOP weckt den Controller.</li>
+    <li><b>Umgebung:</b> eigenes PlatformIO-Env (z. B. <code>pixmobband</code>, Plattform <code>atmelmegaavr</code>, Board ATtiny412), wie <code>pixmobrx</code> nur mit den eigenen Dateien (<code>build_src_filter</code>), vom Show-Code getrennt; im Simulator ausschließen (<code>tools/build_sim.py</code>, <code>SRC_EXCLUDE</code>).</li>
+  </ol>
+</section>
+
+<section id="naechste">
+  <h2>10 · Nächste Schritte und offene Entscheidungen</h2>
+  <h3>Reihenfolge</h3>
+  <ol>
+    <li>Teensy-Testaufbau (<code>pixmobrx</code>) bauen und mit LAMPE2 prüfen. Bei ungültigen Rahmen Rohdaten mit Taste <code>r</code> ansehen.</li>
+    <li>Teile bestellen (Stückliste Kap. 7), dazu den UPDI-Adapter.</li>
+    <li>Firmware für den ATtiny412 schreiben (Kap. 9), erst auf dem Steckbrett.</li>
+    <li>Platine entwerfen (Lochraster oder gefertigt), Gehäuse/Armband.</li>
+  </ol>
+  <h3>Offen</h3>
+  <ul>
+    <li>Eine oder zwei RGB-LEDs (zwei = MOSFETs oder 6 Vorwiderstände)?</li>
+    <li>Fertiges TP4056-Modul oder Laderegler direkt auf der eigenen Platine (MCP73831/TP4054 + USB-C-Buchse + 2 × 5,1 kΩ)?</li>
+    <li>Wie viele Bänder? Ab größeren Stückzahlen den CH32V003 neu bewerten.</li>
+    <li>Soll das Band auf Gruppen (Byte 8 des Befehls) hören? Die Show sendet heute immer Gruppe 0 = alle.</li>
+  </ul>
+</section>
+
+<footer class="note">Generiert für das Repository LED-GIT_on_YULC. Bei Entscheidungen, Bestellungen oder Firmware zum eigenen Band dieses Dokument mitziehen.</footer>
+</div>
+</body>
+</html>

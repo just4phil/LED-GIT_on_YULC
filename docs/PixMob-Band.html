@@ -68,7 +68,8 @@ nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-bloc
     <b>Band</b><span>PixMob X2 Gen 3, Platine PALM v2.6r1 (c) 20230629, Lot CN12-2606-5664</span>
     <b>Status</b><span><span class="pill ok">Schaltplan weitgehend geklärt</span> <span class="pill warn">Farbzuordnung offen</span></span>
     <b>Weitere Dokumente</b><span><a href="PixMob.html">PixMob.html</a> (Gesamtübersicht, Protokoll) ·
-      <a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Sendeplatine der Lampe)</span>
+      <a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Sendeplatine der Lampe) ·
+      <a href="PixMob-Eigenes-Band.html">PixMob-Eigenes-Band.html</a> (Konzept eigenes Band mit Akku: Controller, Stückliste)</span>
   </div>
 </header>
 
@@ -184,6 +185,8 @@ nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-bloc
 
 <section id="nachbau">
   <h2>7 · Nachbau-Empfänger (Teensy 4.0 + TSOP38238)</h2>
+  <div class="box"><b>Nur Testaufbau.</b> Die WS2812 hier ist bequem zum Testen am Teensy. Das <b>eigene Band</b> (ATtiny412,
+  einfache RGB-LED statt WS2812B, LiPo + USB-C, Stückliste) steht in <a href="PixMob-Eigenes-Band.html">PixMob-Eigenes-Band.html</a>.</div>
   <p>Steckbrettaufbau, der wie ein Band die Befehle der Lampe empfängt. Der Filter vor dem TSOP folgt dem Original (R1/C2).</p>
 <pre>
                  Teensy 4.0 (USB vom PC)
