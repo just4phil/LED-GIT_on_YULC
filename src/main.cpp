@@ -46,6 +46,9 @@
 #include "markerLEDs.h"			// setMarkerLEDs // gitBlindingLEDs_OFF_MarkerLEDs_ON
 #include "showEngine.h"		// die LED-Show (Puffer, Song-Verteiler, Part-Wechsel) + die zwei Hooks, die unten stehen
 #include "TimerFunctions.h"		// includes setup variables and callback for timer ---
+#ifdef HAS_PIXMOB_IR
+	#include "pixmobIr.h"		// IR-Sender für die PixMob-Armbänder an Kanal 2 (nur Lampen mit der Platine)
+#endif
 //=============================
 
 // Akku-Überwachung nur auf Geräten, die den Spannungsteiler am LIPO_PIN haben
@@ -154,7 +157,13 @@ void setup() {
 		//----- initialize LEDs ---------
 		FastLED.addLeds<NEOPIXEL, DATA_PIN_1>(leds1, LEDS_OUT).setCorrection(LED_COLOR_CORRECTION);
 		//---use both yulc outputs:
-		FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds2, LEDS_OUT).setCorrection(LED_COLOR_CORRECTION);
+		// Ausnahme: an Kanal 2 hängt die PixMob-IR-Platine (HAS_PIXMOB_IR). Dann bekommt FastLED den Pin NICHT,
+		// sonst würde es dort LED-Daten ausgeben; den Pin treibt pixmobIr.cpp (beide Strips hängen an Kanal 1).
+		#ifdef HAS_PIXMOB_IR
+			pixmobIr_begin();
+		#else
+			FastLED.addLeds<NEOPIXEL, DATA_PIN_2>(leds2, LEDS_OUT).setCorrection(LED_COLOR_CORRECTION);
+		#endif
 
 	#elif defined (USE_TEENSY)
 		FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUMMATRIX).setCorrection(LED_COLOR_CORRECTION);
@@ -261,6 +270,11 @@ void loop() {
 
 	#elif defined (IS_SYNC_CLIENT)
 		syncClient_loop();				// auf den Proxy hören, empfangene Wechsel ausführen
+	#endif
+
+	// PixMob-IR-Sender: Wächter, der einen hängenden Träger abschaltet (sendet selbst nichts, siehe pixmobIr.h)
+	#ifdef HAS_PIXMOB_IR
+		pixmobIr_loop();
 	#endif
 
 	// Die Show: automatischer Part-Wechsel, Not-Aus und - alle 2 ms - das Bild des aktuellen Songs berechnen

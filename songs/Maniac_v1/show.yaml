@@ -11,6 +11,11 @@
 # why: steht bei jeder Generierung in der Spalte "Effekt (füllt KI)" der Tabelle - deshalb beschreibt es, was man sieht.
 # Kein Trailer springt in diesen Song. Schluss-Black 10 s: steht in der Tabelle in der Zeile "Ende".
 # Taktnummern (bar:) zählen wie die Tabelle ab 1 (DAW Cakewalk).
+# PixMob (10.12.2026): erster Song mit den Armbändern des Publikums (gesendet von Lampen mit IR-Platine, zurzeit LAMPE2).
+# Sync-Test mit einem Blitz auf jedem Beat bestanden. Danach wollte der User die Bänder an die Effekte statt an den Song
+# koppeln: Blinder (auch nur Matrix/Gitarre), Strobo und alle kurzen Blitze der Lampen (DROP, Frage/Antwort, Welle,
+# Ping-Pong) sowie FastBling gehen jetzt AUTOMATISCH an die Bänder (pixmobShow.h, PIXMOB_AUTO in definitions.h).
+# Hier stehen deshalb keine pixmob:-Einträge mehr; nur Sonderfälle kämen dazu. Frühere Fassungen: versionen/.
 
 function: gen_Maniac
 scheme: SCHEME_NEON
@@ -191,7 +196,7 @@ sections:
   "solo a":
     scene: SCENE_DROP
     scheme: SCHEME_NEON
-    devices: {ANDRESGIT: "scene(SCENE_SOLO_GIT, ${dur}, ${next}, ${bpm})"}    # die Gitarre zeigt die Solo-Kometen, alle anderen schlagen im Beat
+    devices: {ANDRESGIT: "scene(SCENE_SOLO_GIT, ${dur}, ${next}, ${bpm})"}
     transition: stage_lr
     why: "Gitarrensolo mit Action: der Übergang läuft über die Bühne, auf der Gitarre kreisen zwei Kometen in Pink und Cyan, Bass, Lampen und Matrix schlagen dazu jeden Beat in Pink, Cyan und Violett."
 

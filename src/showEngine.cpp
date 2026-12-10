@@ -30,6 +30,7 @@
 #include "songs.h"
 #include "songs_generated.h"		// generierte Songs (gen_...): aus der Song-Tabelle + show.yaml, siehe tools/songgen.py
 #include "showEngine.h"
+#include "pixmobShow.h"			// pixmobShow_step(): "Do Reset" an die PixMob-Bänder, wenn der Song auf 0 geht
 //=============================
 
 // Die "Matrix": eine Hilfsklasse aus der Bibliothek FastLED_NeoMatrix. Sie erlaubt, mit x/y-Koordinaten
@@ -241,6 +242,8 @@ void showEngine_step() {
 	//=== ab hier wird nur alle 2 ms ausgefuehrt ======
 	// (höchstens alle 2 ms: dauert das Senden eines Bildes länger, kommt das nächste Bild entsprechend später)
 	if (flag_processFastLED) {	// LED loop only in certain time-slots to make ms-counter more accurate
+
+		pixmobShow_step();	// Songende / Notaus (Song 0): PixMob-Bänder im Publikum aus (nur Lampen mit IR-Sender)
 
 		setMarkerLEDs(songID, prog);	// legt nur die Variablen fest ...keine FastLED aktionen
 		FastLED.setBrightness(BRIGHTNESS); // zur sicherheit for jedem loop neu auf default setzen. ggf. kann einzelner fx das überschreiben

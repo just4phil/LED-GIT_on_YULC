@@ -125,7 +125,9 @@ uint8_t sharedRand8(uint32_t salt);
 void progBreathe(unsigned int durationMillis, byte nextPart, CRGB col, unsigned int periodMillis, uint8_t maxVal);
 void progFadeOut(unsigned int durationMillis, byte nextPart, CRGB col);		// einfarbig, blendet über die Partdauer weich aus
 void progBeatFlash(unsigned int durationMillis, byte nextPart, uint8_t bpm, CRGB col, unsigned int delayMillis,
-				   uint8_t beatsPerFlash = 1);	// beatsPerFlash: nur jeden n-ten Beat blitzen (4 = einmal pro Takt)
+				   uint8_t beatsPerFlash = 1,	// beatsPerFlash: nur jeden n-ten Beat blitzen (4 = einmal pro Takt)
+				   bool schemeCycle = false);	// true: Blitz k in schemeColor(k) statt col (SCENE_DROP der Lampen)
+												// Jeder Blitz geht auch an die PixMob-Armbänder (pixmobShow.h)
 uint8_t beatSwell(unsigned int ms, uint8_t bpm, uint8_t floorVal);	// Helligkeit, die auf jedem Beat leicht anschwillt:
 															// ms = seit Part-Beginn, floorVal zwischen den Beats, 255 auf dem Beat
 uint8_t flashEnvelope(unsigned int t, unsigned int period);	// Helligkeit des Beat-Blitzes: t = ms seit dem Schlag, period = ms pro Beat;

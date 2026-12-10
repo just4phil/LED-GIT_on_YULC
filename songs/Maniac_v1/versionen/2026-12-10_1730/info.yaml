@@ -1,0 +1,8 @@
+zeit: '2026-12-10 17:30:44'
+notiz: ''
+werkzeug_git: 6fdce58 + lokale Änderungen in tools/ oder src/
+code_passt_zu_tabelle_und_show: true
+sha256:
+  struktur.xlsx: 877216ab951364d44d3d88c818f2cf023e555328f01acca8fc75d574858f89de
+  show.yaml: 7e6562c8e43efdab696e53a6379f660f8fb51edd8ee93595a32914b5f08a0124
+  generated.cpp: 178c62998eba687ff82eca110e0cdf863ec6cb58874fad243e9c8968f31e1645

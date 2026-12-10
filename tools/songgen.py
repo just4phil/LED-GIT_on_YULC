@@ -153,7 +153,8 @@ FADE_TARGETS = {"complement": "FADE_COMPLEMENT", "komplement": "FADE_COMPLEMENT"
 				"analog": "FADE_ANALOG", "rainbow": "FADE_RAINBOW", "regenbogen": "FADE_RAINBOW"}
 
 # Ausgabestufe (fxPipeline.h): Übergang in den Part und Modifikatoren auf das fertige Bild. Längen in Beats, Stärken in Prozent.
-PIPELINE_KEYS = ("transition", "fade_in", "fade_out", "pulse", "gate", "dim", "tint", "only", "span", "soft", "smooth", "blinder", "blinder_under_text")
+PIPELINE_KEYS = ("transition", "fade_in", "fade_out", "pulse", "gate", "dim", "tint", "only", "span", "soft", "smooth", "blinder", "blinder_under_text",
+				 "pixmob", "pixmob_auto")
 SOFT_EFFECTS = ("SCENE_COLORS", "SCENE_COLORS_WAVE", "progBeatColors",	# nur diese Effekte werten soft: (fxSoft) aus
 				"SCENE_STAR", "progStern", "progSternNeu", "progLampSpin")
 TRANSITIONS = {"cut": None, "fade": "TRANS_FADE", "black": "TRANS_BLACK", "flash": "TRANS_FLASH", "wipe": "TRANS_WIPE",
@@ -712,6 +713,158 @@ def blinder_extra_calls(b):
 	return calls
 
 
+# PixMob-Armbänder im Publikum (pixmobShow.h, docs/PixMob-IR-Sender.html): pixmob: im Abschnitt, ein Befehl oder eine Liste.
+#   pixmob: {at: 0, color: rot, release: 960}             -> einmal, at Beats ab Part-Beginn (oder bar: Taktnummer der Tabelle)
+#   pixmob: {every: beat, color: weiss, chance: 32}        -> Raster bis zum Part-Ende (beat | half | bar | <Beats>), ab at
+#   pixmob: [{bar: 20, color: blau}, {bar: 24, color: aus}] -> mehrere; color: aus = "Do Reset" (alle Bänder sofort aus)
+# attack / sustain / release: Hüllkurve des Bands in ms - die Bänder kennen nur PIXMOB_TIMES; chance: Prozent der Bänder,
+# die mitmachen (jedes würfelt selbst) - nur PIXMOB_CHANCES. at / bar nennt den Moment, in dem die Bänder aufleuchten:
+# die Firmware beginnt das Senden um die Rahmendauer (30-50 ms) früher. Liegt dieser Moment so dicht am Part-Beginn, dass
+# das Senden schon im Part davor beginnen muss, meldet pipeline_calls() den Befehl dort zusätzlich an (prevSent).
+PIXMOB_TIMES = {0: "PIX_T0", 32: "PIX_T32", 96: "PIX_T96", 192: "PIX_T192", 480: "PIX_T480", 960: "PIX_T960",
+				2400: "PIX_T2400", 3840: "PIX_T3840"}
+PIXMOB_CHANCES = {100: "PIX_C100", 88: "PIX_C88", 67: "PIX_C67", 50: "PIX_C50", 32: "PIX_C32", 16: "PIX_C16",
+				  10: "PIX_C10", 4: "PIX_C4"}
+PIXMOB_OFF = ("aus", "off", "reset", "schwarz", "black")	# color: aus = Do Reset
+PIXMOB_LEAD_MS = 60		# so dicht am Part-Beginn muss das Senden schon im Part davor beginnen (längster Rahmen ≈ 51 ms)
+PIXMOB_MIN_EVERY_MS = 150	# kürzestes Raster: ein Rahmen dauert bis 50 ms, die zweite Lampe sendet 60 ms später
+
+
+def pixmob_slots():
+	"""So viele PixMob-Befehle kann ein Part haben: FX_PIXMOB_SLOTS aus definitions.h."""
+	text = (SRC / "definitions.h").read_text(encoding="utf-8", errors="ignore")
+	m = re.search(r"#define\s+FX_PIXMOB_SLOTS\s+(\d+)", text)
+	if not m:
+		raise SongError("FX_PIXMOB_SLOTS in definitions.h nicht gefunden")
+	return int(m.group(1))
+
+
+def pixmob_specs(part, song):
+	"""Die PixMob-Befehle eines Parts (Schlüssel pixmob:), geprüft -> (Liste, Fehler). Jeder Eintrag:
+	at_ms (Aufleuchten, ms ab Part-Beginn), every_ms (0 = einmal), reset (Do Reset), col (C++-Farbe), attack / sustain /
+	release / chance (Namen der Firmware), text (Beschreibung für die Tabelle)."""
+	sec = part["sec"]
+	name = sec.get("name", "?")
+	errors, out = [], []
+	if "pixmob" not in sec:
+		return out, errors
+	specs = list(sec["pixmob"]) if isinstance(sec["pixmob"], list) else [sec["pixmob"]]
+	allowed = ("at", "bar", "every", "color", "attack", "sustain", "release", "chance")
+	for k, one in enumerate(specs):
+		what = "pixmob" if len(specs) == 1 else f"pixmob {k + 1}"
+		if not isinstance(one, dict):
+			errors.append(f"{name}: {what} ist ein Befehl wie {{at: 0, color: rot}}, nicht '{one}'")
+			continue
+		unknown = [x for x in one if x not in allowed]
+		if unknown:
+			errors.append(f"{name}: {what} kennt nur {', '.join(allowed)} - unbekannt: {', '.join(map(str, unknown))}")
+		ok = True
+		at = one.get("at", 0)
+		bar_text = ""
+		if "bar" in one:
+			b, von, bis = one["bar"], sec.get("_von"), sec.get("_bis")
+			if "at" in one:
+				errors.append(f"{name}: {what} hat at UND bar - bitte nur eins")
+				ok = False
+			elif von is None:
+				errors.append(f"{name}: {what} bar geht nur in einem Part der Tabelle - dort at nehmen")
+				ok = False
+			elif isinstance(b, bool) or not isinstance(b, (int, float)) or not von <= b < bis:
+				errors.append(f"{name}: {what} bar '{b}' liegt nicht in diesem Part (Takt {st.fmt(von).replace('.', ',')} "
+							  f"bis vor {st.fmt(bis).replace('.', ',')})")
+				ok = False
+			else:
+				at = round((b - von) * song.get("beats_per_bar", 4), 4)
+				bar_text = f"Takt {st.fmt(b).replace('.', ',')} = "
+		if isinstance(at, bool) or not isinstance(at, (int, float)) or at < 0:
+			errors.append(f"{name}: {what} at ist der Zeitpunkt in Beats ab Part-Beginn (Zahl >= 0), nicht '{at}'")
+			ok = False
+		at_ms = round(at * 60000.0 / part["bpm"]) - part.get("lead", 0) if ok else 0
+		if ok and at_ms < 0:
+			errors.append(f"{name}: {what} liegt vor dem Start-MIDI (StartBit der Tabelle)")
+			ok = False
+		if ok and at_ms >= part["full_dur"]:
+			errors.append(f"{name}: {what} liegt hinter dem Part-Ende ({part['full_dur']} ms)")
+			ok = False
+		every_ms = 0
+		if "every" in one:
+			beats = per_beats(one["every"], sec, song)
+			every_ms = round(beats * 60000.0 / part["bpm"]) if beats else 0
+			if not beats:
+				errors.append(f"{name}: {what} every '{one['every']}' unbekannt - beat, half, bar oder Beats (Zahl > 0)")
+				ok = False
+			elif every_ms < PIXMOB_MIN_EVERY_MS:
+				errors.append(f"{name}: {what} every ergibt {every_ms} ms - mindestens {PIXMOB_MIN_EVERY_MS} ms (ein Befehl dauert bis 50 ms, "
+							  f"die zweite Lampe sendet 60 ms später)")
+				ok = False
+		color = str(one.get("color", "weiss")).strip()
+		reset = color.lower() in PIXMOB_OFF
+		col = None if reset else crgb(color)
+		if not reset and col is None:
+			errors.append(f"{name}: {what}-Farbe '{color}' unbekannt - aus, {', '.join(sorted(TEXT_COLORS))} oder ein CRGB-Ausdruck")
+			ok = False
+		if reset and (every_ms or any(x in one for x in ("attack", "sustain", "release", "chance"))):
+			errors.append(f"{name}: {what} color: aus (Do Reset) gilt einmal und ohne attack / sustain / release / chance")
+			ok = False
+		env = {}
+		for key, default in (("attack", 0), ("sustain", 96), ("release", 480)):
+			v = one.get(key, default)
+			if v not in PIXMOB_TIMES or isinstance(v, bool):
+				errors.append(f"{name}: {what} {key} ist eine Zeit in ms, die die Bänder kennen: {', '.join(map(str, PIXMOB_TIMES))} - nicht '{v}'")
+				ok = False
+			env[key] = v
+		chance = one.get("chance", 100)
+		if chance not in PIXMOB_CHANCES or isinstance(chance, bool):
+			errors.append(f"{name}: {what} chance ist ein Anteil in Prozent, den die Bänder kennen: {', '.join(map(str, PIXMOB_CHANCES))} - nicht '{chance}'")
+			ok = False
+		if not ok:
+			continue
+		if reset:
+			text = f"PixMob-Bänder aus bei {bar_text}{at_ms} ms"
+		else:
+			text = (f"PixMob {color} " + (f"alle {every_ms} ms ab {bar_text}{at_ms} ms" if every_ms else f"bei {bar_text}{at_ms} ms")
+					+ (f", {chance} % der Bänder" if chance != 100 else "")
+					+ (f", {env['attack']} ms ein" if env["attack"] else "") + f", {env['sustain']} ms halten, {env['release']} ms aus")
+		out.append({"at_ms": at_ms, "every_ms": every_ms, "reset": reset, "col": col,
+					"attack": PIXMOB_TIMES.get(env["attack"]), "sustain": PIXMOB_TIMES.get(env["sustain"]),
+					"release": PIXMOB_TIMES.get(env["release"]), "chance": PIXMOB_CHANCES.get(chance), "text": text})
+	return out, errors
+
+
+def pixmob_call(slot, p, at_ms, every_ms, prev_sent):
+	"""Ein PixMob-Befehl als C++-Aufruf (fxPixmob / fxPixmobReset in pixmobShow.h)."""
+	tail = ", true" if prev_sent else ""
+	if p["reset"]:
+		return f"fxPixmobReset({slot}, {at_ms}{tail});"
+	return (f"fxPixmob({slot}, {at_ms}, {every_ms}, {p['col']}, {p['attack']}, {p['sustain']}, {p['release']}, "
+			f"{p['chance']}{tail});")
+
+
+def pixmob_calls(part, song):
+	"""PixMob-Aufrufe eines Parts -> (C++-Zeilen ohne Einrückung, Beschreibungen, Fehler). Dazu kommen die Befehle des
+	FOLGENDEN Parts, die so dicht an dessen Beginn liegen, dass das Senden schon hier beginnen muss (atMs hinter dem
+	Part-Ende; im Folge-Part tragen sie prevSent = true und werden dort nur gesendet, wenn es noch pünktlich geht)."""
+	own, errors = pixmob_specs(part, song)
+	nxt = part.get("_next")
+	early = [p for p in pixmob_specs(nxt, song)[0] if p["at_ms"] < PIXMOB_LEAD_MS] if nxt else []
+	if not own and not early:
+		return [], [], errors
+	slots = pixmob_slots()
+	if len(own) + len(early) > slots:
+		errors.append(f"{part['sec'].get('name', '?')}: {len(own)} PixMob-Befehle + {len(early)} für den Beginn des Parts danach - "
+					  f"möglich sind {slots} (FX_PIXMOB_SLOTS in definitions.h)")
+		return [], [], errors
+	prev_covers = part.get("_prev") is not None
+	calls, infos = [], []
+	for slot, p in enumerate(own):
+		calls.append(pixmob_call(slot, p, p["at_ms"], p["every_ms"], prev_covers and p["at_ms"] < PIXMOB_LEAD_MS))
+		infos.append(p["text"])
+	for slot, p in enumerate(early, len(own)):
+		calls.append(pixmob_call(slot, p, part["full_dur"] + p["at_ms"], 0, False))
+		infos.append(f"PixMob-Befehl von '{nxt['sec'].get('name', '?')}' wird schon am Ende dieses Parts gesendet")
+	return calls, infos, errors
+
+
 def pipeline_calls(part, song, offset=0):
 	"""Übergang und Modifikatoren eines Parts (fxPipeline.h) -> (C++-Zeilen, Beschreibungen, Fehler).
 	transition: fade | {type: wipe, beats: 2}     fade_in / fade_out: <Beats>     dim: <Prozent>
@@ -891,7 +1044,17 @@ def pipeline_calls(part, song, offset=0):
 		errors.append(f"{name}: {len(own)} eigene Blinder + {len(carry)} Einblenden für den Part danach + {len(tails)} Ausklingen aus dem "
 					  f"Part davor - möglich sind {slots} (FX_BLINDER_SLOTS in definitions.h)")
 	tails = tails[:max(0, (slots or blinder_slots()) - len(own) - len(carry))]
-	many = len(own) + len(carry) + len(tails) > 1
+	# PixMob-Automatik (pixmobShow.h): ein Blinder des Folge-Parts in dessen ersten PIXMOB_LEAD_MS ms muss schon HIER an
+	# die Bänder gesendet werden (ein Befehl dauert bis 50 ms). Dafür wird er hier ohne Einblenden mit einem Zeitpunkt
+	# hinter dem Part-Ende angemeldet - auf den LEDs bleibt er in diesem Part unsichtbar, die Lampe sendet ihn aber
+	# rechtzeitig, und der Folge-Part erkennt ihn als schon gesendet. Ist kein Platz frei, entfällt das ohne Fehler
+	# (der Blinder kommt dann auf den Bändern um die Rahmendauer zu spät).
+	pix_only = [b for b in blinder_specs(nxt, song)[0] if b not in carry and blinder_lead(b) <= b["at_ms"] < PIXMOB_LEAD_MS] if nxt else []
+	if not offset and pix_only:
+		pix_only = pix_only[:max(0, blinder_slots() - len(own) - len(carry) - len(tails))]
+	else:
+		pix_only = []
+	many = len(own) + len(carry) + len(tails) + len(pix_only) > 1
 	for slot, b in enumerate(own):
 		devs = b["devs"]
 		if many:
@@ -939,6 +1102,14 @@ def pipeline_calls(part, song, offset=0):
 		infos.append(f"Blinder von '{prev['sec'].get('name', '?')}' klingt noch {b['at_ms'] - attack + b['len_ms'] - prev['full_dur']} ms aus"
 					 + (f", nur {', '.join(b['devs'])}" if b["devs"] else ""))
 		timed = True
+	for slot, b in enumerate(pix_only, len(own) + len(carry) + len(tails)):
+		calls.append(f"fxBlinderSlot({slot});")
+		calls.append(f"fxBlinder({part.get('full_dur', part['dur']) + b['at_ms']}, {b['len_ms']}, {b['amount']}, {b['col']}, {b['mask']});")
+		if b["shape"]:
+			calls.append(f"fxBlinderShape({b['shape'][0]}, {b['shape'][1]});")
+		if b["scheme_col"]:
+			calls.append("fxBlinderSchemeColor();")
+		infos.append(f"PixMob: Blinder von '{nxt['sec'].get('name', '?')}' geht schon am Ende dieses Parts an die Bänder")
 
 	# Text liegt IMMER über allem (Regel des Users, 10.10.2026: "der Text muss IMMER ÜBER allem anderen liegen, damit
 	# es gut sichtbar ist"): hat der Part einen Text über der Szene (text: {..., over: true}) und läuft in ihm irgendein
@@ -958,6 +1129,21 @@ def pipeline_calls(part, song, offset=0):
 		if ms:
 			calls.append(f"fxSmooth({ms});")
 			infos.append(f"leuchtet {ms} ms nach")
+
+	# PixMob-Armbänder (nur Lampen mit HAS_PIXMOB_IR senden). Nicht im Rest-Part der Matrix (offset): die sendet nie.
+	# pixmob_auto: false (im Abschnitt oder für den ganzen Song) schaltet die Automatik ab: Blinder, Strobo und
+	# Lampen-Blitze gehen dann nicht von selbst an die Bänder, nur die pixmob:-Befehle.
+	auto = sec.get("pixmob_auto", song.get("pixmob_auto", True))
+	if not isinstance(auto, bool):
+		errors.append(f"{name}: pixmob_auto ist true oder false, nicht '{auto}'")
+	elif not auto and not offset:
+		calls.append("fxPixmobAuto(false);")
+		infos.append("PixMob-Automatik aus")
+	if not offset:
+		pcalls, pinfos, perrs = pixmob_calls(part, song)
+		calls += pcalls
+		infos += pinfos
+		errors += perrs
 
 	if offset and timed:
 		calls.append(f"fxTimeOffset({offset});")
@@ -1933,7 +2119,7 @@ def pascal(name):
 
 
 SONG_DESIGN_KEYS = ("function", "scheme", "scroll_text", "scroll_title", "scroll_delay", "end_black_ms", "end_blinder", "markers",
-					"next_song", "trailer_entry")
+					"next_song", "trailer_entry", "pixmob_auto")
 SECTION_DESIGN_KEYS = ("scene", "fx", "devices", "tail", "scheme", "fade", "text", "overlay") + PIPELINE_KEYS
 STRUCTURE_KEYS = ("name", "bars", "beats", "bpm", "beats_per_bar", "energy", "wishes")
 
@@ -2326,6 +2512,7 @@ CPP_HEADER = """//==============================================================
 #include "colorSchemes.h"
 #include "scenes.h"
 #include "matrixFunctions.h"
+#include "pixmobShow.h"
 #include "songs_generated.h"
 
 extern volatile byte prog;

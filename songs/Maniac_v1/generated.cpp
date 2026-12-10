@@ -3,7 +3,7 @@
 //@function gen_Maniac
 //@name Maniac
 //@struktur_sha 877216ab951364d44d3d88c818f2cf023e555328f01acca8fc75d574858f89de
-//@show_sha fa4d25b1f65508283bfa3ebb1c2c6a59b80b78fa0706e806027f726334fcafc8
+//@show_sha 396c55a04a17e43f327404e79c43df334b973f96ed5e909ee61c929e328ea449
 //@part GEN_MANIAC_PAUSE 0
 //@part GEN_MANIAC_DRUMS_INTRO 3
 //@part GEN_MANIAC_ROCK_INTRO 4
@@ -93,6 +93,8 @@ void gen_Maniac() {
 		fxBlinder(11274, 764, 255, FX_BLINDER_WARM, DEV_LAMPE1);
 		fxBlinderSlot(7);
 		fxBlinder(11656, 764, 255, FX_BLINDER_WARM, DEV_LAMPE2);
+		fxBlinderSlot(8);
+		fxBlinder(12229, 382, 128, FX_BLINDER_WARM, DEV_ALL);
 		progPingPong(12229, 4, 157, 1, 3);
 		break;
 
@@ -127,6 +129,8 @@ void gen_Maniac() {
 
 	case 8:	// uebergang  1 T  1528ms  @1:03.631  -- Lädt sich einen Takt lang in Pink, Cyan und Violett auf, Explosion genau auf den Chorus.
 		setColorScheme(SCHEME_NEON);
+		fxBlinderSlot(0);
+		fxBlinder(1528, 764, 255, FX_BLINDER_WARM, DEV_ALL);
 		scene(SCENE_BUILDUP, 1528, 9, 157);
 		break;
 
@@ -209,6 +213,8 @@ void gen_Maniac() {
 	case 17:	// strobe (3)  1 T  1529ms  @2:07.834  -- Weißer Strobo im Takt (4 Blitze pro Beat).
 		setColorScheme(SCHEME_WHITE);
 		fxGate(157, 4);
+		fxBlinderSlot(0);
+		fxBlinder(1529, 764, 255, FX_BLINDER_WARM, DEV_ALL);
 		scene(SCENE_COLORS, 1529, 18, 157);
 		break;
 
@@ -293,6 +299,8 @@ void gen_Maniac() {
 
 	case 28:	// uebergang (2)  1 T  1529ms  @3:33.439  -- Lädt sich einen Takt lang in Rot, Orange und Gelb auf, Explosion genau auf den letzten Chorus.
 		setColorScheme(SCHEME_FIRE);
+		fxBlinderSlot(0);
+		fxBlinder(1529, 764, 255, FX_BLINDER_WARM, DEV_ALL);
 		scene(SCENE_BUILDUP, 1529, 29, 157);
 		break;
 
@@ -303,6 +311,9 @@ void gen_Maniac() {
 		fxBlinder(0, 764, 255, FX_BLINDER_WARM, DEV_ALL);
 		fxBlinderSlot(1);
 		fxBlinderBeat(157, 2, 191, 255, CRGB::White, DEV_LAMPE1 | DEV_LAMPE2, 382);
+		fxBlinderSlot(2);
+		fxBlinder(21401, 1529, 255, FX_BLINDER_WARM, DEV_ALL);
+		fxBlinderShape(0, 0);
 		fxBlinderUnderText();
 #if DEVICE_CLASS == CLASS_MATRIX
 		fxLayerWindow(0, 3057);
@@ -328,6 +339,9 @@ void gen_Maniac() {
 
 	case 31:	// abschluss  2 T  3057ms  @3:59.427  -- Dichtes Glitzern in Rot, Orange und Gelb.
 		setColorScheme(SCHEME_FIRE);
+		fxBlinderSlot(0);
+		fxBlinder(3057, 3057, 255, FX_BLINDER_WARM, DEV_ALL);
+		fxBlinderShape(0, 0);
 		scene(SCENE_SPARKLE, 3057, 32, 157);
 		break;
 

@@ -43,6 +43,8 @@
  *   NOMARKER               Gerät hat keine Bund-Marker (Lampen, Matrix)
  *   REMOTE_BRIGHTNESS      Helligkeit lässt sich vom Proxy aus ändern: Knopf an der Gitarre gedrückt halten +
  *                          drehen + loslassen (SYNC_BRIGHT, ledSync.h). Nur die Lampen - sie haben keinen eigenen Knopf.
+ *   HAS_PIXMOB_IR          an Kanal 2 hängt die IR-Sendeplatine für die PixMob-Armbänder des Publikums statt eines
+ *                          LED-Strips (pixmobIr.cpp, docs/PixMob-IR-Sender.html). Nur Lampen, die die Platine haben.
  */
 
 //====== DEFINES ========================================================================
@@ -99,12 +101,19 @@
 	#define NOMARKER 
 	#define IS_SYNC_CLIENT
 	#define REMOTE_BRIGHTNESS	// Helligkeit per gedrückt gedrehtem Knopf an der Gitarre (SYNC_BRIGHT)
+	// PixMob-IR: LAMPE1 hat die Platine noch nicht. Sobald sie dran ist (und beide Strips per Y-Kabel an Kanal 1
+	// hängen), die nächste Zeile einschalten. Zeitschlitz 1 = sendet PIXMOB_SLOT_MS nach LAMPE2, damit sich die
+	// beiden Sender in der Mitte des Publikums nicht überlagern (Kap. 4 der Anleitung).
+	//#define HAS_PIXMOB_IR
+	#define PIXMOB_SLOT		1
 #endif
 
 #ifdef LAMPE2
 	#define NOMARKER 
 	#define IS_SYNC_CLIENT
 	#define REMOTE_BRIGHTNESS	// Helligkeit per gedrückt gedrehtem Knopf an der Gitarre (SYNC_BRIGHT)
+	#define HAS_PIXMOB_IR		// IR-Sendeplatine an Kanal 2 (seit 10.12.2026, Inbetriebnahme mit pixmobTest.cpp bestanden)
+	#define PIXMOB_SLOT		0	// Zeitschlitz 0 = sendet genau auf den Beat (LAMPE1 bekommt Schlitz 1)
 #endif
 
 #ifdef SCROLLMATRIX				// besser mit ESP32 wegen Strombedarf
@@ -523,7 +532,22 @@
 #define BLE_WARN_MATRIX_SIZE	3		// Matrix: Kantenlänge des Quadrats unten rechts (3 = 3 x 3 = neun LEDs)
 #define FX_SKIP_UNCHANGED_FRAMES	// ein unverändertes Bild wird nicht noch einmal gesendet -> der Loop bleibt frei, der nächste Frame kommt pünktlich
 #define FX_KEEPALIVE_MS		100		// spätestens so oft wird trotzdem gesendet (heilt Störungen auf der Datenleitung)
-#define FX_BLINDER_SLOTS	8		// so viele Blinder kann ein Part gleichzeitig angemeldet haben (Plätze 0..7, fxBlinderSlot)
+#define FX_BLINDER_SLOTS	10		// so viele Blinder kann ein Part gleichzeitig angemeldet haben (Plätze 0..9, fxBlinderSlot); 10 statt 8 seit 10.12.2026: Platz für Blinder des Folge-Parts, die nur für die PixMob-Bänder vorab angemeldet werden
+
+// PixMob-IR (nur Geräte mit HAS_PIXMOB_IR senden; pixmobIr.cpp, pixmobShow.cpp, docs/PixMob-IR-Sender.html)
+#define FX_PIXMOB_SLOTS			8		// so viele PixMob-Befehle (fxPixmob) kann ein Part angemeldet haben (Plätze 0..7)
+#define PIXMOB_IR_PIN			DATA_PIN_2	// Kanal 2 der YULC (GPIO 2) treibt die IR-Platine
+#define PIXMOB_IR_DUTY_PERCENT	50		// Tastverhältnis des 38-kHz-Trägers = Sendeleistung: 50 = voll, 25 ≈ 84 % Reichweite,
+										// 10 ≈ 56 % (Kap. 5 der Anleitung). Mehr als 50 bringt nichts.
+#define PIXMOB_SLOT_MS			60		// Länge eines Zeitschlitzes: die Lampe mit PIXMOB_SLOT 1 sendet so viel später
+#define PIXMOB_GAP_MS			15		// Pause nach jedem Rahmen, damit die Bänder zwei Rahmen auseinanderhalten
+#define PIXMOB_LATE_MS			100		// ein Befehl, dessen Sendezeit mehr als so viel vorbei ist, fällt weg (z. B. nach einem Sprung)
+#define PIXMOB_CARRIER_MAX_MS	100		// Wächter: Träger länger ohne Umschalten am Pin -> zwangsweise aus (pixmobIr_loop)
+#define PIXMOB_AUTO						// Blinder, Strobo-Tor und Lampen-Blitze senden von selbst an die Bänder (pixmobShow.h);
+										// auskommentieren = nur noch die pixmob:-Befehle aus show.yaml
+#define PIXMOB_MIN_STEP_MS		150		// kürzester Abstand automatischer Befehle (Strobo 4/Beat -> Achtel): ein Rahmen
+										// dauert bis 50 ms, dazu Pause und der Zeitschlitz der zweiten Lampe
+#define debug_pixmob					// Diagnose: meldet jeden PixMob-Befehl im Serial Monitor, Testbefehle per Taste (pixmobIr_loop)
 #define FX_LAYER_WINDOWS	4		// so viele Zeitfenster kann eine Ebene (Effekt- oder Text-Ebene) in einem Part haben (Plätze 0..3, fxLayerWindow / fxTextWindow)
 #define FX_OUTPUT_REAL_LENGTH		// nur anz_LEDs statt NUMMATRIX LEDs senden (show() auf Gitarre/Lampen 3-5x schneller).
 									// Bei Problemen auskommentieren und neu bauen -> wieder 506 LEDs je Bild wie früher.

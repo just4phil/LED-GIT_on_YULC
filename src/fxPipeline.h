@@ -44,7 +44,8 @@
 
 //--- Ausgabe ---
 void fxPresent();				// einzige Stelle mit FastLED.show(): mischen, Marker setzen, ausgeben
-void fxPartReset();				// von switchToPart(): Bild des alten Parts merken, Übergang + Modifikatoren zurücksetzen
+uint8_t fxPixmobSource();			// PixMob-Quelle des Effekts, der gerade zeichnet (PIXSRC_FX oder PIXSRC_FX_LAYER, pixmobShow.h)
+void fxPartReset();				// von switchToPart(): Bild des alten Parts merken, Übergang + Modifikatoren (und PixMob-Befehle) zurücksetzen
 extern const CRGB* fxFrame;		// das Bild, das gitBlindingLEDs_OFF_MarkerLEDs_ON() auf die Ausgänge kopiert
 
 //--- Ebene: ein zweiter Effekt über dem Effekt des Parts ---

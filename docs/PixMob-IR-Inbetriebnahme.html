@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixMob IR-Sender · Platinentest und Inbetriebnahme</title>
+<style>
+/* Self-contained: keine externen Schriften, Skripte oder Bilder. Die Platinen-Skizze ist Inline-SVG. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --fg:#1c2220; --muted:#57625d; --line:#d3dad5; --accent:#a8571f; --accent-bg:#f6ebe2;
+  --ok:#2c8a46; --warn:#b07400; --crit:#c8204f;
+  --pcb:#e3c99b; --pcb-edge:#c7a873; --hole:#3b2e22; --solder:#b9bec6; --leg:#7d858f;
+  --res:#ecdcb8; --res-edge:#9c8656; --elko:#2f4f8a; --elko-band:#d5ddef; --kerko:#e0a83a; --wire:#1f6fd1; --fet:#26292d; --tab:#a6abb2;
+  --f-body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141816; --surface:#1c211f; --fg:#e4e9e6; --muted:#9aa6a0; --line:#2e3633; --accent:#e08a4c; --accent-bg:#2c221a;
+  --ok:#4cc46c; --warn:#e0a83a; --crit:#ff5c8a;
+  --pcb:#5c4830; --pcb-edge:#7a6242; --hole:#16110c; --solder:#c9ced6; --leg:#9aa2ac;
+  --res:#d8c79e; --res-edge:#7c6a42; --elko:#4c73c0; --elko-band:#dfe6f5; --kerko:#e8b54c; --wire:#4d95f0; --fet:#0d0f11; --tab:#c3c8cf;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:1.9rem}
+h2{font-size:1.35rem;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:1.06rem;margin-top:8px}
+p,ul,ol{margin:0;max-width:80ch}
+ul,ol{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+code{background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:0;line-height:1.45}
+kbd{font-family:var(--f-mono);font-size:.88em;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;background:var(--surface)}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:.9rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td.ist{min-width:90px;border-left:1px dashed var(--line)}
+.box{border-left:3px solid var(--accent);background:var(--accent-bg);padding:10px 14px;border-radius:0 8px 8px 0;max-width:86ch}
+.box.crit{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,var(--surface))}
+.box.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pill.crit{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+nav.toc{columns:2 260px;column-gap:32px;font-size:.92rem}
+nav.toc a{display:block;padding:2px 0;text-decoration:none;color:var(--fg)}
+nav.toc a span{font-family:var(--f-mono);color:var(--accent);display:inline-block;min-width:2.4em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.grid2>*{min-width:0}
+.note{font-size:.88rem;color:var(--muted)}
+svg text{font-family:var(--f-mono)}
+/* Schritt-Karten */
+.step{display:grid;grid-template-columns:3.2em 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;break-inside:avoid}
+.step .nr{font-family:var(--f-mono);font-weight:700;font-size:1.05rem;color:var(--accent);grid-row:span 9}
+.step h3{margin:0}
+.step ol,.step ul{margin-top:4px}
+.soll{margin-top:6px;font-size:.92rem}
+.soll b{color:var(--ok)}
+.stop{margin-top:4px;font-size:.92rem}
+.stop b{color:var(--crit)}
+@media print{
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .wrap{max-width:none;padding:0;gap:24px}
+  .panel,.step{break-inside:avoid}
+  h2{break-after:avoid}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <div class="eyebrow">LED-GIT on YULC · Inbetriebnahme</div>
+  <h1>PixMob IR-Sender: Platinentest Schritt für Schritt</h1>
+  <p>Diese Anleitung prüft die gelötete IR-Sendeplatine in kleinen, sicheren Schritten: erst stromlos mit dem Multimeter, dann mit dem Labornetzteil allein auf dem Tisch, zuletzt an der Lampe mit der Testfirmware. Jeder Schritt hat einen Sollwert. Stimmt ein Wert nicht, hörst du auf und schaust in die <a href="#fehler">Fehlersuche</a>, bevor es weitergeht.</p>
+  <div class="meta">
+    <span>Gehört zu</span><b><a href="PixMob-IR-Sender.html">PixMob-IR-Sender.html</a> (Schaltung, Layout, Rechnungen, Kap. 12 und 14)</b>
+    <span>Testfirmware</span><b><code>src/pixmobTest.cpp</code>, PlatformIO-Env <code>pixmobtest</code></b>
+    <span>Stand</span><b>10.12.2026</b>
+    <span>Dauer</span><b>ca. 1–1,5 Stunden</b>
+  </div>
+</header>
+
+<nav class="toc panel" aria-label="Inhalt">
+  <a href="#vorab"><span>0</span>Bevor du anfängst</a>
+  <a href="#werkzeug"><span>1</span>Werkzeug und Grundlagen</a>
+  <a href="#karte"><span>2</span>Die Platine: wo ist was</a>
+  <a href="#teilA"><span>A</span>Stromlos messen</a>
+  <a href="#teilB"><span>B</span>Labornetzteil, Platine allein</a>
+  <a href="#teilC"><span>C</span>An der Lampe mit Testfirmware</a>
+  <a href="#zurueck"><span>D</span>Zurück zur Show</a>
+  <a href="#fehler"><span>E</span>Fehlersuche</a>
+  <a href="#protokoll"><span>F</span>Messprotokoll zum Ausdrucken</a>
+</nav>
+
+<!-- 0 -->
+<section id="vorab">
+  <h2>0 · Bevor du anfängst</h2>
+  <div class="box crit">
+    <p><b>Augen:</b> Infrarot ist unsichtbar. Auch wenn scheinbar nichts leuchtet, nie aus wenigen Zentimetern direkt in die LEDs schauen. Ob sie leuchten, prüfst du immer mit der <b>Handykamera</b>: Auf dem Display erscheinen sie lila.</p>
+  </div>
+  <ul>
+    <li><b>Handykamera vorher testen:</b> Eine TV-Fernbedienung in die Kamera halten und eine Taste drücken. Siehst du die Fernbedienungs-LED lila blinken, taugt die Kamera. Viele Rückkameras filtern Infrarot weg, die <b>Frontkamera</b> (Selfie) meist nicht.</li>
+    <li><b>Unterlage:</b> Die Platine auf eine nicht leitende Unterlage legen (Holz, Pappe, Silikonmatte), nicht auf Metall. Keine Drahtreste oder Lötzinnkugeln in der Nähe.</li>
+    <li><b>Immer nur eine Stromquelle:</b> Die Platine hängt <b>entweder</b> am Labornetzteil (Teil B) <b>oder</b> an der Lampe (Teil C), nie an beiden gleichzeitig.</li>
+    <li><b>Reihenfolge einhalten.</b> Jeder Teil setzt voraus, dass der vorige ohne Fehler durchgelaufen ist. Trag die Messwerte ins <a href="#protokoll">Messprotokoll</a> ein, dann siehst du später, ob sich etwas verändert hat.</li>
+  </ul>
+</section>
+
+<!-- 1 -->
+<section id="werkzeug">
+  <h2>1 · Werkzeug und Grundlagen</h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Das brauchst du</h3>
+      <ul>
+        <li>Labornetzteil mit einstellbarer Spannung und Strombegrenzung</li>
+        <li>Multimeter</li>
+        <li>3 Messleitungen mit Krokodilklemmen</li>
+        <li>Das 3-adrige Kabel mit JST-XH-Buchse (zur Lampe), siehe Schritt A0</li>
+        <li><b>Zwei Reserve-Widerstände 100 Ω</b> (aus der Bestellung: 3 Stück R6 bestellt, 2 verbaut), ersatzweise jeder Wert von 47–220 Ω</li>
+        <li>Handykamera, Lötkolben, Isolierband oder Klebeband, Zettel und Stift</li>
+        <li>Für Teil C: PC mit PlatformIO, USB-Kabel, die Lampe (hier LAMPE2)</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Multimeter richtig einstellen</h3>
+      <ul>
+        <li><b>Schwarze</b> Messleitung immer in die Buchse <b>COM</b>, <b>rote</b> in die Buchse mit <b>V Ω</b>. <b>Nie</b> in die Buchse <b>A</b> oder <b>mA</b>: In diesem Test misst du Strom nur am Netzteil-Display.</li>
+        <li><b>Gleichspannung:</b> Drehschalter auf <b>V⎓</b> (gerader Strich, nicht die Welle ~), Bereich <b>20 V</b>.</li>
+        <li><b>Widerstand:</b> Drehschalter auf <b>Ω</b>, Bereich <b>20 k</b>. „1“ oder „OL“ heißt: unendlich, keine Verbindung.</li>
+        <li><b>Diodentest:</b> Symbol ▶| (oft zusammen mit dem Piepser). Zeigt die Durchlassspannung in Volt.</li>
+        <li><b>Durchgang:</b> Piepser-Symbol. Piept bei einer Verbindung unter ca. 50 Ω.</li>
+        <li>Widerstand, Diode und Durchgang nur messen, wenn <b>kein Strom</b> an der Platine ist.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Labornetzteil: Spannung und Strombegrenzung einstellen</h3>
+    <ol>
+      <li>Ausgang <b>aus</b> (Taste „Output“ oder Netzteil noch nicht verbunden).</li>
+      <li><b>Spannung</b> einstellen, z. B. 5,00 V. Die Anzeige zeigt die eingestellte Spannung.</li>
+      <li><b>Strombegrenzung</b> einstellen. Zeigt dein Netzteil den eingestellten Strom an (oft per Taste „Set“ oder solange der Ausgang aus ist), stell ihn direkt ein. Sonst so: Stromregler ganz nach links, die beiden Ausgangsleitungen (rot und schwarz) miteinander verbinden, Ausgang ein, Stromregler aufdrehen, bis die Anzeige den gewünschten Strom zeigt, Ausgang aus, Leitungen trennen. Bei einem Labornetzteil ist dieser kurze Kurzschluss gewollt und harmlos.</li>
+      <li>Die Begrenzung ist deine Sicherung: Zieht die Platine mehr, regelt das Netzteil die Spannung herunter und die <b>CC-Lampe</b> (Constant Current) geht an. <b>CC-Lampe an heißt immer: sofort Ausgang aus und Fehler suchen.</b> In keinem Schritt dieser Anleitung darf CC aufleuchten.</li>
+      <li><b>Rot = Plus (+5 V)</b>, <b>Schwarz = Minus (GND)</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="karte">
+  <h2>2 · Die Platine: wo ist was</h2>
+  <div class="grid2">
+    <div class="panel" style="display:flex;justify-content:center">
+<svg viewBox="0 0 522 482" role="img" aria-label="Platine von der Bauteilseite mit Messpunkten" style="width:100%;max-width:560px;height:auto">
+<rect x="28" y="28" width="426" height="426" rx="6" style="fill:var(--pcb);stroke:var(--pcb-edge);stroke-width:2"/>
+<text x="46" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">1</text>
+<text x="72" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">2</text>
+<text x="98" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">3</text>
+<text x="124" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">4</text>
+<text x="150" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">5</text>
+<text x="176" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">6</text>
+<text x="202" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">7</text>
+<text x="228" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">8</text>
+<text x="254" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">9</text>
+<text x="280" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">10</text>
+<text x="306" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">11</text>
+<text x="332" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">12</text>
+<text x="358" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">13</text>
+<text x="384" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">14</text>
+<text x="410" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">15</text>
+<text x="436" y="22" text-anchor="middle" font-size="10" style="fill:var(--muted)">16</text>
+<text x="18" y="50" text-anchor="middle" font-size="10" style="fill:var(--muted)">A</text>
+<text x="18" y="76" text-anchor="middle" font-size="10" style="fill:var(--muted)">B</text>
+<text x="18" y="102" text-anchor="middle" font-size="10" style="fill:var(--muted)">C</text>
+<text x="18" y="128" text-anchor="middle" font-size="10" style="fill:var(--muted)">D</text>
+<text x="18" y="154" text-anchor="middle" font-size="10" style="fill:var(--muted)">E</text>
+<text x="18" y="180" text-anchor="middle" font-size="10" style="fill:var(--muted)">F</text>
+<text x="18" y="206" text-anchor="middle" font-size="10" style="fill:var(--muted)">G</text>
+<text x="18" y="232" text-anchor="middle" font-size="10" style="fill:var(--muted)">H</text>
+<text x="18" y="258" text-anchor="middle" font-size="10" style="fill:var(--muted)">I</text>
+<text x="18" y="284" text-anchor="middle" font-size="10" style="fill:var(--muted)">J</text>
+<text x="18" y="310" text-anchor="middle" font-size="10" style="fill:var(--muted)">K</text>
+<text x="18" y="336" text-anchor="middle" font-size="10" style="fill:var(--muted)">L</text>
+<text x="18" y="362" text-anchor="middle" font-size="10" style="fill:var(--muted)">M</text>
+<text x="18" y="388" text-anchor="middle" font-size="10" style="fill:var(--muted)">N</text>
+<text x="18" y="414" text-anchor="middle" font-size="10" style="fill:var(--muted)">O</text>
+<text x="18" y="440" text-anchor="middle" font-size="10" style="fill:var(--muted)">P</text>
+<circle cx="46" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="46" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="72" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="98" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="124" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="150" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="176" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="202" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="228" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="254" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="280" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="306" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="332" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="358" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="384" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="410" r="2.2" style="fill:var(--hole)"/>
+<circle cx="46" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="72" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="98" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="124" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="150" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="176" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="202" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="228" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="254" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="280" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="306" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="332" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="358" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="384" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="410" cy="436" r="2.2" style="fill:var(--hole)"/>
+<circle cx="436" cy="436" r="2.2" style="fill:var(--hole)"/>
+<line x1="124" y1="124" x2="124" y2="176" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="124" cy="124" r="3.6" style="fill:var(--solder)"/>
+<circle cx="124" cy="176" r="3.6" style="fill:var(--solder)"/>
+<rect x="119.0" y="141.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="102.0" y="154.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R6</text>
+<line x1="228" y1="150" x2="228" y2="202" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="228" cy="150" r="3.6" style="fill:var(--solder)"/>
+<circle cx="228" cy="202" r="3.6" style="fill:var(--solder)"/>
+<rect x="223.0" y="167.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="236.0" y="180.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R7</text>
+<line x1="176" y1="228" x2="176" y2="254" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="176" cy="228" r="3.6" style="fill:var(--solder)"/>
+<circle cx="176" cy="254" r="3.6" style="fill:var(--solder)"/>
+<rect x="171.0" y="232.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="184.0" y="245.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R5</text>
+<line x1="228" y1="306" x2="228" y2="332" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="228" cy="306" r="3.6" style="fill:var(--solder)"/>
+<circle cx="228" cy="332" r="3.6" style="fill:var(--solder)"/>
+<rect x="223.0" y="310.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="206.0" y="323.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R1</text>
+<line x1="384" y1="306" x2="384" y2="332" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="384" cy="306" r="3.6" style="fill:var(--solder)"/>
+<circle cx="384" cy="332" r="3.6" style="fill:var(--solder)"/>
+<rect x="379.0" y="310.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="392.0" y="323.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R2</text>
+<line x1="150" y1="254" x2="150" y2="384" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="150" cy="254" r="3.6" style="fill:var(--solder)"/>
+<circle cx="150" cy="384" r="3.6" style="fill:var(--solder)"/>
+<rect x="145.0" y="310.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="128.0" y="323.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R3</text>
+<line x1="306" y1="254" x2="306" y2="384" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="306" cy="254" r="3.6" style="fill:var(--solder)"/>
+<circle cx="306" cy="384" r="3.6" style="fill:var(--solder)"/>
+<rect x="301.0" y="310.0" width="10" height="18" rx="3" style="fill:var(--res);stroke:var(--res-edge)"/>
+<text x="314.0" y="323.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">R4</text>
+<line x1="254" y1="202" x2="254" y2="254" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="254" cy="202" r="3.6" style="fill:var(--solder)"/>
+<circle cx="254" cy="254" r="3.6" style="fill:var(--solder)"/>
+<rect x="249.0" y="219.0" width="10" height="18" rx="3" style="fill:var(--kerko);stroke:var(--res-edge)"/>
+<text x="262.0" y="232.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">C1</text>
+<line x1="176" y1="124" x2="176" y2="150" style="stroke:var(--leg);stroke-width:2.5"/>
+<circle cx="176" cy="124" r="3.6" style="fill:var(--solder)"/>
+<circle cx="176" cy="150" r="3.6" style="fill:var(--solder)"/>
+<rect x="171.0" y="128.0" width="10" height="18" rx="3" style="fill:var(--kerko);stroke:var(--res-edge)"/>
+<text x="184.0" y="135.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">C3</text>
+<line x1="202" y1="150" x2="202" y2="202" style="stroke:var(--leg);stroke-width:2.5"/>
+<rect x="197" y="167.0" width="10" height="18" rx="3" style="fill:#c9443a"/>
+<rect x="197" y="167.0" width="10" height="4" style="fill:#222"/>
+<text x="210" y="180.0" font-size="10.5" font-weight="700" style="fill:var(--fg)">D1</text>
+<circle cx="384" cy="228" r="27" style="fill:var(--elko);opacity:.88"/>
+<path d="M 357 228 A 27 27 0 0 1 411 228" style="fill:none;stroke:var(--elko-band);stroke-width:5;opacity:.9"/>
+<text x="384" y="233" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">C2</text>
+<text x="384" y="216" text-anchor="middle" font-size="12" font-weight="700" style="fill:#222">−</text>
+<line x1="436" y1="176" x2="436" y2="332" style="stroke:var(--wire);stroke-width:4;stroke-linecap:round"/>
+<text x="446" y="258.0" font-size="10.5" font-weight="700" style="fill:var(--wire)">Br1</text>
+<rect x="297" y="138" width="18" height="76" rx="3" style="fill:var(--fet)"/>
+<rect x="315" y="138" width="8" height="76" style="fill:var(--tab)"/>
+<text x="306" y="134" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:var(--fg)">Q1</text>
+<text x="306" y="154" text-anchor="middle" font-size="10" font-weight="700" style="fill:#fff">G</text>
+<text x="306" y="180" text-anchor="middle" font-size="10" font-weight="700" style="fill:#fff">D</text>
+<text x="306" y="206" text-anchor="middle" font-size="10" font-weight="700" style="fill:#fff">S</text>
+<rect x="62" y="164" width="20" height="76" rx="3" style="fill:#f2f2ee;stroke:#888"/>
+<circle cx="72" cy="176" r="3.5" style="fill:var(--solder)"/>
+<text x="58" y="180" text-anchor="end" font-size="9.5" font-weight="700" style="fill:var(--fg)">DATA</text>
+<circle cx="72" cy="202" r="3.5" style="fill:var(--solder)"/>
+<text x="58" y="206" text-anchor="end" font-size="9.5" font-weight="700" style="fill:var(--fg)">GND</text>
+<circle cx="72" cy="228" r="3.5" style="fill:var(--solder)"/>
+<text x="58" y="232" text-anchor="end" font-size="9.5" font-weight="700" style="fill:var(--fg)">5V</text>
+<text x="72" y="160" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:var(--fg)">J1</text>
+<g><circle cx="284" cy="150" r="9" style="fill:var(--crit)"/><text x="284" y="153.5" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:#fff">G</text></g>
+<g><circle cx="284" cy="176" r="9" style="fill:var(--crit)"/><text x="284" y="179.5" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:#fff">D</text></g>
+</svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p>Ansicht von der <b>Bauteilseite</b>, Reihe A oben, Spalte 1 links (so wie du es beim Aufbau mit Bleistift angeschrieben hast). Die 8 IR-LEDs sind nicht eingezeichnet.</p>
+      <ul>
+        <li><b>J1</b> (Stecker, links): oben <b>DATA</b>, Mitte <b>GND</b>, unten <b>5V</b>.</li>
+        <li><b>Q1</b> (MOSFET, Spalte 11): Das <b>obere Bein</b> (Reihe E) ist das <b>Gate</b> <span class="pill crit">G</span>, das <b>mittlere</b> (Reihe F) der <b>Drain</b> <span class="pill crit">D</span>, das <b>untere</b> (Reihe G) die Source = GND.</li>
+        <li><b>Streifen E</b> ist auf ganzer Länge das Gate (keine Unterbrechung). In Teil B lötest du dort vorübergehend einen Widerstand in das freie Loch <b>E3</b>.</li>
+        <li><b>R1–R4</b> (27 Ω): je einer pro LED-Strang. Die Spannung über einem dieser Widerstände verrät den Strom in seinem Strang: <span class="mono">Strom = Spannung ÷ 27 Ω</span>, also 1 V ≈ 37 mA, 2 V ≈ 74 mA.</li>
+        <li><b>GND-Bezug</b> für alle Spannungsmessungen ist die schwarze Klemme des Netzteils (Teil B) bzw. die GND-Ader des Kabels (Teil C). Die schwarze Multimeter-Spitze klemmst du dort an.</li>
+      </ul>
+      <table>
+        <tr><th>Strang</th><th>LEDs</th><th>Widerstand</th><th>Löcher</th></tr>
+        <tr><td>1</td><td>LED1a, 1b (TSAL6100)</td><td>R1, stehend</td><td class="mono">K8 → L8</td></tr>
+        <tr><td>2</td><td>LED2a, 2b (TSAL6100)</td><td>R2, stehend</td><td class="mono">K14 → L14</td></tr>
+        <tr><td>3</td><td>LED3a, 3b (TSAL6200)</td><td>R3, liegend</td><td class="mono">I5 → N5</td></tr>
+        <tr><td>4</td><td>LED4a, 4b (TSAL6200)</td><td>R4, liegend</td><td class="mono">I11 → N11</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- A -->
+<section id="teilA">
+  <h2>A · Stromlos messen</h2>
+  <p>Nichts angeschlossen, kein Netzteil, keine Lampe. Hier findest du Kurzschlüsse und falsch herum eingelötete Teile, bevor Strom fließt.</p>
+
+  <div class="step"><div class="nr">A0</div>
+    <h3>Sichtprüfung und Kabel</h3>
+    <ol>
+      <li>Lötseite mit Lupe und hellem Licht ansehen: keine Zinnbrücken zwischen zwei Kupferstreifen, alle 6 Unterbrechungen (F5, H7, J9, K9, M10, N9) sauber durch, keine Drahtreste.</li>
+      <li>Polung ansehen: C2 mit dem hellen Streifen (Minus) zu Reihe G, D1 mit dem Ring nach oben (Reihe E), Q1 Beschriftung nach links, Metallfahne berührt nichts.</li>
+      <li><b>Kabel:</b> Multimeter auf Durchgang. Eine Spitze in die Buchse des JST-Steckers (Kontakt für Kontakt), die andere an die Adern am anderen Ende. Notiere, welche Aderfarbe an welchem Kontakt liegt. Der Stecker sitzt so auf J1, dass oben DATA, Mitte GND, unten 5V ist. Mit Klebeband an den freien Enden beschriften: <b>DATA</b>, <b>GND</b>, <b>5V</b>.</li>
+      <li>Kabel auf J1 stecken.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> keine Brücken, Polung stimmt, jede Ader piept mit genau einem Kontakt.</p>
+  </div>
+
+  <div class="step"><div class="nr">A1</div>
+    <h3>Kein Kurzschluss zwischen 5V und GND</h3>
+    <ol>
+      <li>Multimeter auf <b>Ω, 20 k</b> (oder größer, falls vorhanden 2 M).</li>
+      <li>Rot an die Ader <b>5V</b>, Schwarz an <b>GND</b>. Ein paar Sekunden warten.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Der Wert steigt langsam an (C2 lädt sich über das Messgerät auf) und endet bei „1“ / „OL“ oder sehr hoch (über 100 kΩ).</p>
+    <p class="stop"><b>Stopp:</b> unter 1 kΩ und bleibt dort, oder 0 Ω: Kurzschluss. Nicht weitermachen, siehe Fehlersuche.</p>
+  </div>
+
+  <div class="step"><div class="nr">A2</div>
+    <h3>DATA ist von GND getrennt</h3>
+    <ol><li>Ω-Bereich lassen. Rot an <b>DATA</b>, Schwarz an <b>GND</b>.</li></ol>
+    <p class="soll"><b>Soll:</b> „1“ / „OL“ (kurz kann ein Wert aufblitzen, weil C3 sich lädt).</p>
+    <p class="stop"><b>Stopp:</b> ein fester Wert unter 1 MΩ: Brücke zwischen den Streifen D/E/F oder C3 defekt.</p>
+  </div>
+
+  <div class="step"><div class="nr">A3</div>
+    <h3>Gate-Widerstand R7</h3>
+    <ol><li>Ω, Bereich 20 k. Rot an das <b>obere Bein von Q1</b> (Gate, <span class="pill crit">G</span>), Schwarz an <b>GND</b>.</li></ol>
+    <p class="soll"><b>Soll:</b> 9,5–10,5 kΩ.</p>
+    <p class="stop"><b>Stopp:</b> 0 Ω oder fast 0: Gate hat Schluss nach GND. „OL“: R7 nicht verbunden. Deutlich unter 9 kΩ: Diode D1 falsch herum.</p>
+  </div>
+
+  <div class="step"><div class="nr">A4</div>
+    <h3>Klemmdiode D1</h3>
+    <ol>
+      <li>Multimeter auf <b>Diodentest ▶|</b>.</li>
+      <li>Rot an <b>GND</b>, Schwarz an das <b>obere Bein von Q1</b> (Gate). Wert notieren, du brauchst ihn in Schritt C5.</li>
+      <li>Messspitzen tauschen (Rot ans Gate, Schwarz an GND).</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> erste Messung 0,15–0,40 V. Getauscht: „OL“ (oder ein Wert über 1 V; manche Geräte zeigen hier R7 mit an).</p>
+    <p class="stop"><b>Stopp:</b> beide Richtungen „OL“: D1 nicht verlötet. Erste Messung „OL“, getauschte ca. 0,3 V: D1 falsch herum.</p>
+  </div>
+
+  <div class="step"><div class="nr">A5</div>
+    <h3>Drain-Brücke Br1</h3>
+    <ol><li>Multimeter auf <b>Durchgang</b>. Eine Spitze an das <b>mittlere Bein von Q1</b> (Drain, <span class="pill crit">D</span>), die andere an das untere Ende der blauen Drahtbrücke Br1 (Loch L16).</li></ol>
+    <p class="soll"><b>Soll:</b> piept (ca. 0 Ω).</p>
+    <p class="stop"><b>Stopp:</b> kein Piepen: Br1 oder Q1 schlecht verlötet. Die LEDs würden später nie leuchten.</p>
+  </div>
+</section>
+
+<!-- B -->
+<section id="teilB">
+  <h2>B · Labornetzteil, Platine allein</h2>
+  <p>Jetzt bekommt die Platine Strom vom Labornetzteil, mit kleiner Strombegrenzung. Du prüfst zuerst, dass im Ruhezustand nichts leuchtet und nichts Strom zieht, dann schaltest du die LEDs probeweise <b>mit Gleichstrom</b> ein: zuerst mit niedriger Spannung, bei der selbst ein Lötfehler nichts kaputt machen kann, danach mit den echten 5 V. So prüfst du jeden der vier Stränge einzeln.</p>
+
+  <div class="step"><div class="nr">B1</div>
+    <h3>Ruhestrom bei 5 V</h3>
+    <ol>
+      <li>Netzteil: <b>5,00 V</b>, Strombegrenzung <b>0,05 A</b> (50 mA). Ausgang aus.</li>
+      <li>Rote Krokoklemme an die Ader <b>5V</b>, schwarze an <b>GND</b>. Die Ader <b>DATA</b> mit Klebeband isolieren, sie bleibt frei.</li>
+      <li>Ausgang ein. Auf das Strom-Display schauen.</li>
+      <li>Handykamera auf die LEDs halten.</li>
+      <li>Nach 30 s vorsichtig mit dem Finger fühlen: Q1, R1–R4, C2.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Strom springt kurz hoch (C2 lädt) und fällt auf <b>0,00 A</b> (höchstens 0,01 A). Spannung bleibt 5,00 V, CC-Lampe aus. Kamera: alles dunkel. Nichts warm.</p>
+    <p class="stop"><b>Stopp:</b> CC-Lampe an oder Spannung bricht ein: Kurzschluss, Ausgang aus. LEDs leuchten in der Kamera: Q1 leitet, obwohl er nicht soll (Fehlersuche „LEDs leuchten ohne Signal“).</p>
+  </div>
+
+  <div class="step"><div class="nr">B2</div>
+    <h3>Spannungen im Ruhezustand</h3>
+    <ol>
+      <li>Ausgang bleibt ein. Multimeter auf <b>V⎓, 20 V</b>. Schwarze Spitze an die schwarze Netzteilklemme (GND).</li>
+      <li>Rot an das <b>obere Bein von Q1</b> (Gate).</li>
+      <li>Rot an das <b>mittlere Bein von Q1</b> (Drain).</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Gate <b>0,00 V</b>. Drain irgendwo zwischen ca. <b>1,5 und 5 V</b> (die LEDs sind aus; das Messgerät zieht ein winziges bisschen Strom, deshalb ist der Wert nicht genau 5 V).</p>
+    <p class="stop"><b>Stopp:</b> Gate über 1 V: Brücke zum 5-V-Streifen. Drain nahe 0 V: Q1 leitet oder Drain hat Schluss nach GND.</p>
+  </div>
+
+  <div class="step"><div class="nr">B3</div>
+    <h3>Sicherheitstest: DATA dauerhaft auf 5 V (Test T2)</h3>
+    <p>Das simuliert den Fall, dass der Controller abstürzt und DATA fest auf High hängen bleibt. Die Schaltung muss das abfangen.</p>
+    <ol>
+      <li>Ausgang bleibt ein (5,00 V, 0,05 A).</li>
+      <li>Einen der <b>Reserve-Widerstände 100 Ω</b> mit zwei Krokoklemmen zwischen die Ader <b>DATA</b> und die Ader <b>5V</b> klemmen (Klebeband an DATA vorher ab).</li>
+      <li>Strom-Display und Kamera beobachten. Gate messen (Schwarz an GND, Rot an oberes Bein von Q1).</li>
+      <li>Widerstand wieder abnehmen, DATA wieder isolieren.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Beim Anklemmen höchstens ein ganz kurzes Zucken. Danach Strom <b>0,00 A</b>, Kamera dunkel, Gate <b>0,00 V</b>.</p>
+    <p class="stop"><b>Stopp:</b> LEDs leuchten dauerhaft oder Strom bleibt über 0,01 A: C3 hat Schluss oder ist überbrückt (Fehlersuche).</p>
+  </div>
+
+  <div class="step"><div class="nr">B4</div>
+    <h3>Gate-Hilfsdraht einlöten</h3>
+    <p>Um die LEDs ohne Controller einzuschalten, legst du das Gate über einen Widerstand direkt an die Versorgung. Normalerweise sperrt C3 genau das; deshalb kommt der Widerstand direkt auf den Gate-Streifen.</p>
+    <ol>
+      <li><b>Ausgang aus.</b> Krokoklemmen von der Platine abnehmen.</li>
+      <li>Den <b>zweiten Reserve-Widerstand 100 Ω</b> mit einem Bein von der Bauteilseite in das freie Loch <b>E3</b> stecken und auf der Lötseite kurz anlöten. Das andere Bein steht frei nach oben.</li>
+      <li>Kontrolle: Multimeter auf Durchgang, eine Spitze an das <b>eingelötete</b> Bein des Widerstands (Lötstelle E3 auf der Lötseite), die andere an das obere Bein von Q1: <b>piept</b>. Damit ist sicher, dass E3 auf dem Gate-Streifen liegt.</li>
+      <li>Ist E3 bei deinem Zuschnitt nicht vorhanden, nimm ein anderes freies Loch in Reihe E (z. B. E10) und prüf es genauso.</li>
+    </ol>
+  </div>
+
+  <div class="step"><div class="nr">B5</div>
+    <h3>LEDs einschalten mit 3,5 V (gefahrlose Vorprobe)</h3>
+    <p>Bei 3,5 V fließt so wenig Strom, dass auch eine kurzgeschlossene oder falsch gepolte LED nichts kaputt macht. Erst wenn hier alle Stränge stimmen, kommen die 5 V.</p>
+    <ol>
+      <li>Netzteil: <b>3,50 V</b>, Strombegrenzung <b>0,25 A</b>. Ausgang aus.</li>
+      <li>Krokoklemmen wieder an: Rot an <b>5V</b>, Schwarz an <b>GND</b>. Eine dritte Krokoleitung vom <b>freien Bein des Gate-Widerstands</b> an die Ader <b>5V</b> (bzw. an die rote Netzteilklemme). DATA bleibt isoliert.</li>
+      <li>Ausgang ein. Strom ablesen. Kamera: Alle <b>8</b> LEDs müssen lila leuchten. Zähl nach.</li>
+      <li>Multimeter <b>V⎓ 20 V</b>. Spannung direkt <b>über jedem Widerstand</b> messen, je eine Spitze an jedes Bein: <b>R1, R2, R3, R4</b>. Notieren.</li>
+      <li>Drain messen: Schwarz an GND, Rot an mittleres Bein von Q1.</li>
+      <li>Ausgang aus.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Strom <b>0,10–0,22 A</b>, CC-Lampe aus. Alle 8 LEDs leuchten. Über R1–R4 je <b>0,5–1,5 V</b>, alle vier ungefähr gleich (TSAL6100 und TSAL6200 dürfen etwas abweichen). Drain unter <b>0,2 V</b>.</p>
+    <p class="stop"><b>Stopp:</b> über einem Widerstand <b>unter 0,2 V</b>: Dieser Strang ist unterbrochen (beide LEDs dunkel). Über einem Widerstand <b>über 1,8 V</b>: In diesem Strang ist eine LED kurzgeschlossen oder überbrückt. Drain über 0,5 V: Q1 schaltet nicht richtig durch. In jedem Fall: nicht auf 5 V gehen, erst reparieren.</p>
+  </div>
+
+  <div class="step"><div class="nr">B6</div>
+    <h3>LEDs einschalten mit 5 V (Volllast)</h3>
+    <ol>
+      <li>Netzteil: <b>5,00 V</b>, Strombegrenzung <b>0,40 A</b>. Klemmen wie in B5.</li>
+      <li>Ausgang ein. Strom ablesen, Kamera: alle 8 LEDs.</li>
+      <li>Wieder die Spannung <b>über R1, R2, R3, R4</b> und am Drain messen.</li>
+      <li>Optional Wärmetest (T10): 60 Sekunden eingeschaltet lassen, dann Ausgang aus und mit dem Finger LEDs, R1–R4 und Q1 fühlen.</li>
+      <li>Ausgang aus.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Strom <b>0,27–0,34 A</b>, CC-Lampe aus. Über R1–R4 je <b>1,8–2,3 V</b> (das sind 67–85 mA pro Strang). Drain unter <b>0,2 V</b>. Nach 60 s: alles höchstens handwarm.</p>
+    <p class="stop"><b>Stopp:</b> CC-Lampe an (Strom über 0,40 A) oder ein Widerstand über 2,5 V: sofort aus, Fehlersuche. Etwas wird richtig heiß: aus.</p>
+    <p class="note">Diese Dauer-Ein-Probe ist der ungünstigste Fall, für den die Platine ausgelegt ist (Kap. 7.2 der Hauptanleitung). Im Betrieb sind die LEDs nur kurz und mit 50 % Tastverhältnis an.</p>
+  </div>
+
+  <div class="step"><div class="nr">B7</div>
+    <h3>Hilfsdraht wieder entfernen und Gegenprobe</h3>
+    <ol>
+      <li>Ausgang aus, alle Klemmen ab.</li>
+      <li>Den Gate-Widerstand aus <b>E3</b> auslöten. Loch und Streifen ansehen: kein Zinn zum Nachbarstreifen D oder F.</li>
+      <li>Schritt <b>A3</b> wiederholen (Gate–GND).</li>
+      <li>Schritt <b>B1</b> wiederholen (Ruhestrom bei 5 V, 0,05 A).</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> wieder 9,5–10,5 kΩ und 0,00 A, Kamera dunkel. Die Platine ist jetzt elektrisch geprüft.</p>
+  </div>
+</section>
+
+<!-- C -->
+<section id="teilC">
+  <h2>C · An der Lampe mit Testfirmware</h2>
+  <p>Jetzt erzeugt der Controller der Lampe das echte 38-kHz-Signal. Die Testfirmware startet mit <b>allem aus</b>. Jede Taste im Serial Monitor schaltet genau einen Schritt zu, <kbd>0</kbd> schaltet jederzeit alles ab (auch den Strom zur Platine). Die Befehle sind beim Tippen sofort aktiv, Enter ist nicht nötig.</p>
+  <div class="panel scroll">
+    <table>
+      <tr><th>Taste</th><th>Wirkung</th></tr>
+      <tr><td><kbd>0</kbd></td><td>Alles aus: Kanal 2 stromlos, DATA Low, Schleife stopp</td></tr>
+      <tr><td><kbd>1</kbd></td><td>Strom auf Kanal 2 ein (Platine bekommt 5 V, DATA bleibt Low)</td></tr>
+      <tr><td><kbd>2</kbd></td><td>DATA dauerhaft High an/aus (Sicherheitstest, Messung)</td></tr>
+      <tr><td><kbd>3</kbd></td><td>Ein Trägerstoß von 300 ms (Kameratest)</td></tr>
+      <tr><td><kbd>4</kbd></td><td>Testschleife an/aus: alle 1,5 s ein PixMob-Befehl (Rot, Grün, Blau, Weiß, roter Blitz mit Ausblenden, Cyan-Fade, Magenta 50 %, Gelb 16 %, Do Reset)</td></tr>
+      <tr><td><kbd>c</kbd></td><td>Zufalls-Schleife an/aus: nur „Magenta 50 %“ und „Gelb 16 %“ abwechselnd, alle 1,5 s</td></tr>
+      <tr><td><kbd>5</kbd></td><td>Genau einen Befehl senden (der nächste aus der Liste)</td></tr>
+      <tr><td><kbd>r</kbd></td><td>„Do Reset“ senden (Bänder aus)</td></tr>
+      <tr><td><kbd>d</kbd></td><td>Sendeleistung weiterschalten: 50 → 25 → 10 % Tastverhältnis</td></tr>
+      <tr><td><kbd>w</kbd></td><td>Strip an Kanal 1 voll weiß an/aus (Last für Messung C5)</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Hilfe und aktueller Zustand</td></tr>
+    </table>
+  </div>
+
+  <div class="step"><div class="nr">C1</div>
+    <h3>Testfirmware aufspielen</h3>
+    <ol>
+      <li>Lampe stromlos. Den <b>zweiten LED-Strip von Kanal 2</b> der YULC abstecken (Kanal 1 bleibt dran). Das IR-Kabel in Kanal 2 stecken, <b>Platine noch nicht anstecken</b>.</li>
+      <li>Lampe per USB an den PC. In VS Code unten das PlatformIO-Terminal öffnen und eingeben:
+<pre>pio run -e pixmobtest -t upload --upload-port COM10
+pio device monitor -e pixmobtest --port COM10</pre>
+        (LAMPE2 = COM10. Für LAMPE1: in <code>platformio.ini</code> beim Env <code>pixmobtest</code> <code>-D LAMPE2</code> durch <code>-D LAMPE1</code> ersetzen und COM11 nehmen.)</li>
+      <li>Im Monitor erscheint die Befehlsliste.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Zeile <code>Selbsttest Kodierung: OK (80 5A 21 26 21 5A)</code>, darunter die Hilfe mit <code>Kanal 2 aus | DATA Low</code>.</p>
+    <p class="stop"><b>Stopp:</b> „FEHLER“: Firmware nicht verwenden, Bescheid geben.</p>
+  </div>
+
+  <div class="step"><div class="nr">C2</div>
+    <h3>Kabel an der Lampe prüfen (ohne Platine)</h3>
+    <ol>
+      <li><kbd>1</kbd> drücken (Kanal 2 Strom ein).</li>
+      <li>Multimeter <b>V⎓ 20 V</b>. Am freien JST-Stecker messen: Schwarz in den Mittelkontakt (GND), Rot in den Kontakt, an dem auf J1 <b>5V</b> landet.</li>
+      <li>Rot in den <b>DATA</b>-Kontakt.</li>
+      <li><kbd>2</kbd> drücken (DATA High), DATA noch einmal messen. Dann <kbd>2</kbd> (wieder Low) und <kbd>0</kbd>.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> 5V-Kontakt <b>4,8–5,2 V</b> (Plus, kein Minuszeichen). DATA <b>0 V</b>, nach <kbd>2</kbd> ca. <b>4,9 V</b>.</p>
+    <p class="stop"><b>Stopp:</b> Minuszeichen vor dem Wert oder die 5 V liegen an einem anderen Kontakt: Kabel ist an der Lampe anders belegt. <b>Nicht anstecken</b>, sonst wird C2 verpolt. Kabel umbauen.</p>
+  </div>
+
+  <div class="step"><div class="nr">C3</div>
+    <h3>Platine anstecken, Strom ein, Sicherheitstest</h3>
+    <ol>
+      <li>Nach <kbd>0</kbd> die Platine auf das Kabel stecken.</li>
+      <li><kbd>1</kbd>: Kamera auf die LEDs.</li>
+      <li><kbd>2</kbd> (DATA High): Kamera auf die LEDs. Multimeter: Gate (oberes Bein Q1) gegen GND (Mittelkontakt J1 bzw. GND-Ader).</li>
+      <li><kbd>2</kbd> (wieder Low).</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> In beiden Fällen dunkel, Gate 0,00 V.</p>
+  </div>
+
+  <div class="step"><div class="nr">C4</div>
+    <h3>Erstes echtes Signal: Trägerstoß</h3>
+    <ol>
+      <li>Kamera auf die LEDs richten, dann <kbd>3</kbd>.</li>
+      <li>Mehrmals wiederholen, bis du alle 8 LEDs gesehen hast. Mit <kbd>d</kbd> auf 10 % schalten und noch einmal <kbd>3</kbd>: Die LEDs werden in der Kamera schwächer. Danach <kbd>d</kbd> bis wieder 50 %.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> 0,3 s lila Leuchten aller 8 LEDs, bei 10 % sichtbar schwächer.</p>
+    <p class="stop"><b>Stopp:</b> nichts zu sehen, obwohl B6 funktioniert hat: Fehlersuche „Signal kommt nicht an“.</p>
+  </div>
+
+  <div class="step"><div class="nr">C5</div>
+    <h3>Gate-Spannung unter Last (Test T3)</h3>
+    <p>Der MOSFET braucht mindestens 4,5 V am Gate, um voll durchzuschalten. Die Gate-Spannung ist die DATA-Spannung minus die Spannung an D1. Geprüft wird bei voller Last auf der Lampe, weil dann die 5 V der YULC am tiefsten sind.</p>
+    <ol>
+      <li><kbd>w</kbd>: Strip an Kanal 1 wird voll weiß.</li>
+      <li><kbd>2</kbd>: DATA High. DATA am Stecker messen (Schwarz GND, Rot DATA). Wert notieren.</li>
+      <li><kbd>2</kbd> und <kbd>w</kbd> wieder aus.</li>
+      <li>Rechnen: <span class="mono">Gate-Spannung = DATA-Wert − Diodentest-Wert aus A4</span>.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Ergebnis mindestens <b>4,5 V</b> (z. B. 4,85 V − 0,30 V = 4,55 V).</p>
+    <p class="note">Liegt es knapp darunter, sendet die Platine trotzdem, nur mit etwas weniger Leistung (Kap. 7.14). Notier den Wert; dann wird über einen anderen MOSFET (IRLML6344) entschieden.</p>
+  </div>
+
+  <div class="step"><div class="nr">C6</div>
+    <h3>Testschleife mit PixMob-Befehlen</h3>
+    <ol>
+      <li><kbd>4</kbd>: Die Schleife läuft. Im Monitor steht zu jedem Befehl Name, Bytes und Dauer. Der Strip an Kanal 1 zeigt gedimmt die Farbe, die die Bänder gerade zeigen sollten.</li>
+      <li>Kamera: kurzes Flackern alle 1,5 s.</li>
+      <li>Hast du PixMob-Armbänder: in ca. 1 m Abstand vor die Lampe halten. Die Farbe des Bandes mit dem Strip vergleichen. Bei „Magenta 50 %“ reagiert nur etwa jedes zweite Band, bei „Gelb 16 %“ nur wenige. Jedes Band würfelt bei jedem Befehl neu: Mit nur einem Band bleibt es bei diesen beiden Befehlen also meistens dunkel.</li>
+      <li>Zufall gezielt prüfen: <kbd>c</kbd> sendet nur diese beiden Befehle abwechselnd. Ein einzelnes Band sollte in etwa 2 Minuten mehrmals Magenta und ein- bis zweimal Gelb zeigen.</li>
+      <li><kbd>4</kbd> stoppt die Schleife, <kbd>r</kbd> schaltet die Bänder aus, <kbd>0</kbd> schaltet alles ab.</li>
+    </ol>
+    <p class="soll"><b>Soll:</b> Bänder leuchten in der richtigen Farbe, Blitz und Ausblenden wie beschrieben.</p>
+    <p class="note">Reagieren die Bänder gar nicht, obwohl C4 funktioniert: Das Protokoll ist nachgebaut, nicht offiziell. Dann das Bandmodell notieren und Bescheid geben. Die Platine selbst ist in diesem Fall in Ordnung.</p>
+  </div>
+</section>
+
+<!-- D -->
+<section id="zurueck">
+  <h2>D · Zurück zur Show</h2>
+  <div class="box crit">
+    <p><b>Wichtig:</b> Die normale Show-Firmware schickt auf Kanal 2 noch LED-Daten für den zweiten Strip. Bleibt die IR-Platine dran, flackert sie dann ungewollt im Infrarot (ungefährlich, aber sinnlos). Solange die Show-Firmware die IR-Platine noch nicht kennt: <b>IR-Platine abstecken und den zweiten Strip wieder an Kanal 2</b>, dann die Show aufspielen.</p>
+  </div>
+<pre>pio run -e lampe2 -t upload --upload-port COM10</pre>
+  <p class="note">Für LAMPE1: <code>-e lampe1</code> und COM11. Hast du in <code>platformio.ini</code> auf <code>-D LAMPE1</code> umgestellt, kannst du das so lassen; es betrifft nur das Testprogramm.</p>
+</section>
+
+<!-- E -->
+<section id="fehler">
+  <h2>E · Fehlersuche</h2>
+  <div class="panel scroll">
+    <table>
+      <tr><th>Beobachtung</th><th>Wahrscheinliche Ursache</th><th>Was tun</th></tr>
+      <tr><td>A1: 5V–GND unter 1 kΩ, B1: CC-Lampe an</td><td>Zinnbrücke zwischen Streifen G (GND) und H/I (5 V), oder C2 verpolt bzw. defekt</td><td>Lötseite zwischen G/H und H/I absuchen, Brücke mit Entlötlitze entfernen. C2-Polung prüfen (Streifen = Minus = Reihe G).</td></tr>
+      <tr><td>A2 / B3: DATA hat Verbindung zu GND oder LEDs leuchten bei DATA High</td><td>Brücke zwischen D, E und F, oder C3 kurzgeschlossen bzw. sein Loch verfehlt</td><td>Streifen D, E, F nahe Spalte 4–8 prüfen. C3 muss in D6 und E6 sitzen.</td></tr>
+      <tr><td>A3: Gate–GND fast 0 Ω</td><td>Brücke E–F oder E–G, Q1-Bein mit Nachbarbein verzinnt</td><td>Q1-Lötstellen E11/F11/G11 genau ansehen, Abstand ist klein.</td></tr>
+      <tr><td>A3: deutlich unter 9 kΩ, A4: Werte vertauscht</td><td>D1 falsch herum (Ring muss oben bei E7 sein)</td><td>D1 umdrehen.</td></tr>
+      <tr><td>LEDs leuchten ohne Signal (B1)</td><td>Gate hat Verbindung zu 5 V, oder Q1 Drain–Source kurzgeschlossen</td><td>B2: Gate-Spannung messen. Gate 0 V und trotzdem Drain ≈ 0 V: Q1 defekt oder Brücke F–G.</td></tr>
+      <tr><td>B5/B6: ein Widerstand unter 0,2 V, 2 LEDs dunkel</td><td>Strang offen: eine LED falsch herum (langes Bein = Anode), kalte Lötstelle, Unterbrechung an falscher Stelle</td><td>Polung der beiden LEDs des Strangs prüfen (Tabelle in Kapitel 2). Unterbrechungen J9/K9 und M10/N9 nachmessen.</td></tr>
+      <tr><td>B5/B6: ein Widerstand deutlich höher als die anderen</td><td>Eine LED im Strang kurzgeschlossen (Zinnbrücke zwischen ihren Beinen bzw. Streifen)</td><td>Im Strang nach Brücke zwischen den Reihen I/J/K bzw. L/M/N suchen. Nicht mit 5 V weitermachen.</td></tr>
+      <tr><td>B5/B6: alle Widerstände 0 V, Drain ≈ Versorgung</td><td>Q1 schaltet nicht: Gate-Hilfsdraht nicht auf Streifen E, Q1-Source nicht an GND, Br1 offen</td><td>B4 Durchgangsprüfung wiederholen, A5 wiederholen, Q1-Source (unteres Bein, G11) prüfen.</td></tr>
+      <tr><td>C2: 5 V am falschen Kontakt oder negativ</td><td>Kabel an der Lampenseite anders belegt als J1</td><td>Kabel umcrimpen, sodass auf der Platine oben DATA, Mitte GND, unten 5V ankommt.</td></tr>
+      <tr><td>C4: Signal kommt nicht an (B6 war in Ordnung)</td><td>DATA-Ader unterbrochen, C3 oder R6 schlecht verlötet, Kanal 2 an der Lampe defekt</td><td>C2 wiederholen (DATA wird High?). Durchgang DATA-Ader → R6-Bein in F4 prüfen.</td></tr>
+      <tr><td>Monitor zeigt nichts</td><td>Falscher COM-Port oder Monitor zu spät geöffnet</td><td>Port im Geräte-Manager prüfen, <kbd>?</kbd> tippen, notfalls Reset-Taste der YULC.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- F -->
+<section id="protokoll">
+  <h2>F · Messprotokoll zum Ausdrucken</h2>
+  <p class="note">Platine: ______________ (LAMPE1 / LAMPE2) · Datum: ____________</p>
+  <div class="panel scroll">
+    <table>
+      <tr><th>Schritt</th><th>Messung</th><th>Soll</th><th>Ist</th></tr>
+      <tr><td>A1</td><td>5V–GND (Ω)</td><td>OL bzw. &gt; 100 kΩ</td><td class="ist"></td></tr>
+      <tr><td>A2</td><td>DATA–GND (Ω)</td><td>OL</td><td class="ist"></td></tr>
+      <tr><td>A3</td><td>Gate–GND (Ω)</td><td>9,5–10,5 kΩ</td><td class="ist"></td></tr>
+      <tr><td>A4</td><td>D1 Diodentest (Rot GND, Schwarz Gate)</td><td>0,15–0,40 V</td><td class="ist"></td></tr>
+      <tr><td>A5</td><td>Drain–Br1 (Durchgang)</td><td>piept</td><td class="ist"></td></tr>
+      <tr><td>B1</td><td>Ruhestrom 5 V</td><td>0,00 A, dunkel</td><td class="ist"></td></tr>
+      <tr><td>B2</td><td>Gate / Drain in Ruhe</td><td>0 V / 1,5–5 V</td><td class="ist"></td></tr>
+      <tr><td>B3</td><td>DATA über 100 Ω an 5 V: Strom, Gate</td><td>0,00 A, 0 V, dunkel</td><td class="ist"></td></tr>
+      <tr><td>B5</td><td>3,5 V: Gesamtstrom</td><td>0,10–0,22 A</td><td class="ist"></td></tr>
+      <tr><td>B5</td><td>3,5 V: U über R1 / R2 / R3 / R4</td><td>je 0,5–1,5 V</td><td class="ist"></td></tr>
+      <tr><td>B5</td><td>3,5 V: Drain</td><td>&lt; 0,2 V</td><td class="ist"></td></tr>
+      <tr><td>B6</td><td>5 V: Gesamtstrom</td><td>0,27–0,34 A</td><td class="ist"></td></tr>
+      <tr><td>B6</td><td>5 V: U über R1 / R2 / R3 / R4</td><td>je 1,8–2,3 V</td><td class="ist"></td></tr>
+      <tr><td>B6</td><td>5 V: Drain, Wärme nach 60 s</td><td>&lt; 0,2 V, handwarm</td><td class="ist"></td></tr>
+      <tr><td>B7</td><td>nach Ausbau Hilfsdraht: Gate–GND, Ruhestrom</td><td>≈ 10 kΩ, 0,00 A</td><td class="ist"></td></tr>
+      <tr><td>C1</td><td>Selbsttest Kodierung</td><td>OK</td><td class="ist"></td></tr>
+      <tr><td>C2</td><td>Kabel an Lampe: 5V / DATA Low / DATA High</td><td>4,8–5,2 V / 0 V / ≈ 4,9 V</td><td class="ist"></td></tr>
+      <tr><td>C3</td><td>Platine dran, DATA High: Licht, Gate</td><td>dunkel, 0 V</td><td class="ist"></td></tr>
+      <tr><td>C4</td><td>Trägerstoß: alle 8 LEDs</td><td>lila, 10 % schwächer</td><td class="ist"></td></tr>
+      <tr><td>C5</td><td>DATA High unter Last − Wert A4</td><td>≥ 4,5 V</td><td class="ist"></td></tr>
+      <tr><td>C6</td><td>Bänder reagieren (Modell notieren)</td><td>richtige Farben</td><td class="ist"></td></tr>
+    </table>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

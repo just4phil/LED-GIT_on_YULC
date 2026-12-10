@@ -6,6 +6,7 @@
 #include "guitarShapeFX.h"
 #include "fxPipeline.h"
 #include "colorSchemes.h"	// deviceColor(): Schemafarbe dieses Geräts für fxBlinderSchemeColor
+#include "pixmobShow.h"		// pixmobShow_partReset(): auch die PixMob-Befehle (fxPixmob) gehören zum Part
 //---------------------------------------------------------------------
 
 extern CRGB leds[NUMMATRIX];
@@ -1308,11 +1309,62 @@ uint8_t fxStepsDue(volatile unsigned int& counter, unsigned int stepMs) {
 }
 
 //==================================================================
+// PixMob-Automatik: Blinder und Strobo-Tor gehen von selbst auch an die Armbänder des Publikums (pixmobShow.h).
+//==================================================================
+// Läuft auf jedem Gerät mit (alle melden dieselben Blinder an), senden tut nur eine Lampe mit IR-Sender. Ausgewertet
+// werden ALLE Blinder des Parts - auch die, die nur auf Matrix oder Gitarre leuchten (Wunsch des Users, 10.12.2026).
+
+// Quelle für den Effekt, der gerade zeichnet: der Effekt der Ebene bekommt eine eigene (pixmobShow.h)
+uint8_t fxPixmobSource() {
+	return layerCapturing >= 0 ? PIXSRC_FX_LAYER : PIXSRC_FX;
+}
+
+// Helligste LED des Bildes: daran sieht man die Farbe, in der die Lampe gerade blitzt (für das Strobo-Tor)
+static CRGB brightestLed() {
+	CRGB best = CRGB::Black;
+	uint16_t bestSum = 0;
+	for (uint16_t i = 0; i < anz_LEDs; i++) {
+		uint16_t sum = (uint16_t)leds[i].r + leds[i].g + leds[i].b;
+		if (sum > bestSum) { bestSum = sum; best = leds[i]; }
+	}
+	return best;
+}
+
+static void pixmobAutoPipeline() {
+	if (!pixmobAutoOn()) return;
+	//--- Blinder: der Moment voller Helligkeit (atMs; im Raster jeder Treffer davon) ---
+	for (uint8_t i = 0; i < FX_BLINDER_SLOTS; i++) {
+		const BlinderMod& b = mod.blinder[i];
+		if (!b.lenMs || b.preMs) continue;	// leer, oder klingt nur noch aus dem Part davor aus (dort schon gesendet)
+		int32_t target = b.atMs;
+		if (b.every) pixmobNextHit(b.atMs, 60000UL * b.every, b.bpm, target);
+		// Verlauf wie in blinderLevelOf(): einblenden (attack), voll halten, ausklingen
+		uint32_t attack = b.shaped ? b.attackMs : 0;
+		uint32_t hold = b.shaped ? b.holdMs : b.lenMs / 2;
+		uint32_t fade = b.lenMs > attack + hold ? b.lenMs - attack - hold : 0;
+		CRGB col = b.schemeCol ? deviceColor() : b.col;
+		col.nscale8_video(b.amount);
+		pixmobCue(PIXSRC_BLINDER + i, target, col, pixmobTimeNearest(hold), pixmobTimeNearest(fade), pixmobTimeNearest(attack));
+	}
+	//--- Strobo-Tor: jeder Öffnungsschritt, höchstens alle PIXMOB_MIN_STEP_MS (bei 4 Blitzen je Beat also jede Achtel) ---
+	if (mod.gateBpm) {
+		uint32_t num = 60000UL * mod.gateBeats, den = (uint32_t)mod.gateBpm * mod.gatePerBeat;	// ein Schritt = num / den ms
+		uint32_t mult = 1;
+		while (num * mult < (uint32_t)PIXMOB_MIN_STEP_MS * den) mult++;	// so viele Schritte zusammenfassen
+		int32_t target;
+		pixmobNextHit(0, num * mult, den, target);
+		CRGB col = brightestLed();
+		if (col) pixmobCue(PIXSRC_GATE, target, col, PIX_T32, PIX_T96);
+	}
+}
+
+//==================================================================
 // fxPresent(): das fertige Bild ausgeben. Jeder Effekt ruft das am Ende auf.
 //==================================================================
 void fxPresent() {
 	if (layerCapturing >= 0) return;	// der Effekt der Ebene zeichnet nur, ausgegeben wird mit dem unteren Effekt
 	for (FxLayer& L : layers) L.pending = false;
+	pixmobAutoPipeline();	// Blinder + Strobo-Tor an die PixMob-Bänder (nur Lampen mit IR-Sender senden wirklich)
 
 	#ifdef debug_fx_frametime
 		uint32_t t0 = micros();
@@ -1399,4 +1451,5 @@ void fxPartReset() {
 		layerCapturing = -1;
 	}
 	resetLayers();
+	pixmobShow_partReset();	// PixMob-Anmeldungen des alten Parts löschen (pixmobShow.cpp)
 }

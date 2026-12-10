@@ -8,6 +8,7 @@
 #include "fxPipeline.h"
 #include "fxBase.h"
 #include "fxState.h"
+#include "pixmobShow.h"	// pixmobCue: FastBling funkelt auch auf den PixMob-Armbändern des Publikums
 //---------------------------------------------------------------------
 
 //=====================================================================
@@ -384,6 +385,11 @@ void progFastBlingBling(unsigned int durationMillis, byte anzahl, byte nextPart,
 			leds[random(0, anz_LEDs)] = getRandomCRGB();
 		}
 	}
+	// PixMob (Wunsch des Users, 10.12.2026: "bei fastbling etwas schnelles in der entsprechenden farbe"): FastBling
+	// läuft ohne Tempo immer so schnell wie möglich - auf den Bändern genauso. Sobald der IR-Sender frei ist, geht der
+	// nächste kurze Blitz in einer Zufallsfarbe derselben Art wie die LEDs raus, jeweils an ein Drittel der Bänder
+	// (jedes Band würfelt selbst) - so funkelt es auch im Publikum.
+	pixmobBurst(getRandomCRGB(), PIX_T32, PIX_T96, PIX_C32);
 	fxShow();
 }
 void progFastBlingBling(unsigned int durationMillis, byte anzahl, byte nextPart) {
@@ -430,6 +436,16 @@ void progStrobo(unsigned int durationMillis, byte nextPart, unsigned int del, in
 			leds[i] = c;
 		}
 		progStroboIsBlack = !progStroboIsBlack;
+	}
+	// PixMob: die Blitze gehen auch an die Armbänder (Wunsch des Users 10.12.2026: "strobo genauso" wie die Blinder).
+	// Ein Blitz kommt alle 2 * del ms (bei invertPhase um del versetzt); so viele Blitze werden zusammengefasst, dass
+	// höchstens alle PIXMOB_MIN_STEP_MS einer an die Bänder geht (Billie Jean: del 60 -> jeder zweite, alle 240 ms).
+	if (pixmobAutoOn() && del > 0 && (red | green | blue)) {
+		uint32_t step = 2UL * del;
+		while (step < PIXMOB_MIN_STEP_MS) step += 2UL * del;
+		int32_t target;
+		pixmobNextHit(invertPhase ? del : 0, step, 1, target);
+		pixmobCue(fxPixmobSource(), target, CRGB(red, green, blue), PIX_T32, PIX_T96);
 	}
 	fxShow();
 }

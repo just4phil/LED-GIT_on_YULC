@@ -176,7 +176,7 @@ void progFullColors(unsigned int durationMillis, byte nextPart, unsigned int del
  * @param red,green,blue  Farbe der hellen Phase (je 0..255) - oder als CRGB in der zweiten Fassung
  * @param invertPhase     true = beginnt mit der anderen Phase; so blitzen zwei Geräte abwechselnd
  */
-void progStrobo(unsigned int durationMillis, byte nextPart, unsigned int del, int red, int green, int blue, bool invertPhase = false);
+void progStrobo(unsigned int durationMillis, byte nextPart, unsigned int del, int red, int green, int blue, bool invertPhase = false);	// Blitze gehen auch an die PixMob-Bänder (höchstens alle PIXMOB_MIN_STEP_MS)
 void progStrobo(unsigned int durationMillis, byte nextPart, unsigned int del, CRGB col, bool invertPhase = false);	// z.B. mit getRandomCRGB()
 
 //==================================================================

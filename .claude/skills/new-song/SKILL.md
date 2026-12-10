@@ -388,7 +388,7 @@ in dem sie stehen (nicht in den `tail` vererbt, der kann eigene haben):
 - `blinder: bar` oder `{every: beat|half|bar|<Beats>, at: <Beats>, len: <Beats>, amount: 100, color: warm|weiss|...,
   devices: [LAMPE1, LAMPE2]}` - helles Aufblenden wie ein Bühnen-Blinder über dem laufenden Effekt (Idee des Users).
   Ohne `every` einmalig bei `at` (z. B. auf den Chorus-Einsatz `{at: 0, len: 2}`). Sparsam einsetzen: Akzent auf
-  Einsätze, Hits und den letzten Chorus, nicht als Dauerzustand. Mehrere Blinder in einem Abschnitt als Liste (höchstens 8,
+  Einsätze, Hits und den letzten Chorus, nicht als Dauerzustand. Mehrere Blinder in einem Abschnitt als Liste (höchstens 10,
   `blinder: [{bar: 20, len: 2}, {bar: 21.75, len: 1}]`); statt `at` (Beats ab Part-Beginn) geht `bar` = Taktnummer der
   Tabelle, also das `von takt` der Zwischenzeile mit dem Wunsch.
   **Position = volle Helligkeit** (Regel des Users, 09.10.2026: „wenn ich einen Blinder auf eine Viertel oder einen
@@ -421,6 +421,19 @@ in dem sie stehen (nicht in den `tail` vererbt, der kann eigene haben):
   Users zu APT., 06.10.2026: „erst auf der letzten Viertel, dann 5 Sekunden ausfaden“): im letzten Part
   `blinder: {at: <letzter Beat>, len: 2, hold: 1}` (springt dort auf und steht bis zum Part-Ende voll) und auf Song-Ebene `end_blinder: 5`
   (Sekunden; ausführlich `{seconds, amount, color, devices}`) - der Blinder läuft im Schluss-Black weiter und klingt aus.
+- **PixMob-Armbänder** (`pixmob:`, seit 10.12.2026, erster Song Maniac): Befehle an die Armbänder des Publikums,
+  gesendet nur von Lampen mit `HAS_PIXMOB_IR`. `{at|bar, every, color, attack, sustain, release, chance}` oder eine
+  Liste (max. `FX_PIXMOB_SLOTS` = 8 je Part); Zeiten in ms nur 0/32/96/192/480/960/2400/3840, chance nur
+  100/88/67/50/32/16/10/4 %, `color: aus` = Do Reset. `at`/`bar` = Moment des Aufleuchtens (Sendebeginn zieht die
+  Firmware vor, nötigenfalls meldet songgen ihn im Part davor an). Raster mindestens 150 ms.
+  **Automatik (seit 10.12.2026, Wunsch des Users):** Blinder (alle, auch nur Matrix/Gitarre), Strobo-`gate` und `progStrobo`, die
+  Lampen-Blitze (DROP, Welle, Frage/Antwort, Ping-Pong) und FastBling gehen von selbst an die Bänder - NICHT noch
+  einmal per `pixmob:` nachbauen. `pixmob:` nur für Sonderfälle (eigene Farbe/Funkeln an Stellen ohne Lampen-Blitz,
+  `aus`). `pixmob_auto: false` (Abschnitt oder Song) schaltet die Automatik ab.
+  **Regel des Users (10.12.2026, Maniac):** die Bänder machen jeden Blinder mit (warmweiß `CRGB(255, 150, 50)`, Halten +
+  Ausblenden ≈ Blinder-Länge), jeden Strobo (Achtel, `every: 0.5`, weiß, 32/96 ms - 4 Blitze/Beat schaffen die Bänder
+  nicht) und überall, wo eine oder beide Lampen kurz aufblinken (DROP: jeder Beat, CALL_RESPONSE_OFFBEAT: 2 und 4,
+  WAVE: jeder Beat). Ein Blitz auf jedem Beat durch den ganzen Song ist zu viel.
 - **Blinder-Kaskade** (Idee des Users, 18.10.2026: „blinder der sich von gerät zu gerät aufbaut (also schnell
   nacheinander) aber dann faden alles gleichzeitig lange aus … könnte man gut am ende von songs benutzen“):
   `cascade: lr|rl|out|in` im `blinder` (eine Achtel je Gerät - eine 16tel war dem User „zu schnell“) oder `cascade: {dir: out, step: half}` /

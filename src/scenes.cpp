@@ -5,6 +5,8 @@
 #include "guitarShapeFX.h"
 #include "colorSchemes.h"
 #include "scenes.h"
+#include "fxPipeline.h"	// fxPixmobSource(): Quelle für die PixMob-Automatik
+#include "pixmobShow.h"	// pixmobCue / pixmobNextHit: die Blitze der Lampen gehen auch an die Armbänder des Publikums
 //---------------------------------------------------------------------
 
 extern CRGB leds[NUMMATRIX];
@@ -119,8 +121,11 @@ void progFadeOut(unsigned int durationMillis, byte nextPart, CRGB col) {
 // rechts steigende Werte an, läuft der Blitz als Welle über die Bühne (SCENE_WAVE_...).
 // beatsPerFlash (Vorgabe 1): nur auf jedem n-ten Beat blitzen, z.B. 4 = einmal pro Takt (SCENE_WAVE_LR_BAR). Der Blitz
 // selbst klingt dabei genauso schnell ab wie beim Blitz auf jedem Beat, dazwischen bleibt das Gerät dunkel.
+// schemeCycle = true (SCENE_DROP der Lampen): jeder Blitz in der nächsten Schemafarbe (Blitz k in schemeColor(k)),
+// col wird dann nicht benutzt. So kennt auch die PixMob-Automatik die Farbe des KOMMENDEN Blitzes.
+// PixMob: jeder Blitz geht auch an die Armbänder (pixmobCue, nur Lampen mit IR-Sender), gleiche Farbe, kurz.
 void progBeatFlash(unsigned int durationMillis, byte nextPart, uint8_t bpm, CRGB col, unsigned int delayMillis,
-				   uint8_t beatsPerFlash) {
+				   uint8_t beatsPerFlash, bool schemeCycle) {
 	fxPartStart(durationMillis, nextPart);
 
 	if (fxFrameDue(10)) {
@@ -137,8 +142,15 @@ void progBeatFlash(unsigned int durationMillis, byte nextPart, uint8_t bpm, CRGB
 			unsigned int t = (unsigned int)(((uint64_t)(ms - delayMillis) * bpm % cycle) / bpm);
 			env = flashEnvelope(t, period);
 		}
-		CRGB c = col;
+		// Blitz Nummer = Beats seit dem ersten Blitz / beatsPerFlash (bei schemeCycle: seine Farbe)
+		CRGB c = schemeCycle ? schemeColor((uint8_t)(ms >= delayMillis ? (uint64_t)(ms - delayMillis) * bpm / (60000UL * beatsPerFlash) : 0)) : col;
 		fill_solid(leds, anz_LEDs, c.nscale8(env));
+	}
+	// PixMob: bei jedem Durchlauf (nicht nur alle 10 ms), damit pünktlich gesendet wird
+	if (pixmobAutoOn()) {
+		int32_t target;
+		uint32_t k = pixmobNextHit(delayMillis, 60000UL * max((uint8_t)1, beatsPerFlash), max((uint8_t)1, bpm), target);
+		pixmobCue(fxPixmobSource(), target, schemeCycle ? schemeColor((uint8_t)k) : col, PIX_T32, PIX_T192);
 	}
 	fxShow();
 }
@@ -176,6 +188,19 @@ void progPingPong(unsigned int durationMillis, byte nextPart, uint8_t bpm, uint8
 			c.nscale8(255 - t * 200 / period);	// hell rein, bis zum nächsten Beat abklingen
 		}
 		fill_solid(leds, anz_LEDs, c);
+	}
+	// PixMob: ist dieses Gerät beim nächsten Beat dran, geht der Blitz auch an die Armbänder. Die Folge wird dafür
+	// auf einer Kopie bis zu diesem Beat weitergerechnet (dieselbe Rechnung wie oben).
+	if (pixmobAutoOn()) {
+		int32_t target;
+		uint32_t beat = pixmobNextHit(0, 60000UL, max((uint8_t)1, bpm), target);
+		uint32_t b = pingPongBeat;
+		uint8_t pos = pingPongPos;
+		while (b < beat) {
+			b++;
+			pos = (pos + 1 + sharedRand8(b) % (positions - 1)) % positions;
+		}
+		if (b == beat && firstPos + pos == STAGE_POS) pixmobCue(fxPixmobSource(), target, deviceColor(), PIX_T32, PIX_T192);
 	}
 	fxShow();
 }
@@ -218,6 +243,21 @@ void progCallResponse(unsigned int durationMillis, byte nextPart, uint8_t bpm, b
 		bool mine = (STAGE_POS == mid) || ((STAGE_POS < mid) == leftTurn);
 		fill_solid(leds, anz_LEDs, mine ? c : CRGB(CRGB::Black));
 #endif
+	}
+	// PixMob: die eigenen Blitze dieses Geräts gehen auch an die Armbänder (Lampe 1 links, Lampe 2 rechts). Eigene Beats:
+	// mit offbeat alle 4 Beats ab Beat 1 (links) bzw. 3 (rechts), sonst alle 2 Beats ab 0 (links) bzw. 1 (rechts);
+	// ein Gerät genau in der Mitte macht jeden Beat (offbeat: jeden zweiten) mit.
+	if (pixmobAutoOn()) {
+		uint8_t b = max((uint8_t)1, bpm);
+		const int mid = (STAGE_POSITIONS - 1) / 2;
+		bool left = STAGE_POS < mid;
+		uint32_t every = offbeat ? 4 : 2, first = offbeat ? (left ? 1 : 3) : (left ? 0 : 1);
+		if (STAGE_POS == mid) { every = offbeat ? 2 : 1; first = offbeat ? 1 : 0; }
+		int32_t target;
+		uint32_t k = pixmobNextHit((int32_t)(first * 60000UL / b), 60000UL * every, b, target);
+		uint32_t beat = first + k * every;
+		bool leftTurn = offbeat ? (beat & 3) == 1 : (beat & 1) == 0;
+		pixmobCue(fxPixmobSource(), target, sharedColor((leftTurn ? 0 : 1) + beat / 8), PIX_T32, PIX_T192);
 	}
 	fxShow();
 }
@@ -764,7 +804,7 @@ void scene(uint8_t sceneID, unsigned int durationMillis, byte nextPart, uint8_t 
 	case SCENE_CALM:	progBreathe(durationMillis, nextPart, me, beatMs * 4, 160);	break;
 	case SCENE_VERSE:	progLampPulse(durationMillis, nextPart, bpm, me);	break;
 	case SCENE_BUILDUP:	progLampFill(durationMillis, nextPart, me);	break;
-	case SCENE_DROP:	progBeatFlash(durationMillis, nextPart, bpm, schemeColor(fxBeats(bpm)), 0);	break;
+	case SCENE_DROP:	progBeatFlash(durationMillis, nextPart, bpm, CRGB::Black, 0, 1, true);	break;	// jeder Beat die nächste Schemafarbe
 	case SCENE_FIRE:	progLampFire(durationMillis, nextPart, isColdScheme());	break;
 	case SCENE_STAR:	progLampSpin(durationMillis, nextPart, bpm);	break;
 	case SCENE_RAIN:	progLampRain(durationMillis, nextPart, 35, me);	break;

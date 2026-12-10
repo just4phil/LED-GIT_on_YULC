@@ -51,11 +51,13 @@ DEVICES = ["scrollmatrix", "andresgit", "rinasbass", "lampe1", "lampe2"]
 
 # Dateien aus src/, die NICHT in die DLL kommen: Hardware (Funk, OTA, Drehknopf, Akku, MIDI-Eingang, Pins), die
 # Firmware-Hauptdatei main.cpp (setup/loop; ihren Platz nimmt sim/simApi.cpp ein), die Dreh-Knopf-Bibliothek
-# und das Gurt-Testprogramm. Alles andere in src/*.cpp gehört zur Show und wird übersetzt.
+# das Gurt-Testprogramm, das PixMob-Inbetriebnahmeprogramm und der PixMob-IR-Sender (Hardware; die Show-Seite
+# pixmobShow.cpp kommt mit, sendet im Simulator aber nichts). Alles andere in src/*.cpp gehört zur Show und wird übersetzt.
 SRC_EXCLUDE = {
     "main.cpp", "AiEsp32RotaryEncoder.cpp", "BLE_client_nimBLE.cpp", "midiProxyBLEserver_nimBLE.cpp",
     "espNowSync.cpp", "espNowFrame.cpp", "ledSync.cpp", "syncClient.cpp", "syncProxy.cpp",
     "lipoVoltageCheck.cpp", "midi_in.cpp", "otaUpdate.cpp", "rotaryEncoder.cpp", "gurtTest.cpp",
+    "pixmobIr.cpp", "pixmobTest.cpp",
 }
 
 # Quellen der Bibliotheken, relativ zu .pio/libdeps/<gerät>/. Von FastLED nur die portablen Rechenteile

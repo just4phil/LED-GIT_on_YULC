@@ -94,7 +94,7 @@ svg text{font-family:var(--f-mono)}
   <div class="meta">
     <span>Version</span><b>1.2 (Platine rund oder quadratisch)</b>
     <span>Stand</span><b>19.11.2026</b>
-    <span>Status</span><b>Konzept · Hardware geplant, Teile bestellt · Firmware nicht implementiert</b>
+    <span>Status</span><b>Konzept · erste Platine gelötet · Testfirmware <code>pixmobtest</code> vorhanden · Show-Firmware nicht implementiert</b>
     <span>Betroffene Geräte</span><b>LAMPE1 (YULC6), LAMPE2 (YULC5), beide ESP32-S3</b>
   </div>
 </header>
@@ -112,7 +112,7 @@ svg text{font-family:var(--f-mono)}
   <a href="#stueckliste"><span>10</span>Stückliste</a>
   <a href="#layout"><span>11</span>Platinenlayout</a>
   <a href="#aufbau"><span>12</span>Aufbau und Inbetriebnahme</a>
-  <a href="#firmware"><span>13</span>Firmware-Konzept</a>
+  <a href="#firmware"><span>13</span>Firmware</a>
   <a href="#tests"><span>14</span>Testplan</a>
   <a href="#risiken"><span>15</span>Annahmen, Risiken, offene Punkte</a>
   <a href="#qs"><span>16</span>Prüfpunkte</a>
@@ -476,6 +476,8 @@ Byte 3… Rumpf, 3 oder 6 Bytes, je nur die unteren 6 Bit genutzt</pre>
     <li><b>Messungen ohne LEDs:</b> 5V–GND (H2–G2 und I–G) kein Kurzschluss · DATA–GND kein Durchgang (C3) · Gate (E11)–GND ≈ 10 kΩ · Diodentest rot G7 / schwarz E7 ≈ 0,2–0,4 V · Drain F11–L8 ≈ 0 Ω (Br1).</li>
     <li>LEDs zuletzt. Oben (Reihen I–K, Stränge 1–2) TSAL6100, unten (Reihen L–N, Stränge 3–4) TSAL6200. Die Typen vor dem Einlöten getrennt halten, sie sehen gleich aus. Oben zeigt die Anode (langes Bein) nach oben, <b>unten nach unten</b> (Anode LED3a/4a in N, LED3b/4b in M). Beine 15–20 mm lang lassen, damit die LED-Köpfe über C2 (11,5 mm hoch) liegen. Nach Tabelle 3.2 ausrichten und im Halter fixieren, blanke Beine mit Schrumpfschlauch isolieren.</li>
     <li><b>Sicherheitstest:</b> 5 V anlegen, DATA über ca. 1 kΩ fest auf 5 V. Die LEDs dürfen <b>nicht</b> leuchten (Handykamera), Drain (F11) bleibt ≈ 5 V.</li>
+    <li><b>Platinentest für Anfänger</b> (stromlos, Labornetzteil, an der Lampe, mit Sollwerten, Fehlersuche und Messprotokoll): <a href="PixMob-IR-Inbetriebnahme.html">PixMob-IR-Inbetriebnahme.html</a>.</li>
+    <li><b>Testfirmware:</b> <code>pio run -e pixmobtest -t upload --upload-port COM10</code> (LAMPE2; für LAMPE1 in <code>platformio.ini</code> <code>-D LAMPE1</code> und COM11), bedienen mit <code>pio device monitor -e pixmobtest --port COM10</code>. Nach dem Start ist alles aus (Kanal 2 stromlos, DATA Low). Tasten: <code>1</code> Strom Kanal 2 ein · <code>2</code> DATA fest High (Sicherheitstest T2, DATA an J1 messen) · <code>3</code> 300-ms-Trägerstoß (Handykamera) · <code>4</code> Endlosschleife mit 9 PixMob-Befehlen (Farben, Hüllkurven, Chance, Do Reset) · <code>c</code> nur die beiden Chance-Befehle abwechselnd (Magenta 50 %, Gelb 16 %) · <code>5</code> ein Befehl · <code>d</code> Duty 50/25/10 % · <code>w</code> Strip Kanal 1 voll weiß (Last für T3) · <code>0</code> alles aus. Beim Start prüft das Programm die Kodierung am Beispiel aus 2.3. Quelltext: <code>src/pixmobTest.cpp</code>. Zurück zur Show: <code>-e lampe2</code>.</li>
     <li><b>Funktionstest:</b> Testbefehl senden. Handykamera zeigt lila Blitzen, TSOP 38238 am zweiten Controller gibt die Bitfolge aus. Nicht aus der Nähe mit bloßem Auge in den Sender schauen (8.2).</li>
   </ol>
   <div class="box"><b>Variante (noch nicht festgelegt): LEDs vorne auf der Kupferseite, alle anderen Bauteile hinten.</b> Lochbelegung, Streifen, Unterbrechungen und Netzliste bleiben unverändert, nur die 8 LEDs werden von der Kupferseite gesteckt.
@@ -492,39 +494,53 @@ Byte 3… Rumpf, 3 oder 6 Bytes, je nur die unteren 6 Bit genutzt</pre>
 
 <!-- 13 -->
 <section id="firmware">
-  <h2>13 · Firmware-Konzept <span class="pill info">nicht implementiert</span></h2>
-  <h3>13.1 Signalerzeugung</h3>
+  <h2>13 · Firmware <span class="pill ok">umgesetzt 10.12.2026</span></h2>
+  <p>Stand: in die Show-Firmware eingebaut, aktiv auf <b>LAMPE2</b>. LAMPE1 ist vorbereitet (eine Zeile in <code>definitions.h</code>). Erster Song mit PixMob-Befehlen: <b>Maniac</b>. Die Inbetriebnahme der Platine selbst läuft weiter mit dem Testprogramm <code>src/pixmobTest.cpp</code> (Kap. 12, <code>docs/PixMob-IR-Inbetriebnahme.html</code>).</p>
+  <h3>13.1 Dateien</h3>
+  <table>
+    <tr><th>Datei</th><th>Aufgabe</th></tr>
+    <tr><td><code>src/pixmobFrame.h/.cpp</code></td><td>Rahmen bauen (Farbe mit Hüllkurve und Chance, Do Reset), in Bits zerlegen, Sendedauer. Ohne Arduino, getestet mit <code>pio test -e native</code> (<code>test/test_pixmobFrame/</code>, u. a. das Beispiel der Quelle aus 2.3).</td></tr>
+    <tr><td><code>src/pixmobIr.h/.cpp</code></td><td>Sender: Warteschlange (4 Rahmen), Bit-Timer, Wächter. Nur bei <code>HAS_PIXMOB_IR</code>, nicht im Simulator.</td></tr>
+    <tr><td><code>src/pixmobShow.h/.cpp</code></td><td>Anbindung an die Show: <code>fxPixmob()</code> / <code>fxPixmobReset()</code> je Part, „Do Reset“ bei Song 0. Auf Geräten ohne IR und im Simulator leer.</td></tr>
+  </table>
+  <h3>13.2 Signalerzeugung</h3>
   <ul>
-    <li><b>Träger:</b> LEDC-PWM des ESP32-S3, 38 kHz, Tastverhältnis einstellbar (Auflösung bis ca. 11 Bit bei 80 MHz Takt). Hardware, keine CPU-Last.</li>
-    <li><b>Bits:</b> eigener Hardware-Timer (gptimer) im 700-µs-Takt. Die ISR schaltet je Bit den Träger auf den Pin oder den Pin auf Low. Vorschlag: Umschalten über die GPIO-Matrix zwischen LEDC-Signal und GPIO-Low (Registerzugriff, ISR-tauglich). <b>Zu prüfen</b>, ob die verwendete Arduino-/IDF-Version das sauber erlaubt, Alternative ist <code>ledc_set_duty</code> mit Update.</li>
-    <li>Ca. 70 Interrupts pro Rahmen. Jitter durch ESP-NOW- und FastLED-Interrupts von einigen 10 µs bei 700 µs Bitzeit ist unkritisch (Toleranz des Band-Empfängers unbekannt, siehe Test T5).</li>
-    <li><b>Nicht blockierend:</b> Bibliotheken mit <code>delayMicroseconds</code> (IRremote o. ä.) scheiden aus, sie würden die Effekte für 50 ms anhalten.</li>
+    <li><b>Träger:</b> LEDC-Kanal 0, 38 kHz, 8 Bit, Tastverhältnis <code>PIXMOB_IR_DUTY_PERCENT</code> (Standard 50 %). Läuft dauernd, kostet keine CPU.</li>
+    <li><b>Bits:</b> Hardware-Timer 1 (Timer 0 ist der 2-ms-Takt der Show) im 700-µs-Takt. Die ISR hängt den Pin je Bit über die GPIO-Matrix an das LEDC-Signal oder an den normalen Ausgang mit Pegel Low (<code>esp_rom_gpio_connect_out_signal</code>, ROM-Funktion, im Interrupt erlaubt). Ohne Rahmen kehrt die ISR sofort zurück.</li>
+    <li>Nach jedem Rahmen bleibt der Pin mindestens <code>PIXMOB_GAP_MS</code> (15 ms) Low, damit die Bänder Rahmen auseinanderhalten.</li>
+    <li><b>Nicht blockierend:</b> die Show läuft während des Sendens weiter.</li>
   </ul>
-  <h3>13.2 Warum nicht RMT</h3>
+  <h3>13.3 Warum nicht RMT</h3>
   <p>Das RMT-Modul könnte Träger und Bits komplett in Hardware erzeugen. FastLED 3.5.0 (fest gepinnt, 3.9.x bricht auf ESP32-S3) treibt die WS2812 aber über RMT mit eigenem Interrupt-Handler. Ein zweiter RMT-Nutzer daneben ist eine bekannte Konfliktquelle. LEDC + Timer berührt FastLED nicht.</p>
-  <h3>13.3 Einbindung in die Gerätekonfiguration</h3>
+  <h3>13.4 Gerätekonfiguration (<code>definitions.h</code>)</h3>
   <ul>
-    <li>Neues Gerätemerkmal <code>HAS_PIXMOB_IR</code> nur bei <code>LAMPE1</code>/<code>LAMPE2</code> in <code>definitions.h</code>, dazu <code>IR_PIN</code> (= GPIO 2).</li>
-    <li><code>FastLED.addLeds&lt;…, DATA_PIN_2&gt;</code> in <code>main.cpp</code> wird bei <code>HAS_PIXMOB_IR</code> übersprungen, sonst würde FastLED den Pin weiter mit LED-Daten treiben.</li>
-    <li>Defines: <code>PIXMOB_IR_DUTY_PERCENT</code> (Leistung), <code>PIXMOB_SLOT_MS</code> (Zeitschlitz, Vorschlag 60), Schlitznummer je Lampe.</li>
+    <li><code>HAS_PIXMOB_IR</code>: im Block von <code>LAMPE2</code> gesetzt, bei <code>LAMPE1</code> auskommentiert vorbereitet. Mit dem Merkmal bekommt FastLED Kanal 2 nicht (<code>main.cpp</code>), stattdessen ruft <code>setup()</code> <code>pixmobIr_begin()</code> und <code>loop()</code> den Wächter <code>pixmobIr_loop()</code>. Beide Strips der Lampe hängen dann an Kanal 1.</li>
+    <li><code>PIXMOB_SLOT</code> je Lampe: <b>LAMPE2 = 0</b> (sendet genau auf den Beat), <b>LAMPE1 = 1</b> (sendet <code>PIXMOB_SLOT_MS</code> = 60 ms später). Abweichend von Kap. 4 ist die heute einzige Sendelampe die pünktliche; die zweite kommt in den späten Schlitz, ohne dass sich an LAMPE2 etwas ändert.</li>
+    <li>Weitere Werte: <code>PIXMOB_IR_PIN</code> (= <code>DATA_PIN_2</code>), <code>FX_PIXMOB_SLOTS</code> (8 Befehle je Part), <code>PIXMOB_LATE_MS</code> (100 ms: ein später verpasster Befehl fällt weg, z. B. nach einem Sprung), <code>PIXMOB_CARRIER_MAX_MS</code> (Wächter).</li>
   </ul>
-  <h3>13.4 Einbindung in die Show</h3>
+  <h3>13.5 Einbindung in die Show</h3>
   <ul>
-    <li>Neuer YAML-Schlüssel in <code>show.yaml</code>, z. B. <code>pixmob: {at: 4, color: rot, attack: 0, sustain: 192, release: 960, chance: 50}</code>, Position in Beats wie bei <code>blinder</code> (<code>at</code>/<code>bar</code>). Mehrere Einträge pro Part als Liste.</li>
-    <li><code>tools/songgen.py</code> erzeugt daraus Aufrufe, die nur Geräte mit <code>HAS_PIXMOB_IR</code> ausführen. Der Zeitpunkt wird wie alle Effekte aus der Zeit seit Partstart berechnet (Gleichlauf aller Geräte).</li>
-    <li>Sendebeginn = Zielzeitpunkt − Rahmendauer (Band reagiert am Rahmenende), plus Schlitzversatz für LAMPE2.</li>
-    <li>Am Songende bzw. Notaus (Song 0): Befehl „Do Reset“ (LEDs der Bänder aus).</li>
-    <li>Keine EEPROM-schreibenden Befehle (Set Color, Group, Repeat, GST) im Showbetrieb.</li>
+    <li>YAML-Schlüssel <code>pixmob:</code> im Abschnitt von <code>show.yaml</code>: <code>{at|bar, every, color, attack, sustain, release, chance}</code> oder eine Liste. Zeiten in ms nur 0/32/96/192/480/960/2400/3840, <code>chance</code> nur 100/88/67/50/32/16/10/4 %, <code>color: aus</code> = Do Reset. Beschreibung für den User: <code>docs/Song-Workflow.html</code>.</li>
+    <li><code>tools/songgen.py</code> erzeugt daraus <code>fxPixmob(slot, atMs, everyMs, Farbe, attack, sustain, release, chance)</code> im <code>case</code> des Parts (alle Geräte rufen es auf, nur <code>HAS_PIXMOB_IR</code> sendet). Die Zeit kommt aus <code>millisCounterForProgChange</code>, wie bei allen Effekten.</li>
+    <li>Sendebeginn = Zielzeitpunkt − Rahmendauer (exakt aus der Bitzahl, 30–51 ms) + Schlitz × 60 ms.</li>
+    <li>Liegt ein Befehl weniger als 60 ms nach Part-Beginn, meldet <code>songgen.py</code> ihn zusätzlich im Part davor an (Zeitpunkt hinter dessen Ende); im eigenen Part trägt er <code>prevSent = true</code> und wird dort nur gesendet, wenn es auf diesem Gerät noch pünktlich geht. So wird er auf jedem Gerät genau einmal gesendet.</li>
+    <li><b>Automatik</b> (<code>PIXMOB_AUTO</code>, Wunsch des Users 10.12.2026: Bänder an die Effekte statt an den Song koppeln): <code>pixmobCue(quelle, ziel, farbe, …)</code> mit eigenem Gedächtnis je Quelle, <code>pixmobNextHit()</code> für Raster. Quellen: alle Blinder-Plätze und das Strobo-Tor (<code>fxPresent()</code>, Farbe = Blinderfarbe × Stärke bzw. hellste LED; Zeiten mit <code>pixmobTimeNearest()</code> auf die Bandzeiten gerundet, Tor-Schritte auf ≥ <code>PIXMOB_MIN_STEP_MS</code> zusammengefasst), <code>progStrobo</code> (Blitze zusammengefasst auf ≥ 150 ms), <code>progBeatFlash</code> (DROP: Farbe des kommenden Blitzes), <code>progCallResponse</code> (nur die eigenen Blitze), <code>progPingPong</code> (wenn das Gerät dran ist), <code>progFastBlingBling</code> (<code>pixmobBurst()</code>: ohne Raster, nächster Befehl sobald der Sender frei ist, chance 32 %). Effekt und Ebene haben getrennte Quellen. Aus in Song 0 und mit <code>fxPixmobAuto(false)</code> (YAML <code>pixmob_auto: false</code>).</li>
+    <li>Blinder in den ersten 60 ms eines Parts meldet <code>songgen.py</code> im Part davor unsichtbar vorab an (Zeit hinter dessen Ende, deshalb <code>FX_BLINDER_SLOTS</code> = 10). Was dort gesendet wird, merkt sich die Firmware und sendet es im neuen Part nicht noch einmal (±3 ms).</li>
+    <li>Wechselt der Song auf 0 (Songende, Not-Aus), sendet <code>pixmobShow_step()</code> einmal „Do Reset“.</li>
+    <li>Keine EEPROM-schreibenden Befehle (Set Color, Group, Repeat, GST) – die Firmware kann sie gar nicht bauen.</li>
   </ul>
-  <h3>13.5 Zusätzliche Software-Absicherung</h3>
+  <h3>13.6 Software-Absicherung</h3>
   <ul>
-    <li>Der Träger ist nur innerhalb eines laufenden Rahmens aktiv. Nach Rahmenende wird er hart abgeschaltet.</li>
-    <li>Watchdog: Ist der Träger länger als 100 ms ununterbrochen aktiv, wird er aus der Hauptschleife zwangsweise abgeschaltet.</li>
-    <li>Sendezeit-Budget: höchstens ca. 30 % Sendezeit pro Sekunde. Damit bleiben die LEDs auch thermisch deutlich unter dem Limit aus 7.3.</li>
-    <li>Diese Maßnahmen ergänzen die Hardware-Absicherung (8), sie ersetzen sie nicht. Für die Sicherheit der LEDs sind sie nicht nötig (27 Ω, 7.2). Sie verhindern nur unnötige Sendezeit.</li>
+    <li>Der Träger hängt nur innerhalb eines laufenden Rahmens am Pin; nach dem letzten Bit wird er hart abgeschaltet.</li>
+    <li>Wächter: hängt der Träger länger als 100 ms ohne Umschalten am Pin (Bit-Timer stehen geblieben), schaltet <code>pixmobIr_loop()</code> ihn ab und leert die Warteschlange.</li>
+    <li>Sendezeit: höchstens 4 Rahmen warten, Raster mindestens 150 ms (<code>songgen.py</code> prüft) – damit bleibt die Sendezeit weit unter 30 %.</li>
+    <li>Diese Maßnahmen ergänzen die Hardware-Absicherung (8), sie ersetzen sie nicht.</li>
   </ul>
-  <h3>13.6 Dokumentation bei Umsetzung</h3>
-  <p>Gemäß Projektregeln mitziehen: <code>README.md</code> (Geräte, Dateien, YAML-Schlüssel), deutsche Inline-Kommentare, <code>docs/Song-Workflow.html</code> / Skill <code>new-song</code> (neuer Schlüssel), diese Datei.</p>
+  <h3>13.7 Noch offen</h3>
+  <ul>
+    <li>T8 (Timing zum Beat) und T9 (Rückwirkung auf die Show) mit Maniac in der vollen Show prüfen.</li>
+    <li>LAMPE1: Platine bauen, Strips per Y-Kabel an Kanal 1, <code>HAS_PIXMOB_IR</code> einschalten, dann T7 (zwei Sender).</li>
+  </ul>
 </section>
 
 <!-- 14 -->

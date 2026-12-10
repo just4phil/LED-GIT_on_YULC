@@ -10,6 +10,7 @@ oder direkt tools/showview/target/release/showview.exe Maniac starten.
 Die Simulation startest du in zwei Schritten. Den ersten brauchst du nur, wenn sich seit dem letzten Mal Effekte, Szenen, Songs oder showEngine.cpp geändert haben.
 
 1. Simulator-DLLs bauen (im Projektordner):
+cd E:\00_DATEN\PlatformIO\Projects\LED-GIT_on_YULC\
 python tools/build_sim.py
 Das baut alle Geräte. Mit python tools/build_sim.py scrollmatrix baust du nur ein einzelnes Gerät.
 
